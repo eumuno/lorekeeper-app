@@ -6,6 +6,14 @@ export type ErrorContext =
   | 'recover'
   | 'password_change'
   | 'profile_update'
+  | 'folder_save'
+  | 'folder_delete'
+  | 'tag_save'
+  | 'tag_delete'
+  | 'document_load'
+  | 'document_save'
+  | 'document_delete'
+  | 'character_save'
   | 'general';
 
 const VALID_ERROR_CODES = new Set<AppErrorCode>([
@@ -25,6 +33,20 @@ const VALID_ERROR_CODES = new Set<AppErrorCode>([
   'network_error',
   'session_expired',
   'supabase_not_configured',
+  'permission_denied',
+  'folder_name_required',
+  'folder_cycle_detected',
+  'folder_save_failed',
+  'folder_delete_failed',
+  'tag_name_required',
+  'tag_already_exists',
+  'tag_save_failed',
+  'tag_delete_failed',
+  'document_not_found',
+  'document_load_failed',
+  'document_save_failed',
+  'document_delete_failed',
+  'character_save_failed',
   'unknown_error',
 ]);
 
@@ -192,18 +214,43 @@ export function mapToErrorCode(
       return 'recovery_failed';
     }
 
+    if (context === 'tag_save') {
+      if (code === '23505' || msg.includes('duplicate key')) {
+        return 'tag_already_exists';
+      }
+      if (code === '23514' || msg.includes('tags_name_not_empty')) {
+        return 'tag_name_required';
+      }
+    }
+
+    if (context === 'folder_save') {
+      if (code === '23514' || msg.includes('folders_name_not_empty')) {
+        return 'folder_name_required';
+      }
+      if (msg.includes('folders_no_self_parent')) {
+        return 'folder_cycle_detected';
+      }
+    }
+
+    if (context === 'document_load') {
+      if (code === 'pgrst116' || msg.includes('0 rows') || details.includes('0 rows')) {
+        return 'document_not_found';
+      }
+    }
+
     if (
       code === '42501' ||
       errObj.status === 403 ||
       msg.includes('permission denied') ||
       msg.includes('row-level security')
     ) {
-      return 'profile_permission_denied';
+      return 'permission_denied';
     }
 
     if (
       code === 'session_not_found' ||
       code === 'bad_jwt' ||
+      errObj.status === 401 ||
       msg.includes('jwt expired') ||
       msg.includes('auth session missing')
     ) {
@@ -221,6 +268,38 @@ export function mapToErrorCode(
 
   if (context === 'profile_update') {
     return 'profile_update_failed';
+  }
+
+  if (context === 'folder_save') {
+    return 'folder_save_failed';
+  }
+
+  if (context === 'folder_delete') {
+    return 'folder_delete_failed';
+  }
+
+  if (context === 'tag_save') {
+    return 'tag_save_failed';
+  }
+
+  if (context === 'tag_delete') {
+    return 'tag_delete_failed';
+  }
+
+  if (context === 'document_load') {
+    return 'document_load_failed';
+  }
+
+  if (context === 'document_save') {
+    return 'document_save_failed';
+  }
+
+  if (context === 'document_delete') {
+    return 'document_delete_failed';
+  }
+
+  if (context === 'character_save') {
+    return 'character_save_failed';
   }
 
   return 'unknown_error';

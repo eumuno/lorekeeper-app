@@ -17,10 +17,29 @@
     "switchToLight": "Switch to light theme"
   },
   "nav": {
-    "home": "Library",
+    "home": "Dashboard",
+    "documents": "Documents",
+    "favorites": "Favorites",
+    "trash": "Trash",
     "settings": "Settings",
     "signOut": "Sign out",
-    "signingOut": "Signing out..."
+    "signingOut": "Signing out...",
+    "sidebarAriaLabel": "Primary navigation",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar"
+  },
+  "search": {
+    "globalPlaceholder": "Search library...",
+    "globalAriaLabel": "Search documents in your library",
+    "clearAriaLabel": "Clear global search",
+    "openSearch": "Open search",
+    "closeSearch": "Close search"
+  },
+  "topBar": {
+    "newDocument": "New document",
+    "newCharacter": "New character"
   },
   "home": {
     "greetingMorning": "Good morning, {{username}}",
@@ -46,8 +65,14 @@
     "save": "Save",
     "saving": "Saving...",
     "cancel": "Cancel",
+    "confirm": "Confirm",
+    "create": "Create",
+    "creating": "Creating...",
+    "delete": "Delete",
+    "deleting": "Deleting...",
     "back": "Back",
     "continue": "Continue",
-    "close": "Close"
+    "close": "Close",
+    "dismissNotification": "Dismiss notification"
   }
 }

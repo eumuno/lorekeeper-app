@@ -1,0 +1,57 @@
+{
+  "title": "Dashboard",
+  "greeting": {
+    "morning": "Good morning, {{username}}",
+    "afternoon": "Good afternoon, {{username}}",
+    "evening": "Good evening, {{username}}"
+  },
+  "subtitle": "Pick up where you left off or start a new chapter in your worlds.",
+  "stats": {
+    "documents": "Documents",
+    "characters": "Characters",
+    "folders": "Folders",
+    "favorites": "Favorites"
+  },
+  "shortcuts": {
+    "newDocument": "New document",
+    "newCharacter": "New character",
+    "openLibrary": "Browse documents"
+  },
+  "sections": {
+    "continueEditing": "Continue editing",
+    "continueEditingHint": "Recently opened documents ready for your next line.",
+    "recentDocuments": "Recent documents",
+    "recentCharacters": "Recent characters",
+    "favorites": "Favorites",
+    "viewAll": "View all"
+  },
+  "empty": {
+    "continueEditingTitle": "Nothing opened recently",
+    "continueEditingDescription": "Open or create a document to see it here for quick access.",
+    "recentDocumentsTitle": "Your library is still quiet",
+    "recentDocumentsDescription": "Create your first Markdown document to begin building your archive.",
+    "recentCharactersTitle": "No characters yet",
+    "recentCharactersDescription": "Add a character to start tracking profiles, backstories, and relationships.",
+    "favoritesTitle": "No favorites pinned yet",
+    "favoritesDescription": "Star important documents or characters to keep them within easy reach."
+  },
+  "character": {
+    "unnamed": "Unnamed character",
+    "noUniverse": "No universe set",
+    "modalTitle": "New character",
+    "modalDescription": "Create a character entry in your library. Detailed character sheets will be expanded in the next phase.",
+    "nameLabel": "Character name",
+    "namePlaceholder": "e.g. Lyra Vance",
+    "universeLabel": "Universe or fandom (optional)",
+    "universePlaceholder": "e.g. Starfall Chronicles",
+    "nameRequired": "Please enter a character name.",
+    "createAction": "Create character",
+    "createdToast": "Character \"{{name}}\" created.",
+    "badge": "Character"
+  },
+  "documentBadge": "Document",
+  "openedAt": "Opened {{time}}",
+  "updatedAt": "Updated {{time}}",
+  "loadError": "Could not load your dashboard right now.",
+  "retry": "Try again"
+}

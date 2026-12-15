@@ -17,10 +17,29 @@
     "switchToLight": "Alternar para tema claro"
   },
   "nav": {
-    "home": "Biblioteca",
+    "home": "Painel",
+    "documents": "Documentos",
+    "favorites": "Favoritos",
+    "trash": "Lixeira",
     "settings": "Configurações",
     "signOut": "Sair",
-    "signingOut": "Saindo..."
+    "signingOut": "Saindo...",
+    "sidebarAriaLabel": "Navegação principal",
+    "openMenu": "Abrir menu de navegação",
+    "closeMenu": "Fechar menu de navegação",
+    "expandSidebar": "Expandir barra lateral",
+    "collapseSidebar": "Recolher barra lateral"
+  },
+  "search": {
+    "globalPlaceholder": "Buscar na biblioteca...",
+    "globalAriaLabel": "Buscar documentos na sua biblioteca",
+    "clearAriaLabel": "Limpar busca global",
+    "openSearch": "Abrir busca",
+    "closeSearch": "Fechar busca"
+  },
+  "topBar": {
+    "newDocument": "Novo documento",
+    "newCharacter": "Novo personagem"
   },
   "home": {
     "greetingMorning": "Bom dia, {{username}}",
@@ -46,8 +65,14 @@
     "save": "Salvar",
     "saving": "Salvando...",
     "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "create": "Criar",
+    "creating": "Criando...",
+    "delete": "Excluir",
+    "deleting": "Excluindo...",
     "back": "Voltar",
     "continue": "Continuar",
-    "close": "Fechar"
+    "close": "Fechar",
+    "dismissNotification": "Fechar notificação"
   }
 }

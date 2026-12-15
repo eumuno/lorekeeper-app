@@ -1,0 +1,57 @@
+{
+  "title": "Painel",
+  "greeting": {
+    "morning": "Bom dia, {{username}}",
+    "afternoon": "Boa tarde, {{username}}",
+    "evening": "Boa noite, {{username}}"
+  },
+  "subtitle": "Retome de onde parou ou comece um novo capítulo nos seus universos.",
+  "stats": {
+    "documents": "Documentos",
+    "characters": "Personagens",
+    "folders": "Pastas",
+    "favorites": "Favoritos"
+  },
+  "shortcuts": {
+    "newDocument": "Novo documento",
+    "newCharacter": "Novo personagem",
+    "openLibrary": "Ver documentos"
+  },
+  "sections": {
+    "continueEditing": "Continuar editando",
+    "continueEditingHint": "Documentos abertos recentemente prontos para a próxima linha.",
+    "recentDocuments": "Documentos recentes",
+    "recentCharacters": "Personagens recentes",
+    "favorites": "Favoritos",
+    "viewAll": "Ver tudo"
+  },
+  "empty": {
+    "continueEditingTitle": "Nenhum documento aberto recentemente",
+    "continueEditingDescription": "Abra ou crie um documento para acessá-lo rapidamente por aqui.",
+    "recentDocumentsTitle": "Sua biblioteca ainda está silenciosa",
+    "recentDocumentsDescription": "Crie seu primeiro documento Markdown para começar seu acervo.",
+    "recentCharactersTitle": "Nenhum personagem ainda",
+    "recentCharactersDescription": "Cadastre um personagem para começar a organizar fichas, histórias e relações.",
+    "favoritesTitle": "Nenhum favorito marcado",
+    "favoritesDescription": "Favorite documentos ou personagens importantes para mantê-los sempre à mão."
+  },
+  "character": {
+    "unnamed": "Personagem sem nome",
+    "noUniverse": "Sem universo definido",
+    "modalTitle": "Novo personagem",
+    "modalDescription": "Crie um registro de personagem na sua biblioteca. As fichas completas serão expandidas na próxima fase.",
+    "nameLabel": "Nome do personagem",
+    "namePlaceholder": "ex.: Lyra Vance",
+    "universeLabel": "Universo ou fandom (opcional)",
+    "universePlaceholder": "ex.: Crônicas de Starfall",
+    "nameRequired": "Informe o nome do personagem.",
+    "createAction": "Criar personagem",
+    "createdToast": "Personagem \"{{name}}\" criado.",
+    "badge": "Personagem"
+  },
+  "documentBadge": "Documento",
+  "openedAt": "Aberto {{time}}",
+  "updatedAt": "Atualizado {{time}}",
+  "loadError": "Não foi possível carregar seu painel agora.",
+  "retry": "Tentar novamente"
+}

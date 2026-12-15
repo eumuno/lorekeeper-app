@@ -10,11 +10,15 @@ import {
 
 import enCommon from './locales/en/common.json';
 import enAuth from './locales/en/auth.json';
+import enDashboard from './locales/en/dashboard.json';
+import enDocuments from './locales/en/documents.json';
 import enSettings from './locales/en/settings.json';
 import enErrors from './locales/en/errors.json';
 
 import ptCommon from './locales/pt-BR/common.json';
 import ptAuth from './locales/pt-BR/auth.json';
+import ptDashboard from './locales/pt-BR/dashboard.json';
+import ptDocuments from './locales/pt-BR/documents.json';
 import ptSettings from './locales/pt-BR/settings.json';
 import ptErrors from './locales/pt-BR/errors.json';
 
@@ -22,12 +26,16 @@ export const resources = {
   en: {
     common: enCommon,
     auth: enAuth,
+    dashboard: enDashboard,
+    documents: enDocuments,
     settings: enSettings,
     errors: enErrors,
   },
   'pt-BR': {
     common: ptCommon,
     auth: ptAuth,
+    dashboard: ptDashboard,
+    documents: ptDocuments,
     settings: ptSettings,
     errors: ptErrors,
   },
@@ -51,7 +59,7 @@ void i18n.use(initReactI18next).init({
   lng: initialLanguage,
   fallbackLng: DEFAULT_LANGUAGE,
   defaultNS,
-  ns: ['common', 'auth', 'settings', 'errors'],
+  ns: ['common', 'auth', 'dashboard', 'documents', 'settings', 'errors'],
   interpolation: {
     escapeValue: false,
   },
