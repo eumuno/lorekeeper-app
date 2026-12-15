@@ -1,0 +1,19 @@
+{
+  "invalid_credentials": "Invalid username or password. Please check your details and try again.",
+  "username_taken": "This username is already taken. Please choose another.",
+  "invalid_username": "Invalid username format. Use 3–24 characters (letters, numbers, ., - or _).",
+  "weak_password": "Please choose a stronger password (at least 8 characters).",
+  "same_password": "Your new password must be different from your current password.",
+  "current_password_incorrect": "Your current password is incorrect.",
+  "password_update_failed": "We could not update your password right now. Please try again.",
+  "profile_permission_denied": "You do not have permission to update this profile. Check your account policies and try again.",
+  "profile_not_found": "Your account profile could not be found. Try signing out and back in.",
+  "profile_update_failed": "We could not save your profile changes right now. Please try again.",
+  "recovery_failed": "We could not verify your recovery details. Check your username and recovery code and try again.",
+  "recovery_setup_failed": "Your account was created, but we could not save your recovery code. Please try again or contact support.",
+  "rate_limited": "Too many attempts. Please wait a moment before trying again.",
+  "network_error": "Could not reach the server. Check your internet connection and try again.",
+  "session_expired": "Your session has expired. Please sign in again.",
+  "supabase_not_configured": "Supabase environment variables are not configured.",
+  "unknown_error": "Something went wrong. Please try again."
+}

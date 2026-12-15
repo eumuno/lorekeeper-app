@@ -1,0 +1,28 @@
+{
+  "title": "Conta e Preferências",
+  "subtitle": "Personalize a aparência do Lorekeeper e mantenha sua conta segura.",
+  "appearance": {
+    "title": "Aparência e Idioma",
+    "description": "Escolha seu tema de leitura preferido e o idioma da interface. Sua preferência de idioma é sincronizada entre dispositivos.",
+    "themeLabel": "Tema de cores",
+    "languageLabel": "Idioma da interface"
+  },
+  "security": {
+    "title": "Alterar senha",
+    "description": "Informe sua senha atual para confirmar sua identidade e escolha uma nova senha.",
+    "currentPassword": "Senha atual",
+    "currentPasswordPlaceholder": "Digite sua senha atual",
+    "newPassword": "Nova senha",
+    "newPasswordPlaceholder": "Digite uma nova senha",
+    "confirmNewPassword": "Confirmar nova senha",
+    "confirmNewPasswordPlaceholder": "Digite a nova senha novamente",
+    "submit": "Atualizar senha",
+    "submitting": "Atualizando senha...",
+    "success": "Sua senha foi atualizada com sucesso."
+  },
+  "account": {
+    "title": "Dados da conta",
+    "usernameLabel": "Nome de usuário",
+    "usernameNote": "Nomes de usuário são únicos e não diferenciam maiúsculas de minúsculas."
+  }
+}

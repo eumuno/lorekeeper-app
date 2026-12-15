@@ -1,0 +1,19 @@
+{
+  "invalid_credentials": "Nome de usuário ou senha inválidos. Verifique os dados e tente novamente.",
+  "username_taken": "Este nome de usuário já está em uso. Por favor, escolha outro.",
+  "invalid_username": "Formato de nome de usuário inválido. Use de 3 a 24 caracteres (letras, números, ., - ou _).",
+  "weak_password": "Escolha uma senha mais forte (pelo menos 8 caracteres).",
+  "same_password": "A nova senha deve ser diferente da senha atual.",
+  "current_password_incorrect": "A senha atual está incorreta.",
+  "password_update_failed": "Não foi possível atualizar sua senha agora. Tente novamente.",
+  "profile_permission_denied": "Sem permissão para atualizar o perfil no servidor. Verifique as permissões da tabela profiles no Supabase.",
+  "profile_not_found": "Não foi possível localizar o perfil da sua conta. Tente sair e entrar novamente.",
+  "profile_update_failed": "Não foi possível salvar as alterações do seu perfil agora. Tente novamente.",
+  "recovery_failed": "Não foi possível validar os dados de recuperação. Verifique seu nome de usuário e código de recuperação e tente novamente.",
+  "recovery_setup_failed": "Sua conta foi criada, mas não foi possível salvar o código de recuperação. Tente novamente.",
+  "rate_limited": "Muitas tentativas seguidas. Aguarde um momento antes de tentar novamente.",
+  "network_error": "Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente novamente.",
+  "session_expired": "Sua sessão expirou. Faça login novamente.",
+  "supabase_not_configured": "As variáveis de ambiente do Supabase não estão configuradas.",
+  "unknown_error": "Algo deu errado. Tente novamente."
+}

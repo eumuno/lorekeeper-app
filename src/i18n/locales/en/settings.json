@@ -1,0 +1,28 @@
+{
+  "title": "Account & Preferences",
+  "subtitle": "Customize how Lorekeeper looks and keep your account secure.",
+  "appearance": {
+    "title": "Appearance & Language",
+    "description": "Choose your preferred reading theme and interface language. Your language preference syncs across devices.",
+    "themeLabel": "Color theme",
+    "languageLabel": "Interface language"
+  },
+  "security": {
+    "title": "Change password",
+    "description": "Enter your current password to verify your identity, then choose a new password.",
+    "currentPassword": "Current password",
+    "currentPasswordPlaceholder": "Enter your current password",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "Enter a new password",
+    "confirmNewPassword": "Confirm new password",
+    "confirmNewPasswordPlaceholder": "Re-enter your new password",
+    "submit": "Update password",
+    "submitting": "Updating password...",
+    "success": "Your password has been updated."
+  },
+  "account": {
+    "title": "Account details",
+    "usernameLabel": "Username",
+    "usernameNote": "Usernames are unique and case-insensitive."
+  }
+}
