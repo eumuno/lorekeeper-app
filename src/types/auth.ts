@@ -25,6 +25,20 @@ export type AppErrorCode =
   | 'network_error'
   | 'session_expired'
   | 'supabase_not_configured'
+  | 'permission_denied'
+  | 'folder_name_required'
+  | 'folder_cycle_detected'
+  | 'folder_save_failed'
+  | 'folder_delete_failed'
+  | 'tag_name_required'
+  | 'tag_already_exists'
+  | 'tag_save_failed'
+  | 'tag_delete_failed'
+  | 'document_not_found'
+  | 'document_load_failed'
+  | 'document_save_failed'
+  | 'document_delete_failed'
+  | 'character_save_failed'
   | 'unknown_error';
 
 export class AuthServiceError extends Error {

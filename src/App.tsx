@@ -2,12 +2,16 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { LibraryProvider } from './contexts/LibraryContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { ToastProvider } from './contexts/ToastContext';
 import { isSupabaseConfigured } from './lib/supabase';
 import { AuthLayout } from './components/auth/AuthLayout';
 import { RecoveryCodeDisplay } from './components/auth/RecoveryCodeDisplay';
 import { ConfigMissingPage } from './pages/ConfigMissingPage';
-import { HomePage } from './pages/HomePage';
+import { DashboardPage } from './pages/DashboardPage';
+import { DocumentEditorPage } from './pages/DocumentEditorPage';
+import { DocumentsPage } from './pages/DocumentsPage';
 import { RecoverAccountPage } from './pages/RecoverAccountPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignInPage } from './pages/SignInPage';
@@ -52,6 +56,7 @@ function AppRoutes() {
   }
 
   const canAccessApp = Boolean(session) && !isSigningUp;
+  const fallbackAuthRoute = isSigningUp ? '/signup' : '/login';
 
   return (
     <Routes>
@@ -71,9 +76,29 @@ function AppRoutes() {
         path="/"
         element={
           canAccessApp ? (
-            <HomePage />
+            <DashboardPage />
           ) : (
-            <Navigate to={isSigningUp ? '/signup' : '/login'} replace />
+            <Navigate to={fallbackAuthRoute} replace />
+          )
+        }
+      />
+      <Route
+        path="/documents"
+        element={
+          canAccessApp ? (
+            <DocumentsPage />
+          ) : (
+            <Navigate to={fallbackAuthRoute} replace />
+          )
+        }
+      />
+      <Route
+        path="/documents/:id"
+        element={
+          canAccessApp ? (
+            <DocumentEditorPage />
+          ) : (
+            <Navigate to={fallbackAuthRoute} replace />
           )
         }
       />
@@ -83,7 +108,7 @@ function AppRoutes() {
           canAccessApp ? (
             <SettingsPage />
           ) : (
-            <Navigate to={isSigningUp ? '/signup' : '/login'} replace />
+            <Navigate to={fallbackAuthRoute} replace />
           )
         }
       />
@@ -103,11 +128,15 @@ function AppRoutes() {
 export function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <LibraryProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </LibraryProvider>
+        </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

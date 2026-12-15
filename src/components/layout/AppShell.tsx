@@ -1,27 +1,160 @@
-import { useState, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, BookOpen, LogOut, Settings, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  FilePlus2,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLibrary } from '../../contexts/LibraryContext';
+import { useToast } from '../../contexts/ToastContext';
+import { createDocument } from '../../services/documentService';
+import type { Folder } from '../../types/library';
+import { mapToErrorCode } from '../../utils/errorMapper';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { FolderModal } from '../library/FolderModal';
+import { QuickCharacterModal } from '../library/QuickCharacterModal';
+import { TagManagerModal } from '../library/TagManagerModal';
+import { Sidebar } from './Sidebar';
+
+const SIDEBAR_STORAGE_KEY = 'lorekeeper_sidebar_collapsed';
 
 interface AppShellProps {
   children: ReactNode;
 }
 
 export function AppShell({ children }: AppShellProps) {
-  const { t } = useTranslation(['common', 'errors']);
+  const { t } = useTranslation(['common', 'documents', 'errors']);
   const {
-    displayUsername,
+    user,
     signOut,
     languageSyncWarning,
     languageSyncError,
     dismissLanguageSyncWarning,
   } = useAuth();
+  const { removeFolder, bumpDataVersion } = useLibrary();
+  const { showToast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [creatingDoc, setCreatingDoc] = useState(false);
+
+  const isDocumentsPage = location.pathname === '/documents';
+  const urlQuery = isDocumentsPage ? (searchParams.get('q') ?? '') : '';
+  const [searchValue, setSearchValue] = useState(urlQuery);
+
+  useEffect(() => {
+    setSearchValue(urlQuery);
+  }, [urlQuery]);
+
+  // Modal states managed at shell level
+  const [folderModalState, setFolderModalState] = useState<{
+    open: boolean;
+    mode: 'create' | 'rename';
+    parentId: string | null;
+    target: Folder | null;
+  }>({ open: false, mode: 'create', parentId: null, target: null });
+  const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
+  const [deletingFolderBusy, setDeletingFolderBusy] = useState(false);
+  const [tagManagerOpen, setTagManagerOpen] = useState(false);
+  const [characterModalOpen, setCharacterModalOpen] = useState(false);
+
+  function toggleSidebarCollapse() {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
+
+  function handleGlobalSearch(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = searchValue.trim();
+    const params = new URLSearchParams();
+    if (trimmed) {
+      params.set('q', trimmed);
+    }
+    const qs = params.toString();
+    setMobileSearchOpen(false);
+    navigate(qs ? `/documents?${qs}` : '/documents');
+  }
+
+  function handleClearGlobalSearch() {
+    setSearchValue('');
+    if (location.pathname === '/documents' && searchParams.has('q')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('q');
+      const qs = nextParams.toString();
+      navigate(qs ? `/documents?${qs}` : '/documents', { replace: true });
+    }
+  }
+
+  async function handleQuickNewDocument() {
+    if (!user || creatingDoc) return;
+    setCreatingDoc(true);
+    try {
+      const activeFolderId =
+        location.pathname === '/documents' ? searchParams.get('folder') : null;
+      const created = await createDocument(user.id, {
+        folderId: activeFolderId,
+      });
+      bumpDataVersion();
+      showToast(t('documents:toasts.created'));
+      navigate(`/documents/${created.id}`);
+    } catch (error) {
+      const code = mapToErrorCode(error, 'document_save');
+      showToast(t(`errors:${code}`), 'error');
+    } finally {
+      setCreatingDoc(false);
+    }
+  }
+
+  async function handleConfirmDeleteFolder() {
+    if (!deletingFolder) return;
+    setDeletingFolderBusy(true);
+    try {
+      const deletedId = deletingFolder.id;
+      const deletedName = deletingFolder.name;
+      await removeFolder(deletingFolder);
+      showToast(t('documents:folders.deletedToast', { name: deletedName }));
+      setDeletingFolder(null);
+      if (
+        location.pathname === '/documents' &&
+        searchParams.get('folder') === deletedId
+      ) {
+        navigate('/documents', { replace: true });
+      }
+    } catch (error) {
+      const code = mapToErrorCode(error, 'folder_delete');
+      showToast(t(`errors:${code}`), 'error');
+    } finally {
+      setDeletingFolderBusy(false);
+    }
+  }
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -34,97 +167,272 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-            <Link to="/" className="flex items-center gap-2.5 shrink-0">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <BookOpen className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <span className="font-serif text-xl font-semibold tracking-tight text-ink">
-                {t('appName')}
-              </span>
-            </Link>
+    <div className="flex min-h-screen bg-paper text-ink">
+      <Sidebar
+        collapsed={sidebarCollapsed}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        onCreateFolder={(parentId) =>
+          setFolderModalState({
+            open: true,
+            mode: 'create',
+            parentId,
+            target: null,
+          })
+        }
+        onRenameFolder={(folder) =>
+          setFolderModalState({
+            open: true,
+            mode: 'rename',
+            parentId: folder.parent_id,
+            target: folder,
+          })
+        }
+        onDeleteFolder={(folder) => setDeletingFolder(folder)}
+        onOpenTagManager={() => setTagManagerOpen(true)}
+      />
 
-            <nav className="flex items-center gap-1" aria-label={t('nav.home')}>
-              <Link
-                to="/"
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  location.pathname === '/'
-                    ? 'bg-accent-soft text-ink'
-                    : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5">
+            {/* Left: Sidebar toggle + Global Search */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label={t('common:nav.openMenu')}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink lg:hidden"
+              >
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleSidebarCollapse}
+                aria-label={
+                  sidebarCollapsed
+                    ? t('common:nav.expandSidebar')
+                    : t('common:nav.collapseSidebar')
+                }
+                title={
+                  sidebarCollapsed
+                    ? t('common:nav.expandSidebar')
+                    : t('common:nav.collapseSidebar')
+                }
+                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink lg:flex"
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+
+              {/* Mobile search toggle */}
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen((prev) => !prev)}
+                aria-label={
+                  mobileSearchOpen
+                    ? t('common:search.closeSearch')
+                    : t('common:search.openSearch')
+                }
+                aria-expanded={mobileSearchOpen}
+                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors md:hidden ${
+                  mobileSearchOpen || searchValue
+                    ? 'border-accent bg-accent-soft text-accent'
+                    : 'border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink'
                 }`}
               >
-                {t('nav.home')}
-              </Link>
-              <Link
-                to="/settings"
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  location.pathname === '/settings'
-                    ? 'bg-accent-soft text-ink'
-                    : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
-                }`}
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              {/* Desktop inline search */}
+              <form
+                onSubmit={handleGlobalSearch}
+                className="relative hidden min-w-0 flex-1 max-w-md md:block"
+                role="search"
               >
-                <Settings className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">{t('nav.settings')}</span>
-              </Link>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {displayUsername && (
-              <span className="hidden rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-ink-muted md:inline-block">
-                @{displayUsername}
-              </span>
-            )}
-            <ThemeToggle />
-            <LanguageSwitcher />
-            <button
-              type="button"
-              disabled={signingOut}
-              onClick={() => void handleSignOut()}
-              aria-label={t('nav.signOut')}
-              title={t('nav.signOut')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
-            >
-              <LogOut className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-              <span className="hidden sm:inline">
-                {signingOut ? t('nav.signingOut') : t('nav.signOut')}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {languageSyncWarning && (
-        <div className="border-b border-warning/30 bg-warning-soft">
-          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 text-xs text-ink sm:px-6">
-            <div className="flex items-center gap-2">
-              <AlertTriangle
-                className="h-4 w-4 shrink-0 text-warning"
-                aria-hidden="true"
-              />
-              <span>
-                {t('common:language.syncWarning')}
-                {languageSyncError ? ` ${t(`errors:${languageSyncError}`)}` : ''}
-              </span>
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchValue}
+                  onChange={(event) => setSearchValue(event.target.value)}
+                  placeholder={t('common:search.globalPlaceholder')}
+                  aria-label={t('common:search.globalAriaLabel')}
+                  className="h-9 w-full rounded-lg border border-border bg-paper pr-8 pl-9 text-sm text-ink placeholder:text-ink-muted/75 focus:border-accent focus:outline-none"
+                />
+                {searchValue && (
+                  <button
+                    type="button"
+                    onClick={handleClearGlobalSearch}
+                    aria-label={t('common:search.clearAriaLabel')}
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </form>
             </div>
-            <button
-              type="button"
-              onClick={dismissLanguageSyncWarning}
-              aria-label={t('actions.close')}
-              className="rounded p-1 text-ink-muted hover:bg-border/40 hover:text-ink"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
-        {children}
-      </main>
+            {/* Right: Primary shortcuts + Theme + Language + Sign out */}
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {!isDocumentsPage && (
+                <button
+                  type="button"
+                  disabled={creatingDoc}
+                  onClick={() => void handleQuickNewDocument()}
+                  title={t('common:topBar.newDocument')}
+                  aria-label={t('common:topBar.newDocument')}
+                  className="hidden h-9 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60 sm:inline-flex sm:px-3"
+                >
+                  <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden xl:inline">
+                    {t('common:topBar.newDocument')}
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setCharacterModalOpen(true)}
+                title={t('common:topBar.newCharacter')}
+                aria-label={t('common:topBar.newCharacter')}
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted sm:inline-flex sm:px-3"
+              >
+                <UserPlus
+                  className="h-4 w-4 shrink-0 text-accent"
+                  aria-hidden="true"
+                />
+                <span className="hidden xl:inline">
+                  {t('common:topBar.newCharacter')}
+                </span>
+              </button>
+
+              <ThemeToggle />
+              <LanguageSwitcher />
+
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={() => void handleSignOut()}
+                aria-label={t('common:nav.signOut')}
+                title={t('common:nav.signOut')}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
+              >
+                <LogOut className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                <span className="hidden lg:inline">
+                  {signingOut
+                    ? t('common:nav.signingOut')
+                    : t('common:nav.signOut')}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile collapsible search row */}
+          {mobileSearchOpen && (
+            <div className="border-t border-border px-3 py-2.5 md:hidden">
+              <form
+                onSubmit={handleGlobalSearch}
+                className="relative w-full"
+                role="search"
+              >
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  autoFocus
+                  value={searchValue}
+                  onChange={(event) => setSearchValue(event.target.value)}
+                  placeholder={t('common:search.globalPlaceholder')}
+                  aria-label={t('common:search.globalAriaLabel')}
+                  className="h-9 w-full rounded-lg border border-border bg-paper pr-8 pl-9 text-sm text-ink placeholder:text-ink-muted/75 focus:border-accent focus:outline-none"
+                />
+                {searchValue && (
+                  <button
+                    type="button"
+                    onClick={handleClearGlobalSearch}
+                    aria-label={t('common:search.clearAriaLabel')}
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </form>
+            </div>
+          )}
+        </header>
+
+        {languageSyncWarning && (
+          <div className="border-b border-warning/30 bg-warning-soft">
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 text-xs text-ink sm:px-6">
+              <div className="flex items-center gap-2">
+                <AlertTriangle
+                  className="h-4 w-4 shrink-0 text-warning"
+                  aria-hidden="true"
+                />
+                <span>
+                  {t('common:language.syncWarning')}
+                  {languageSyncError ? ` ${t(`errors:${languageSyncError}`)}` : ''}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={dismissLanguageSyncWarning}
+                aria-label={t('common:actions.close')}
+                className="rounded p-1 text-ink-muted hover:bg-border/40 hover:text-ink"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          {children}
+        </main>
+      </div>
+
+      {/* Shell-level modals */}
+      <FolderModal
+        open={folderModalState.open}
+        mode={folderModalState.mode}
+        initialParentId={folderModalState.parentId}
+        targetFolder={folderModalState.target}
+        onClose={() =>
+          setFolderModalState((prev) => ({ ...prev, open: false }))
+        }
+      />
+
+      <ConfirmDialog
+        open={Boolean(deletingFolder)}
+        title={t('documents:folders.deleteTitle', {
+          name: deletingFolder?.name ?? '',
+        })}
+        description={t('documents:folders.deleteDescription')}
+        confirmLabel={t('documents:folders.deleteConfirm')}
+        destructive
+        busy={deletingFolderBusy}
+        onConfirm={handleConfirmDeleteFolder}
+        onClose={() => setDeletingFolder(null)}
+      />
+
+      <TagManagerModal
+        open={tagManagerOpen}
+        onClose={() => setTagManagerOpen(false)}
+      />
+
+      <QuickCharacterModal
+        open={characterModalOpen}
+        onClose={() => setCharacterModalOpen(false)}
+      />
     </div>
   );
 }
