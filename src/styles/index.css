@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: var(--lk-paper);
+  --color-surface: var(--lk-surface);
+  --color-surface-muted: var(--lk-surface-muted);
+  --color-border: var(--lk-border);
+  --color-ink: var(--lk-ink);
+  --color-ink-muted: var(--lk-ink-muted);
+  --color-accent: var(--lk-accent);
+  --color-accent-hover: var(--lk-accent-hover);
+  --color-accent-soft: var(--lk-accent-soft);
+  --color-danger: var(--lk-danger);
+  --color-danger-soft: var(--lk-danger-soft);
+  --color-success: var(--lk-success);
+  --color-success-soft: var(--lk-success-soft);
+  --color-warning: var(--lk-warning);
+  --color-warning-soft: var(--lk-warning-soft);
+}
+
+:root {
+  --lk-paper: #FAF7F2;
+  --lk-surface: #FFFFFF;
+  --lk-surface-muted: #F2ECE1;
+  --lk-border: #E4DACB;
+  --lk-ink: #261F1A;
+  --lk-ink-muted: #665B51;
+  --lk-accent: #9A5B25;
+  --lk-accent-hover: #7E481B;
+  --lk-accent-soft: #F4E6D5;
+  --lk-danger: #B43C32;
+  --lk-danger-soft: #FCEBE9;
+  --lk-success: #2E6F4E;
+  --lk-success-soft: #E7F4ED;
+  --lk-warning: #A66D14;
+  --lk-warning-soft: #FCF3DF;
+  color-scheme: light;
+}
+
+.dark {
+  --lk-paper: #171412;
+  --lk-surface: #211D19;
+  --lk-surface-muted: #2A241F;
+  --lk-border: #383029;
+  --lk-ink: #F2EAE0;
+  --lk-ink-muted: #ABA093;
+  --lk-accent: #D69553;
+  --lk-accent-hover: #E5A96A;
+  --lk-accent-soft: #342619;
+  --lk-danger: #E27268;
+  --lk-danger-soft: #39201E;
+  --lk-success: #5CB88A;
+  --lk-success-soft: #1B3126;
+  --lk-warning: #E0A94B;
+  --lk-warning-soft: #352A16;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--lk-paper);
+    color: var(--lk-ink);
+    min-height: 100%;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lk-accent);
+    outline-offset: 2px;
+  }
+}

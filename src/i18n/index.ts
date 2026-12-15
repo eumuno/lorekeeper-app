@@ -1,0 +1,80 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import {
+  DEFAULT_LANGUAGE,
+  getStoredLanguage,
+  isSupportedLanguage,
+  saveStoredLanguage,
+  type SupportedLanguage,
+} from './languages';
+
+import enCommon from './locales/en/common.json';
+import enAuth from './locales/en/auth.json';
+import enSettings from './locales/en/settings.json';
+import enErrors from './locales/en/errors.json';
+
+import ptCommon from './locales/pt-BR/common.json';
+import ptAuth from './locales/pt-BR/auth.json';
+import ptSettings from './locales/pt-BR/settings.json';
+import ptErrors from './locales/pt-BR/errors.json';
+
+export const resources = {
+  en: {
+    common: enCommon,
+    auth: enAuth,
+    settings: enSettings,
+    errors: enErrors,
+  },
+  'pt-BR': {
+    common: ptCommon,
+    auth: ptAuth,
+    settings: ptSettings,
+    errors: ptErrors,
+  },
+} as const;
+
+export const defaultNS = 'common';
+
+function applyDocumentLocale(language: SupportedLanguage): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = language;
+  const title = i18n.t('pageTitle', { ns: 'common', lng: language });
+  if (title) {
+    document.title = title;
+  }
+}
+
+const initialLanguage = getStoredLanguage();
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: initialLanguage,
+  fallbackLng: DEFAULT_LANGUAGE,
+  defaultNS,
+  ns: ['common', 'auth', 'settings', 'errors'],
+  interpolation: {
+    escapeValue: false,
+  },
+  returnNull: false,
+});
+
+applyDocumentLocale(initialLanguage);
+
+i18n.on('languageChanged', (lng) => {
+  const normalized: SupportedLanguage = isSupportedLanguage(lng)
+    ? lng
+    : DEFAULT_LANGUAGE;
+  saveStoredLanguage(normalized);
+  applyDocumentLocale(normalized);
+});
+
+export function getActiveLanguage(): SupportedLanguage {
+  return isSupportedLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
+}
+
+export async function setActiveLanguage(language: SupportedLanguage): Promise<void> {
+  saveStoredLanguage(language);
+  await i18n.changeLanguage(language);
+}
+
+export default i18n;

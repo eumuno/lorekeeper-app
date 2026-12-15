@@ -1,0 +1,53 @@
+{
+  "appName": "Lorekeeper",
+  "appTagline": "Seu refúgio pessoal para personagens, histórias e universos.",
+  "pageTitle": "Lorekeeper — Biblioteca Pessoal de Escrita e Worldbuilding",
+  "loading": "Carregando...",
+  "language": {
+    "label": "Idioma",
+    "switcherAriaLabel": "Alterar idioma da interface",
+    "current": "Idioma atual: {{language}}",
+    "syncWarning": "O idioma foi alterado localmente, mas não foi possível sincronizar com o seu perfil."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "switchToDark": "Alternar para tema escuro",
+    "switchToLight": "Alternar para tema claro"
+  },
+  "nav": {
+    "home": "Biblioteca",
+    "settings": "Configurações",
+    "signOut": "Sair",
+    "signingOut": "Saindo..."
+  },
+  "home": {
+    "greetingMorning": "Bom dia, {{username}}",
+    "greetingAfternoon": "Boa tarde, {{username}}",
+    "greetingEvening": "Boa noite, {{username}}",
+    "subtitle": "Sua biblioteca pessoal está pronta. A autenticação, a persistência de sessão e as preferências de idioma estão ativas.",
+    "accountCardTitle": "Conta e Sessão",
+    "usernameLabel": "Nome de usuário",
+    "languageLabel": "Idioma do perfil",
+    "memberSince": "Membro desde {{date}}",
+    "manageSettings": "Configurações da conta e senha",
+    "statusActive": "Conectado ao Supabase"
+  },
+  "configMissing": {
+    "title": "Configuração do Supabase necessária",
+    "description": "Crie um arquivo .env dentro de lorekeeper-app/ com VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY e reinicie o servidor de desenvolvimento.",
+    "hint": "Use o .env.example como modelo. Nunca exponha a chave service_role no frontend."
+  },
+  "actions": {
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "download": "Baixar .txt",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "cancel": "Cancelar",
+    "back": "Voltar",
+    "continue": "Continuar",
+    "close": "Fechar"
+  }
+}
