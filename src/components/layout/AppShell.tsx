@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
 import { useToast } from '../../contexts/ToastContext';
+import { clearSignedUrlCache } from '../../services/storageService';
 import { createDocument } from '../../services/documentService';
 import type { Folder } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
@@ -174,6 +175,7 @@ export function AppShell({
   async function handleSignOut() {
     setSigningOut(true);
     try {
+      clearSignedUrlCache();
       await signOut();
       navigate('/login', { replace: true });
     } finally {
@@ -314,7 +316,7 @@ export function AppShell({
 
               <button
                 type="button"
-                onClick={() => setCharacterModalOpen(true)}
+                onClick={() => navigate('/characters/new')}
                 title={t('common:topBar.newCharacter')}
                 aria-label={t('common:topBar.newCharacter')}
                 className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted sm:inline-flex sm:px-3"
@@ -455,6 +457,7 @@ export function AppShell({
       <QuickCharacterModal
         open={characterModalOpen}
         onClose={() => setCharacterModalOpen(false)}
+        onCreated={(created) => navigate(`/characters/${created.id}`)}
       />
     </div>
   );

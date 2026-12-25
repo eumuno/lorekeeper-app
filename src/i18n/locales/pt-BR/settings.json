@@ -24,5 +24,14 @@
     "title": "Dados da conta",
     "usernameLabel": "Nome de usuário",
     "usernameNote": "Nomes de usuário são únicos e não diferenciam maiúsculas de minúsculas."
+  },
+  "backup": {
+    "title": "Backup da Biblioteca",
+    "description": "Baixe um backup completo da sua biblioteca em ZIP diretamente no navegador. Inclui todos os documentos Markdown organizados por pasta, fichas de personagens em JSON e Markdown, metadados independentes de idioma e um guia.",
+    "includesLabel": "Incluído no arquivo:",
+    "includesDocuments": "Todos os documentos (.md) preservando Markdown bruto e HTML inline",
+    "includesCharacters": "Todas as fichas de personagens em JSON e em Markdown legível",
+    "includesMetadata": "Hierarquia de pastas, tags e vínculos (metadata.json)",
+    "lastExported": "Último backup: {{time}}"
   }
 }

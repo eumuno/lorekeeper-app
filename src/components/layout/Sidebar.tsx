@@ -15,6 +15,7 @@ import {
   Star,
   Tag as TagIcon,
   Trash2,
+  Users,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -239,6 +240,12 @@ export function Sidebar({
         !activeFilter &&
         !activeFolderId &&
         !activeTagId,
+    },
+    {
+      to: '/characters',
+      label: t('common:nav.characters'),
+      icon: Users,
+      active: location.pathname.startsWith('/characters'),
     },
     {
       to: '/documents?filter=favorites',

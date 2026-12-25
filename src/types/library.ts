@@ -56,12 +56,51 @@ export interface CharacterSummary {
   full_name: string;
   nicknames: string | null;
   universe: string | null;
+  avatar_path: string | null;
   is_favorite: boolean;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
 }
 
+export interface CharacterRecord {
+  id: string;
+  user_id: string;
+  folder_id: string | null;
+  full_name: string;
+  nicknames: string | null;
+  age: string | null;
+  birth_date: string | null;
+  pronouns: string | null;
+  nationality: string | null;
+  species: string | null;
+  universe: string | null;
+  appearance: string | null;
+  personality: string | null;
+  backstory: string | null;
+  abilities: string | null;
+  relationships: string | null;
+  family: string | null;
+  likes: string | null;
+  dislikes: string | null;
+  fears: string | null;
+  goals: string | null;
+  trivia: string | null;
+  additional_notes: string | null;
+  markdown_notes: string;
+  custom_fields: Record<string, string>;
+  avatar_path: string | null;
+  is_favorite: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CharacterWithTags extends CharacterRecord {
+  tag_ids: string[];
+}
+
+export type CharacterSortField = 'updated_at' | 'created_at' | 'full_name' | 'universe';
 export type DocumentSortField = 'updated_at' | 'created_at' | 'title';
 export type SortDirection = 'asc' | 'desc';
 export type DocumentViewMode = 'grid' | 'list';

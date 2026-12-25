@@ -8,6 +8,8 @@ import { ToastProvider } from './contexts/ToastContext';
 import { isSupabaseConfigured } from './lib/supabase';
 import { AuthLayout } from './components/auth/AuthLayout';
 import { RecoveryCodeDisplay } from './components/auth/RecoveryCodeDisplay';
+import { CharacterDetailPage } from './pages/CharacterDetailPage';
+import { CharactersPage } from './pages/CharactersPage';
 import { ConfigMissingPage } from './pages/ConfigMissingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DocumentEditorPage } from './pages/DocumentEditorPage';
@@ -97,6 +99,36 @@ function AppRoutes() {
         element={
           canAccessApp ? (
             <DocumentEditorPage />
+          ) : (
+            <Navigate to={fallbackAuthRoute} replace />
+          )
+        }
+      />
+      <Route
+        path="/characters"
+        element={
+          canAccessApp ? (
+            <CharactersPage />
+          ) : (
+            <Navigate to={fallbackAuthRoute} replace />
+          )
+        }
+      />
+      <Route
+        path="/characters/new"
+        element={
+          canAccessApp ? (
+            <CharacterDetailPage />
+          ) : (
+            <Navigate to={fallbackAuthRoute} replace />
+          )
+        }
+      />
+      <Route
+        path="/characters/:id"
+        element={
+          canAccessApp ? (
+            <CharacterDetailPage />
           ) : (
             <Navigate to={fallbackAuthRoute} replace />
           )

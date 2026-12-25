@@ -1,0 +1,473 @@
+import JSZip from 'jszip';
+import i18n, { getActiveLanguage } from '../i18n';
+import type { SupportedLanguage } from '../i18n/languages';
+import { supabase } from '../lib/supabase';
+import { AuthServiceError } from '../types/auth';
+import type {
+  CharacterRecord,
+  DocumentRecord,
+  Folder,
+  Tag,
+} from '../types/library';
+import { sanitizeFilename } from '../utils/documentExport';
+import { mapToErrorCode } from '../utils/errorMapper';
+import { formatDateTime } from '../utils/formatters';
+
+export type BackupProgressStage =
+  | 'fetching'
+  | 'documents'
+  | 'characters'
+  | 'compressing';
+
+export interface BackupExportResult {
+  fileName: string;
+  documentCount: number;
+  characterCount: number;
+  folderCount: number;
+  tagCount: number;
+}
+
+const BACKUP_FORMAT_VERSION = '1.0';
+
+function requireSupabase() {
+  if (!supabase) {
+    throw new AuthServiceError('supabase_not_configured');
+  }
+  return supabase;
+}
+
+function buildFolderPathSegments(
+  folderId: string | null,
+  folderMap: Map<string, Folder>
+): string[] {
+  if (!folderId) return [];
+  const segments: string[] = [];
+  const visited = new Set<string>();
+  let currentId: string | null = folderId;
+
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    const folder = folderMap.get(currentId);
+    if (!folder) break;
+    segments.unshift(sanitizeFilename(folder.name, 'folder'));
+    currentId = folder.parent_id;
+  }
+
+  return segments;
+}
+
+function allocateUniquePath(usedPaths: Set<string>, desiredPath: string): string {
+  const lower = desiredPath.toLocaleLowerCase();
+  if (!usedPaths.has(lower)) {
+    usedPaths.add(lower);
+    return desiredPath;
+  }
+
+  const dotIndex = desiredPath.lastIndexOf('.');
+  const base = dotIndex > 0 ? desiredPath.slice(0, dotIndex) : desiredPath;
+  const ext = dotIndex > 0 ? desiredPath.slice(dotIndex) : '';
+
+  let counter = 2;
+  while (true) {
+    const candidate = `${base} (${counter})${ext}`;
+    const candidateLower = candidate.toLocaleLowerCase();
+    if (!usedPaths.has(candidateLower)) {
+      usedPaths.add(candidateLower);
+      return candidate;
+    }
+    counter += 1;
+  }
+}
+
+function renderCharacterMarkdown(
+  char: CharacterRecord,
+  folderPath: string | null,
+  tagNames: string[],
+  language: SupportedLanguage
+): string {
+  const t = i18n.getFixedT(language, 'characters');
+  const lines: string[] = [];
+
+  const title = char.full_name.trim() || t('unnamed');
+  lines.push(`# ${title}`);
+  lines.push('');
+
+  const identityPairs: Array<[string, string | null]> = [
+    [t('fields.nicknames'), char.nicknames],
+    [t('fields.universe'), char.universe],
+    [t('fields.pronouns'), char.pronouns],
+    [t('fields.age'), char.age],
+    [t('fields.birth_date'), char.birth_date],
+    [t('fields.species'), char.species],
+    [t('fields.nationality'), char.nationality],
+    [t('fields.folder'), folderPath],
+    [t('fields.tags'), tagNames.length > 0 ? tagNames.join(', ') : null],
+  ];
+
+  const filledIdentity = identityPairs.filter(([, val]) => Boolean(val?.trim()));
+  if (filledIdentity.length > 0) {
+    lines.push(`## ${t('sections.identity')}`);
+    lines.push('');
+    for (const [label, val] of filledIdentity) {
+      lines.push(`- **${label}:** ${val!.trim()}`);
+    }
+    lines.push('');
+  }
+
+  const narrativeFields: Array<[string, string | null]> = [
+    [t('fields.appearance'), char.appearance],
+    [t('fields.personality'), char.personality],
+    [t('fields.backstory'), char.backstory],
+    [t('fields.abilities'), char.abilities],
+    [t('fields.relationships'), char.relationships],
+    [t('fields.family'), char.family],
+    [t('fields.likes'), char.likes],
+    [t('fields.dislikes'), char.dislikes],
+    [t('fields.fears'), char.fears],
+    [t('fields.goals'), char.goals],
+    [t('fields.trivia'), char.trivia],
+    [t('fields.additional_notes'), char.additional_notes],
+  ];
+
+  for (const [label, val] of narrativeFields) {
+    if (val?.trim()) {
+      lines.push(`## ${label}`);
+      lines.push('');
+      lines.push(val.trim());
+      lines.push('');
+    }
+  }
+
+  const customEntries = Object.entries(char.custom_fields ?? {}).filter(
+    ([k, v]) => k.trim() && String(v).trim()
+  );
+  if (customEntries.length > 0) {
+    lines.push(`## ${t('sections.customFields')}`);
+    lines.push('');
+    for (const [k, v] of customEntries) {
+      lines.push(`- **${k.trim()}:** ${String(v).trim()}`);
+    }
+    lines.push('');
+  }
+
+  if (char.markdown_notes?.trim()) {
+    lines.push(`## ${t('sections.markdownNotes')}`);
+    lines.push('');
+    lines.push(char.markdown_notes);
+    lines.push('');
+  }
+
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+function buildBackupReadme(
+  username: string,
+  exportedAtIso: string,
+  language: SupportedLanguage
+): string {
+  const t = i18n.getFixedT(language, 'export');
+  const formattedDate = formatDateTime(exportedAtIso, language);
+
+  return [
+    `# ${t('backup.readmeTitle')}`,
+    '',
+    t('backup.readmeIntro'),
+    '',
+    `- **${t('backup.readmeExportedAt')}:** ${formattedDate} (${exportedAtIso})`,
+    `- **${t('backup.readmeAccount')}:** @${username || 'lorekeeper'}`,
+    `- **${t('backup.readmeFormatVersion')}:** ${BACKUP_FORMAT_VERSION}`,
+    '',
+    `## ${t('backup.readmeStructureTitle')}`,
+    '',
+    `- \`${t('backup.readmeStructureDocs')}\``,
+    `- \`${t('backup.readmeStructureCharsJson')}\``,
+    `- \`${t('backup.readmeStructureCharsMd')}\``,
+    `- \`${t('backup.readmeStructureMetadata')}\``,
+    '',
+    `> ${t('backup.readmePrivacyNote')}`,
+    '',
+  ].join('\n');
+}
+
+function triggerBlobDownload(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+}
+
+export async function exportFullLibraryBackup(
+  userId: string,
+  username: string,
+  onProgress?: (stage: BackupProgressStage) => void
+): Promise<BackupExportResult> {
+  const client = requireSupabase();
+  const activeLanguage = getActiveLanguage();
+  const exportedAtIso = new Date().toISOString();
+
+  onProgress?.('fetching');
+
+  const [
+    foldersRes,
+    tagsRes,
+    documentsRes,
+    docTagsRes,
+    charactersRes,
+    charTagsRes,
+  ] = await Promise.all([
+    client
+      .from('folders')
+      .select('*')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      .order('sort_order', { ascending: true }),
+    client
+      .from('tags')
+      .select('*')
+      .eq('user_id', userId)
+      .order('name', { ascending: true }),
+    client
+      .from('documents')
+      .select('*')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      .order('updated_at', { ascending: false }),
+    client
+      .from('document_tags')
+      .select('document_id, tag_id')
+      .eq('user_id', userId),
+    client
+      .from('characters')
+      .select('*')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      .order('updated_at', { ascending: false }),
+    client
+      .from('character_tags')
+      .select('character_id, tag_id')
+      .eq('user_id', userId),
+  ]);
+
+  const firstError =
+    foldersRes.error ||
+    tagsRes.error ||
+    documentsRes.error ||
+    docTagsRes.error ||
+    charactersRes.error ||
+    charTagsRes.error;
+
+  if (firstError) {
+    throw new AuthServiceError(mapToErrorCode(firstError, 'backup_export'));
+  }
+
+  const folders = (foldersRes.data ?? []) as Folder[];
+  const tags = (tagsRes.data ?? []) as Tag[];
+  const documents = (documentsRes.data ?? []) as DocumentRecord[];
+  const documentTags = (docTagsRes.data ?? []) as Array<{
+    document_id: string;
+    tag_id: string;
+  }>;
+  const characters = (charactersRes.data ?? []) as CharacterRecord[];
+  const characterTags = (charTagsRes.data ?? []) as Array<{
+    character_id: string;
+    tag_id: string;
+  }>;
+
+  const folderMap = new Map(folders.map((folder) => [folder.id, folder]));
+  const tagMap = new Map(tags.map((tag) => [tag.id, tag]));
+
+  const docTagMap = new Map<string, string[]>();
+  for (const row of documentTags) {
+    const list = docTagMap.get(row.document_id) ?? [];
+    list.push(row.tag_id);
+    docTagMap.set(row.document_id, list);
+  }
+
+  const charTagMap = new Map<string, string[]>();
+  for (const row of characterTags) {
+    const list = charTagMap.get(row.character_id) ?? [];
+    list.push(row.tag_id);
+    charTagMap.set(row.character_id, list);
+  }
+
+  const zip = new JSZip();
+  const usedPaths = new Set<string>();
+
+  // 1. Package documents (.md preserving raw Markdown & inline HTML)
+  onProgress?.('documents');
+  const documentMetadata = documents.map((doc) => {
+    const folderSegments = buildFolderPathSegments(doc.folder_id, folderMap);
+    const baseName = sanitizeFilename(doc.title, 'untitled-document');
+    const fileName = baseName.toLowerCase().endsWith('.md')
+      ? baseName
+      : `${baseName}.md`;
+    const desiredPath = ['documents', ...folderSegments, fileName].join('/');
+    const archivePath = allocateUniquePath(usedPaths, desiredPath);
+
+    zip.file(archivePath, doc.content ?? '');
+
+    return {
+      id: doc.id,
+      title: doc.title,
+      folderId: doc.folder_id,
+      tagIds: docTagMap.get(doc.id) ?? [],
+      isFavorite: doc.is_favorite,
+      lastOpenedAt: doc.last_opened_at,
+      createdAt: doc.created_at,
+      updatedAt: doc.updated_at,
+      archivePath,
+    };
+  });
+
+  // 2. Package character sheets (JSON + readable Markdown)
+  onProgress?.('characters');
+  const characterMetadata = characters.map((char) => {
+    const baseName = sanitizeFilename(char.full_name, 'unnamed-character');
+    const jsonPath = allocateUniquePath(
+      usedPaths,
+      `characters/json/${baseName}.json`
+    );
+    const markdownPath = allocateUniquePath(
+      usedPaths,
+      `characters/markdown/${baseName}.md`
+    );
+
+    const tagIds = charTagMap.get(char.id) ?? [];
+    const tagNames = tagIds
+      .map((id) => tagMap.get(id)?.name)
+      .filter((name): name is string => Boolean(name));
+    const folderSegments = buildFolderPathSegments(char.folder_id, folderMap);
+    const folderPath =
+      folderSegments.length > 0 ? folderSegments.join(' / ') : null;
+
+    const structuredChar = {
+      id: char.id,
+      folderId: char.folder_id,
+      tagIds,
+      fullName: char.full_name,
+      nicknames: char.nicknames,
+      age: char.age,
+      birthDate: char.birth_date,
+      pronouns: char.pronouns,
+      nationality: char.nationality,
+      species: char.species,
+      universe: char.universe,
+      appearance: char.appearance,
+      personality: char.personality,
+      backstory: char.backstory,
+      abilities: char.abilities,
+      relationships: char.relationships,
+      family: char.family,
+      likes: char.likes,
+      dislikes: char.dislikes,
+      fears: char.fears,
+      goals: char.goals,
+      trivia: char.trivia,
+      additionalNotes: char.additional_notes,
+      markdownNotes: char.markdown_notes ?? '',
+      customFields: char.custom_fields ?? {},
+      avatarPath: char.avatar_path,
+      isFavorite: char.is_favorite,
+      createdAt: char.created_at,
+      updatedAt: char.updated_at,
+    };
+
+    zip.file(jsonPath, JSON.stringify(structuredChar, null, 2));
+    zip.file(
+      markdownPath,
+      renderCharacterMarkdown(char, folderPath, tagNames, activeLanguage)
+    );
+
+    return {
+      id: char.id,
+      fullName: char.full_name,
+      folderId: char.folder_id,
+      tagIds,
+      universe: char.universe,
+      isFavorite: char.is_favorite,
+      avatarPath: char.avatar_path,
+      createdAt: char.created_at,
+      updatedAt: char.updated_at,
+      jsonPath,
+      markdownPath,
+    };
+  });
+
+  // 3. Language-independent metadata.json
+  const metadata = {
+    application: 'Lorekeeper',
+    formatVersion: BACKUP_FORMAT_VERSION,
+    exportedAt: exportedAtIso,
+    account: {
+      username,
+    },
+    counts: {
+      folders: folders.length,
+      tags: tags.length,
+      documents: documents.length,
+      characters: characters.length,
+    },
+    folders: folders.map((f) => ({
+      id: f.id,
+      parentId: f.parent_id,
+      name: f.name,
+      sortOrder: f.sort_order,
+      createdAt: f.created_at,
+      updatedAt: f.updated_at,
+    })),
+    tags: tags.map((t) => ({
+      id: t.id,
+      name: t.name,
+      color: t.color,
+      createdAt: t.created_at,
+      updatedAt: t.updated_at,
+    })),
+    documents: documentMetadata,
+    characters: characterMetadata,
+    documentTags: documentTags.map((row) => ({
+      documentId: row.document_id,
+      tagId: row.tag_id,
+    })),
+    characterTags: characterTags.map((row) => ({
+      characterId: row.character_id,
+      tagId: row.tag_id,
+    })),
+  };
+
+  zip.file('metadata.json', JSON.stringify(metadata, null, 2));
+
+  // 4. README.md in the active UI language
+  zip.file(
+    'README.md',
+    buildBackupReadme(username, exportedAtIso, activeLanguage)
+  );
+
+  // 5. Generate and trigger download
+  onProgress?.('compressing');
+  const blob = await zip.generateAsync({
+    type: 'blob',
+    compression: 'DEFLATE',
+    compressionOptions: { level: 6 },
+  });
+
+  const dateStamp = exportedAtIso.slice(0, 10);
+  const safeUser = sanitizeFilename(username || 'library', 'library');
+  const fileName = `lorekeeper-backup-${safeUser}-${dateStamp}.zip`;
+  triggerBlobDownload(blob, fileName);
+
+  return {
+    fileName,
+    documentCount: documents.length,
+    characterCount: characters.length,
+    folderCount: folders.length,
+    tagCount: tags.length,
+  };
+}

@@ -12,6 +12,7 @@ import enCommon from './locales/en/common.json';
 import enAuth from './locales/en/auth.json';
 import enDashboard from './locales/en/dashboard.json';
 import enDocuments from './locales/en/documents.json';
+import enCharacters from './locales/en/characters.json';
 import enEditor from './locales/en/editor.json';
 import enExport from './locales/en/export.json';
 import enSettings from './locales/en/settings.json';
@@ -21,6 +22,7 @@ import ptCommon from './locales/pt-BR/common.json';
 import ptAuth from './locales/pt-BR/auth.json';
 import ptDashboard from './locales/pt-BR/dashboard.json';
 import ptDocuments from './locales/pt-BR/documents.json';
+import ptCharacters from './locales/pt-BR/characters.json';
 import ptEditor from './locales/pt-BR/editor.json';
 import ptExport from './locales/pt-BR/export.json';
 import ptSettings from './locales/pt-BR/settings.json';
@@ -32,6 +34,7 @@ export const resources = {
     auth: enAuth,
     dashboard: enDashboard,
     documents: enDocuments,
+    characters: enCharacters,
     editor: enEditor,
     export: enExport,
     settings: enSettings,
@@ -42,6 +45,7 @@ export const resources = {
     auth: ptAuth,
     dashboard: ptDashboard,
     documents: ptDocuments,
+    characters: ptCharacters,
     editor: ptEditor,
     export: ptExport,
     settings: ptSettings,
@@ -67,7 +71,17 @@ void i18n.use(initReactI18next).init({
   lng: initialLanguage,
   fallbackLng: DEFAULT_LANGUAGE,
   defaultNS,
-  ns: ['common', 'auth', 'dashboard', 'documents', 'editor', 'export', 'settings', 'errors'],
+  ns: [
+    'common',
+    'auth',
+    'dashboard',
+    'documents',
+    'characters',
+    'editor',
+    'export',
+    'settings',
+    'errors',
+  ],
   interpolation: {
     escapeValue: false,
   },

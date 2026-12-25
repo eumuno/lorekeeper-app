@@ -47,5 +47,26 @@
     "exportedFrom": "Exported from Lorekeeper",
     "updatedAt": "Updated {{date}}",
     "exportFailed": "Could not open the print dialog for PDF export."
+  },
+  "backup": {
+    "button": "Export full backup (.zip)",
+    "exporting": "Preparing backup...",
+    "progressFetching": "Loading library data...",
+    "progressDocuments": "Packaging Markdown documents...",
+    "progressCharacters": "Packaging character sheets...",
+    "progressCompressing": "Generating ZIP archive...",
+    "successToast": "Full library backup downloaded ({{documents}} docs, {{characters}} characters).",
+    "emptyLibrary": "Your library is empty, but a metadata archive was still exported.",
+    "readmeTitle": "Lorekeeper Library Backup",
+    "readmeIntro": "This archive contains a complete, portable backup of your Lorekeeper library.",
+    "readmeExportedAt": "Exported at",
+    "readmeAccount": "Account",
+    "readmeFormatVersion": "Backup format version",
+    "readmeStructureTitle": "Archive Structure",
+    "readmeStructureDocs": "documents/ — All Markdown documents preserving raw Markdown and inline HTML, organized according to your folder hierarchy.",
+    "readmeStructureCharsJson": "characters/json/ — Structured JSON files for every character sheet (language-independent technical keys).",
+    "readmeStructureCharsMd": "characters/markdown/ — Human-readable Markdown sheets for every character.",
+    "readmeStructureMetadata": "metadata.json — Language-independent catalog of folders, tags, documents, characters, and their relationships for future reorganization or restoration.",
+    "readmePrivacyNote": "Privacy note: Private reference images stored in Supabase Storage are referenced by storage path in metadata.json and are not exposed publicly."
   }
 }
