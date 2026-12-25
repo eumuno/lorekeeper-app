@@ -8,6 +8,7 @@ import {
   Copy,
   FilePlus2,
   FileText,
+  FileUp,
   Folder as FolderIcon,
   FolderInput,
   FolderPlus,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
+import { ImportMarkdownModal } from '../components/editor/ImportMarkdownModal';
 import { AppShell } from '../components/layout/AppShell';
 import {
   DocumentTagsModal,
@@ -70,7 +72,7 @@ import {
 const VIEW_MODE_KEY = 'lorekeeper_documents_view_mode';
 
 export function DocumentsPage() {
-  const { t } = useTranslation(['documents', 'common', 'errors']);
+  const { t } = useTranslation(['documents', 'export', 'common', 'errors']);
   const { user } = useAuth();
   const { folders, tags, dataVersion, bumpDataVersion } = useLibrary();
   const { showToast } = useToast();
@@ -120,6 +122,7 @@ export function DocumentsPage() {
   const [emptyTrashBusy, setEmptyTrashBusy] = useState(false);
   const [subfolderModalOpen, setSubfolderModalOpen] = useState(false);
   const [tagManagerOpen, setTagManagerOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   const folderMap = useMemo(
     () => new Map(folders.map((folder) => [folder.id, folder])),
@@ -312,7 +315,9 @@ export function DocumentsPage() {
       });
       bumpFromSelf();
       showToast(t('documents:toasts.created'));
-      navigate(`/documents/${created.id}`);
+      navigate(`/documents/${created.id}`, {
+        state: { startInEditMode: true },
+      });
     } catch (error) {
       showToast(t(`errors:${mapToErrorCode(error, 'document_save')}`), 'error');
     } finally {
@@ -543,6 +548,17 @@ export function DocumentsPage() {
               )
             ) : (
               <>
+                <button
+                  type="button"
+                  onClick={() => setImportModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-muted sm:px-3.5 sm:text-sm"
+                >
+                  <FileUp
+                    className="h-4 w-4 shrink-0 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span>{t('export:menu.importMarkdown')}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setSubfolderModalOpen(true)}
@@ -1328,6 +1344,32 @@ export function DocumentsPage() {
       <TagManagerModal
         open={tagManagerOpen}
         onClose={() => setTagManagerOpen(false)}
+      />
+
+      <ImportMarkdownModal
+        open={importModalOpen}
+        allowReplaceCurrent={false}
+        onClose={() => setImportModalOpen(false)}
+        onImport={async ({ title, content }) => {
+          if (!userId) return;
+          try {
+            const created = await createDocument(userId, {
+              title,
+              content,
+              folderId: activeFolderId,
+            });
+            bumpFromSelf();
+            showToast(t('export:import.createdToast'));
+            navigate(`/documents/${created.id}`, {
+              state: { startInEditMode: true },
+            });
+          } catch (error) {
+            showToast(
+              t(`errors:${mapToErrorCode(error, 'document_save')}`),
+              'error'
+            );
+          }
+        }}
       />
 
       <ConfirmDialog

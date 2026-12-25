@@ -1,0 +1,51 @@
+{
+  "menu": {
+    "exportButton": "Exportar",
+    "exportMarkdown": "Exportar como Markdown (.md)",
+    "exportPdf": "Exportar PDF",
+    "importMarkdown": "Importar Markdown (.md)"
+  },
+  "import": {
+    "modalTitle": "Importar arquivo Markdown",
+    "modalSubtitle": "Selecione ou arraste um arquivo .md ou .markdown codificado em UTF-8.",
+    "dropzoneTitle": "Solte seu arquivo .md aqui",
+    "dropzoneSubtitle": "ou clique para escolher do computador",
+    "dropzoneActive": "Solte para ler este arquivo Markdown",
+    "acceptedFormats": "Formatos aceitos: .md, .markdown (UTF-8, até 5 MB)",
+    "fileSelected": "Arquivo selecionado",
+    "chooseAnother": "Escolher outro arquivo",
+    "destinationLabel": "Como deseja importar este arquivo?",
+    "createNewOption": "Criar um novo documento",
+    "createNewHint": "Salva o Markdown importado como um novo documento e o abre.",
+    "replaceCurrentOption": "Substituir documento atual",
+    "replaceCurrentHint": "Substitui o título e o conteúdo do documento aberto no momento.",
+    "documentTitleLabel": "Título do documento",
+    "documentTitlePlaceholder": "Título do documento importado",
+    "previewLabel": "Prévia do conteúdo (Markdown bruto preservado)",
+    "importButton": "Importar",
+    "importingButton": "Importando…",
+    "overwriteConfirmTitle": "Substituir documento atual?",
+    "overwriteConfirmDescription": "O conteúdo atual de \"{{title}}\" será substituído pelo arquivo importado. Uma versão será salva antes da substituição.",
+    "overwriteConfirmAction": "Substituir documento",
+    "createdToast": "Arquivo Markdown importado como novo documento.",
+    "replacedToast": "Documento atual substituído pelo Markdown importado.",
+    "errors": {
+      "invalidType": "Selecione um arquivo .md ou .markdown válido.",
+      "emptyFile": "Este arquivo está vazio. Escolha um arquivo Markdown com conteúdo para importar.",
+      "tooLarge": "Este arquivo é muito grande (máximo de 5 MB).",
+      "readFailed": "Não foi possível ler este arquivo. Verifique se é um arquivo de texto UTF-8 válido.",
+      "binaryFile": "Este arquivo não parece ser texto Markdown UTF-8 simples."
+    }
+  },
+  "markdown": {
+    "exportedToast": "Arquivo Markdown exportado.",
+    "exportFailed": "Não foi possível exportar o arquivo Markdown. Tente novamente.",
+    "defaultFilename": "documento-sem-titulo"
+  },
+  "pdf": {
+    "exportButton": "Exportar PDF",
+    "exportedFrom": "Exportado do Lorekeeper",
+    "updatedAt": "Atualizado em {{date}}",
+    "exportFailed": "Não foi possível abrir o diálogo de impressão para exportar PDF."
+  }
+}

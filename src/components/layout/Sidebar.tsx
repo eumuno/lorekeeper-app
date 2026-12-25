@@ -495,7 +495,7 @@ export function Sidebar({
     <>
       {/* Desktop persistent sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-border transition-[width] duration-200 lg:block ${
+        className={`lk-no-print hidden shrink-0 border-r border-border transition-[width] duration-200 lg:block ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
@@ -504,7 +504,7 @@ export function Sidebar({
 
       {/* Mobile slide-over drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="lk-no-print fixed inset-0 z-50 flex lg:hidden">
           <div
             className="fixed inset-0 bg-ink/50 backdrop-blur-[1px]"
             onClick={onCloseMobile}

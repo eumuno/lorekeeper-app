@@ -96,7 +96,9 @@ export function DashboardPage() {
       const created = await createDocument(user.id);
       bumpDataVersion();
       showToast(t('documents:toasts.created'));
-      navigate(`/documents/${created.id}`);
+      navigate(`/documents/${created.id}`, {
+        state: { startInEditMode: true },
+      });
     } catch (error) {
       const code = mapToErrorCode(error, 'document_save');
       showToast(t(`errors:${code}`), 'error');

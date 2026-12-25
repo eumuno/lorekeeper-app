@@ -40,6 +40,15 @@ export interface DocumentWithTags extends DocumentRecord {
   tag_ids: string[];
 }
 
+export interface DocumentVersion {
+  id: string;
+  document_id: string;
+  user_id: string;
+  title: string;
+  content: string;
+  created_at: string;
+}
+
 export interface CharacterSummary {
   id: string;
   user_id: string;

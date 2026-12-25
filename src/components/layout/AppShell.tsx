@@ -30,9 +30,17 @@ const SIDEBAR_STORAGE_KEY = 'lorekeeper_sidebar_collapsed';
 
 interface AppShellProps {
   children: ReactNode;
+  wide?: boolean;
+  fullBleed?: boolean;
+  defaultSidebarCollapsed?: boolean;
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({
+  children,
+  wide = false,
+  fullBleed = false,
+  defaultSidebarCollapsed = false,
+}: AppShellProps) {
   const { t } = useTranslation(['common', 'documents', 'errors']);
   const {
     user,
@@ -48,6 +56,9 @@ export function AppShell({ children }: AppShellProps) {
   const [searchParams] = useSearchParams();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    if (defaultSidebarCollapsed) {
+      return true;
+    }
     try {
       return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
     } catch {
@@ -82,10 +93,12 @@ export function AppShell({ children }: AppShellProps) {
   function toggleSidebarCollapse() {
     setSidebarCollapsed((prev) => {
       const next = !prev;
-      try {
-        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
+      if (!defaultSidebarCollapsed) {
+        try {
+          window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+        } catch {
+          // Ignore storage errors
+        }
       }
       return next;
     });
@@ -124,7 +137,9 @@ export function AppShell({ children }: AppShellProps) {
       });
       bumpDataVersion();
       showToast(t('documents:toasts.created'));
-      navigate(`/documents/${created.id}`);
+      navigate(`/documents/${created.id}`, {
+        state: { startInEditMode: true },
+      });
     } catch (error) {
       const code = mapToErrorCode(error, 'document_save');
       showToast(t(`errors:${code}`), 'error');
@@ -167,7 +182,7 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   return (
-    <div className="flex min-h-screen bg-paper text-ink">
+    <div className="lk-app-shell flex min-h-screen bg-paper text-ink print:block print:min-h-0 print:bg-white print:text-[#111827]">
       <Sidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileMenuOpen}
@@ -194,7 +209,7 @@ export function AppShell({ children }: AppShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+        <header className="lk-no-print sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
           <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5">
             {/* Left: Sidebar toggle + Global Search */}
             <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -371,7 +386,7 @@ export function AppShell({ children }: AppShellProps) {
         </header>
 
         {languageSyncWarning && (
-          <div className="border-b border-warning/30 bg-warning-soft">
+          <div className="lk-no-print border-b border-warning/30 bg-warning-soft">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 text-xs text-ink sm:px-6">
               <div className="flex items-center gap-2">
                 <AlertTriangle
@@ -395,7 +410,15 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <main
+          className={`mx-auto w-full flex-1 print:max-w-none print:p-0 ${
+            fullBleed
+              ? 'flex min-h-0 max-w-none flex-col px-0 py-0 sm:px-3 sm:py-2.5'
+              : wide
+                ? 'max-w-[1440px] px-3 py-3.5 sm:px-6 sm:py-8'
+                : 'max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8'
+          }`}
+        >
           {children}
         </main>
       </div>
