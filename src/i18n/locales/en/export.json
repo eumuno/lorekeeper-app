@@ -1,0 +1,51 @@
+{
+  "menu": {
+    "exportButton": "Export",
+    "exportMarkdown": "Export as Markdown (.md)",
+    "exportPdf": "Export PDF",
+    "importMarkdown": "Import Markdown (.md)"
+  },
+  "import": {
+    "modalTitle": "Import Markdown file",
+    "modalSubtitle": "Select or drop a .md or .markdown file encoded in UTF-8.",
+    "dropzoneTitle": "Drop your .md file here",
+    "dropzoneSubtitle": "or click to choose from your computer",
+    "dropzoneActive": "Release to read this Markdown file",
+    "acceptedFormats": "Supported formats: .md, .markdown (UTF-8, up to 5 MB)",
+    "fileSelected": "Selected file",
+    "chooseAnother": "Choose another file",
+    "destinationLabel": "How would you like to import this file?",
+    "createNewOption": "Create a new document",
+    "createNewHint": "Saves the imported Markdown as a new document and opens it.",
+    "replaceCurrentOption": "Replace current document",
+    "replaceCurrentHint": "Replaces the title and content of the currently open document.",
+    "documentTitleLabel": "Document title",
+    "documentTitlePlaceholder": "Imported document title",
+    "previewLabel": "Content preview (raw Markdown preserved)",
+    "importButton": "Import",
+    "importingButton": "Importing…",
+    "overwriteConfirmTitle": "Replace current document?",
+    "overwriteConfirmDescription": "The current content of \"{{title}}\" will be replaced with the imported file. A version snapshot will be saved before overwriting.",
+    "overwriteConfirmAction": "Replace document",
+    "createdToast": "Markdown file imported as a new document.",
+    "replacedToast": "Current document replaced with imported Markdown.",
+    "errors": {
+      "invalidType": "Please select a valid .md or .markdown file.",
+      "emptyFile": "This file is empty. Choose a Markdown file with content to import.",
+      "tooLarge": "This file is too large (maximum 5 MB).",
+      "readFailed": "Could not read this file. Make sure it is a valid UTF-8 text file.",
+      "binaryFile": "This file does not appear to be plain UTF-8 Markdown text."
+    }
+  },
+  "markdown": {
+    "exportedToast": "Markdown file exported.",
+    "exportFailed": "Could not export the Markdown file. Please try again.",
+    "defaultFilename": "untitled-document"
+  },
+  "pdf": {
+    "exportButton": "Export PDF",
+    "exportedFrom": "Exported from Lorekeeper",
+    "updatedAt": "Updated {{date}}",
+    "exportFailed": "Could not open the print dialog for PDF export."
+  }
+}

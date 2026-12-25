@@ -84,3 +84,551 @@
     outline-offset: 2px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Literary Markdown Preview Typography
+ * ------------------------------------------------------------------------- */
+.lk-markdown-preview {
+  color: var(--lk-ink);
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  line-height: 1.78;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.lk-markdown-preview > :first-child {
+  margin-top: 0;
+}
+
+.lk-markdown-preview > :last-child {
+  margin-bottom: 0;
+}
+
+.lk-markdown-preview h1,
+.lk-markdown-preview h2,
+.lk-markdown-preview h3,
+.lk-markdown-preview h4,
+.lk-markdown-preview h5,
+.lk-markdown-preview h6 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--lk-ink);
+  margin-top: 1.65em;
+  margin-bottom: 0.6em;
+}
+
+.lk-markdown-preview h1 {
+  font-size: 1.9rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--lk-border);
+}
+
+.lk-markdown-preview h2 {
+  font-size: 1.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--lk-border) 70%, transparent);
+}
+
+.lk-markdown-preview h3 {
+  font-size: 1.25rem;
+}
+
+.lk-markdown-preview h4 {
+  font-size: 1.08rem;
+}
+
+.lk-markdown-preview p {
+  margin-top: 0;
+  margin-bottom: 1.05em;
+}
+
+.lk-markdown-preview a {
+  color: var(--lk-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lk-markdown-preview a:hover {
+  color: var(--lk-accent-hover);
+}
+
+.lk-markdown-preview strong,
+.lk-markdown-preview b {
+  font-weight: 650;
+  color: var(--lk-ink);
+}
+
+.lk-markdown-preview u {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.lk-markdown-preview mark {
+  background-color: var(--lk-warning-soft);
+  color: var(--lk-ink);
+  padding: 0.08em 0.3em;
+  border-radius: 0.25rem;
+}
+
+.lk-markdown-preview kbd {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  padding: 0.12rem 0.4rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--lk-border);
+  border-bottom-width: 2px;
+  background-color: var(--lk-surface-muted);
+  color: var(--lk-ink);
+}
+
+.lk-markdown-preview sup,
+.lk-markdown-preview sub {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.lk-markdown-preview ul,
+.lk-markdown-preview ol {
+  margin-top: 0.4em;
+  margin-bottom: 1.1em;
+  padding-left: 1.65em;
+}
+
+.lk-markdown-preview ul {
+  list-style-type: disc;
+}
+
+.lk-markdown-preview ol {
+  list-style-type: decimal;
+}
+
+.lk-markdown-preview li {
+  margin-bottom: 0.35em;
+}
+
+.lk-markdown-preview li.lk-task-item {
+  list-style-type: none;
+  margin-left: -1.45em;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.lk-markdown-preview li.lk-task-item > p {
+  margin-bottom: 0.2em;
+}
+
+.lk-markdown-preview input.lk-task-checkbox {
+  margin-top: 0.36rem;
+  height: 0.95rem;
+  width: 0.95rem;
+  accent-color: var(--lk-accent);
+  flex-shrink: 0;
+}
+
+.lk-markdown-preview blockquote {
+  margin: 1.2em 0;
+  padding: 0.65rem 1.1rem;
+  border-left: 3px solid var(--lk-accent);
+  background-color: var(--lk-surface-muted);
+  border-radius: 0 0.55rem 0.55rem 0;
+  color: var(--lk-ink-muted);
+  font-style: italic;
+}
+
+.lk-markdown-preview blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.lk-markdown-preview code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12rem 0.36rem;
+  border-radius: 0.35rem;
+  background-color: var(--lk-surface-muted);
+  color: var(--lk-ink);
+}
+
+.lk-markdown-preview pre {
+  margin: 1.2em 0;
+  padding: 1rem 1.15rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--lk-border);
+  background-color: var(--lk-surface-muted);
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.lk-markdown-preview pre code {
+  padding: 0;
+  background-color: transparent;
+  font-size: 0.84rem;
+}
+
+.lk-markdown-preview hr {
+  margin: 1.75em 0;
+  border: 0;
+  border-top: 1px solid var(--lk-border);
+}
+
+.lk-markdown-preview table {
+  width: 100%;
+  margin: 1.25em 0;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.lk-markdown-preview th,
+.lk-markdown-preview td {
+  border: 1px solid var(--lk-border);
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.lk-markdown-preview th {
+  background-color: var(--lk-surface-muted);
+  font-weight: 600;
+}
+
+.lk-markdown-preview details {
+  margin: 1.1em 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--lk-border);
+  border-radius: 0.75rem;
+  background-color: var(--lk-paper);
+}
+
+.lk-markdown-preview summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--lk-ink);
+  user-select: none;
+}
+
+.lk-markdown-preview details[open] > summary {
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--lk-border);
+}
+
+.lk-markdown-preview img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.65rem;
+  border: 1px solid var(--lk-border);
+  margin: 1em 0;
+}
+
+/* Smooth single-row horizontal scroll for mobile editor toolbar */
+.lk-toolbar-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.lk-toolbar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Print-only PDF sheet hidden on screen */
+.lk-print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  :root,
+  .dark,
+  html,
+  html.dark,
+  body {
+    --lk-paper: #ffffff !important;
+    --lk-surface: #ffffff !important;
+    --lk-surface-muted: #f8fafc !important;
+    --lk-border: #e5e7eb !important;
+    --lk-ink: #111827 !important;
+    --lk-ink-muted: #4b5563 !important;
+    --lk-accent: #7c4a1d !important;
+    --lk-accent-hover: #5c3513 !important;
+    --lk-accent-soft: #f3f4f6 !important;
+    --lk-warning-soft: #fef9c3 !important;
+    color-scheme: light !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    font-size: 11pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #root,
+  .lk-app-shell,
+  .lk-app-shell main {
+    display: block !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .lk-no-print {
+    display: none !important;
+  }
+
+  .lk-print-sheet {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: none !important;
+    box-shadow: none !important;
+    color: #111827 !important;
+    background: #ffffff !important;
+  }
+
+  .lk-print-header {
+    border-bottom: 1.5px solid #d1d5db;
+    padding-bottom: 11pt;
+    margin-bottom: 18pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .lk-print-title {
+    font-family: var(--font-serif);
+    font-size: 24pt;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: #111827 !important;
+    margin: 0 0 6pt 0;
+  }
+
+  .lk-print-meta {
+    font-family: var(--font-sans);
+    font-size: 9pt;
+    color: #4b5563 !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8pt;
+  }
+
+  .lk-print-sheet .lk-markdown-preview {
+    color: #111827 !important;
+    background: transparent !important;
+    font-family: var(--font-sans);
+    font-size: 10.5pt;
+    line-height: 1.68;
+    hyphens: auto;
+  }
+
+  .lk-print-sheet .lk-markdown-preview h1,
+  .lk-print-sheet .lk-markdown-preview h2,
+  .lk-print-sheet .lk-markdown-preview h3,
+  .lk-print-sheet .lk-markdown-preview h4,
+  .lk-print-sheet .lk-markdown-preview h5,
+  .lk-print-sheet .lk-markdown-preview h6 {
+    font-family: var(--font-serif);
+    color: #111827 !important;
+    page-break-after: avoid;
+    break-after: avoid;
+    margin-top: 1.45em;
+    margin-bottom: 0.5em;
+  }
+
+  .lk-print-sheet .lk-markdown-preview h1 {
+    font-size: 17pt;
+    padding-bottom: 4pt;
+    border-bottom: 1px solid #e5e7eb !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview h2 {
+    font-size: 14pt;
+    padding-bottom: 3pt;
+    border-bottom: 1px solid #e5e7eb !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview h3 {
+    font-size: 12pt;
+  }
+
+  .lk-print-sheet .lk-markdown-preview h4 {
+    font-size: 10.5pt;
+  }
+
+  .lk-print-sheet .lk-markdown-preview p {
+    margin-top: 0;
+    margin-bottom: 0.9em;
+    color: #111827 !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .lk-print-sheet .lk-markdown-preview strong,
+  .lk-print-sheet .lk-markdown-preview b {
+    color: #111827 !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview a {
+    color: #1f2937 !important;
+    text-decoration: underline;
+    text-decoration-color: #9ca3af;
+  }
+
+  .lk-print-sheet .lk-markdown-preview ul,
+  .lk-print-sheet .lk-markdown-preview ol {
+    margin-top: 0.35em;
+    margin-bottom: 0.95em;
+  }
+
+  .lk-print-sheet .lk-markdown-preview li {
+    color: #111827 !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview blockquote {
+    margin: 12pt 0;
+    padding: 8pt 12pt;
+    border-left: 3px solid #9ca3af !important;
+    background-color: #f9fafb !important;
+    border-radius: 0 4pt 4pt 0;
+    color: #374151 !important;
+    font-style: italic;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lk-print-sheet .lk-markdown-preview code {
+    background-color: #f3f4f6 !important;
+    color: #111827 !important;
+    border: 1px solid #e5e7eb !important;
+    font-size: 9pt;
+    padding: 1pt 3.5pt;
+    border-radius: 3pt;
+  }
+
+  .lk-print-sheet .lk-markdown-preview pre {
+    margin: 11pt 0;
+    padding: 9pt 11pt;
+    background-color: #f8fafc !important;
+    color: #111827 !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 5pt;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    overflow: visible !important;
+    line-height: 1.55;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lk-print-sheet .lk-markdown-preview pre code {
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    font-size: 8.8pt;
+    white-space: pre-wrap !important;
+    color: #111827 !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview table {
+    display: table !important;
+    width: 100% !important;
+    margin: 12pt 0;
+    border-collapse: collapse !important;
+    font-size: 9.5pt;
+    overflow: visible !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lk-print-sheet .lk-markdown-preview tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lk-print-sheet .lk-markdown-preview th,
+  .lk-print-sheet .lk-markdown-preview td {
+    border: 1px solid #d1d5db !important;
+    padding: 5pt 8pt !important;
+    color: #111827 !important;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .lk-print-sheet .lk-markdown-preview th {
+    background-color: #f3f4f6 !important;
+    font-weight: 600;
+    color: #111827 !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview hr {
+    border: 0;
+    border-top: 1px solid #d1d5db !important;
+    margin: 14pt 0;
+  }
+
+  .lk-print-sheet .lk-markdown-preview details {
+    background-color: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #111827 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lk-print-sheet .lk-markdown-preview summary {
+    color: #111827 !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview img {
+    max-width: 100%;
+    border: 1px solid #e5e7eb !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lk-print-sheet .lk-markdown-preview mark {
+    background-color: #fef08a !important;
+    color: #111827 !important;
+  }
+
+  .lk-print-sheet .lk-markdown-preview kbd {
+    background-color: #f3f4f6 !important;
+    border-color: #d1d5db !important;
+    color: #111827 !important;
+  }
+
+  .lk-print-footer {
+    margin-top: 22pt;
+    padding-top: 8pt;
+    border-top: 1px solid #e5e7eb;
+    font-family: var(--font-sans);
+    font-size: 8.5pt;
+    color: #6b7280 !important;
+    display: flex;
+    justify-content: space-between;
+    gap: 12pt;
+  }
+}
