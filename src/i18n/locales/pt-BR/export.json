@@ -47,5 +47,26 @@
     "exportedFrom": "Exportado do Lorekeeper",
     "updatedAt": "Atualizado em {{date}}",
     "exportFailed": "Não foi possível abrir o diálogo de impressão para exportar PDF."
+  },
+  "backup": {
+    "button": "Exportar backup completo (.zip)",
+    "exporting": "Preparando backup...",
+    "progressFetching": "Carregando dados da biblioteca...",
+    "progressDocuments": "Empacotando documentos Markdown...",
+    "progressCharacters": "Empacotando fichas de personagens...",
+    "progressCompressing": "Gerando arquivo ZIP...",
+    "successToast": "Backup completo baixado ({{documents}} documentos, {{characters}} personagens).",
+    "emptyLibrary": "Sua biblioteca está vazia, mas o arquivo de metadados foi exportado.",
+    "readmeTitle": "Backup da Biblioteca Lorekeeper",
+    "readmeIntro": "Este arquivo contém um backup completo e portável da sua biblioteca do Lorekeeper.",
+    "readmeExportedAt": "Exportado em",
+    "readmeAccount": "Conta",
+    "readmeFormatVersion": "Versão do formato de backup",
+    "readmeStructureTitle": "Estrutura do Backup",
+    "readmeStructureDocs": "documents/ — Todos os documentos em formato .md preservando o Markdown bruto e HTML inline, organizados conforme a estrutura de pastas.",
+    "readmeStructureCharsJson": "characters/json/ — Arquivos JSON estruturados de todas as fichas de personagens (chaves técnicas independentes de idioma).",
+    "readmeStructureCharsMd": "characters/markdown/ — Fichas de personagens em Markdown legível.",
+    "readmeStructureMetadata": "metadata.json — Catálogo independente de idioma contendo pastas, tags, documentos, personagens e vínculos para reorganização ou restauração futura.",
+    "readmePrivacyNote": "Nota de privacidade: Imagens de referência privadas armazenadas no Supabase Storage são referenciadas apenas pelo caminho interno em metadata.json e nunca expostas publicamente."
   }
 }

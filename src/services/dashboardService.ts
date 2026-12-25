@@ -75,7 +75,7 @@ export async function fetchDashboardSummary(
       .limit(6),
     client
       .from('characters')
-      .select('id, user_id, folder_id, full_name, nicknames, universe, is_favorite, deleted_at, created_at, updated_at')
+      .select('id, user_id, folder_id, full_name, nicknames, universe, avatar_path, is_favorite, deleted_at, created_at, updated_at')
       .eq('user_id', userId)
       .is('deleted_at', null)
       .order('updated_at', { ascending: false })
@@ -90,7 +90,7 @@ export async function fetchDashboardSummary(
       .limit(6),
     client
       .from('characters')
-      .select('id, user_id, folder_id, full_name, nicknames, universe, is_favorite, deleted_at, created_at, updated_at')
+      .select('id, user_id, folder_id, full_name, nicknames, universe, avatar_path, is_favorite, deleted_at, created_at, updated_at')
       .eq('user_id', userId)
       .eq('is_favorite', true)
       .is('deleted_at', null)

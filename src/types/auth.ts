@@ -38,7 +38,15 @@ export type AppErrorCode =
   | 'document_load_failed'
   | 'document_save_failed'
   | 'document_delete_failed'
+  | 'character_not_found'
+  | 'character_load_failed'
   | 'character_save_failed'
+  | 'character_delete_failed'
+  | 'image_invalid_type'
+  | 'image_too_large'
+  | 'image_upload_failed'
+  | 'image_delete_failed'
+  | 'backup_export_failed'
   | 'unknown_error';
 
 export class AuthServiceError extends Error {

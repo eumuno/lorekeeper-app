@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import {
   AlertCircle,
+  Archive,
   CheckCircle2,
+  Download,
   Globe,
   KeyRound,
   Loader2,
@@ -15,17 +17,24 @@ import { PasswordInput } from '../components/common/PasswordInput';
 import { PasswordStrengthMeter } from '../components/common/PasswordStrengthMeter';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useToast } from '../contexts/ToastContext';
 import { getActiveLanguage } from '../i18n';
 import { SUPPORTED_LANGUAGES } from '../i18n/languages';
 import { changePassword } from '../services/authService';
+import {
+  exportFullLibraryBackup,
+  type BackupProgressStage,
+} from '../services/backupService';
 import type { AppErrorCode } from '../types/auth';
 import { mapToErrorCode } from '../utils/errorMapper';
+import { formatDateTime } from '../utils/formatters';
 import { PASSWORD_MIN_LENGTH } from '../utils/password';
 
 export function SettingsPage() {
-  const { t } = useTranslation(['settings', 'common', 'auth', 'errors']);
-  const { session, displayUsername, changeLanguage } = useAuth();
+  const { t } = useTranslation(['settings', 'common', 'auth', 'export', 'errors']);
+  const { user, session, displayUsername, changeLanguage } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -35,6 +44,55 @@ export function SettingsPage() {
   const [errorCode, setErrorCode] = useState<AppErrorCode | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  const [backupStage, setBackupStage] = useState<BackupProgressStage | null>(null);
+  const [backupErrorCode, setBackupErrorCode] = useState<AppErrorCode | null>(null);
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
+
+  async function handleExportBackup() {
+    if (!user || backupStage) return;
+    setBackupErrorCode(null);
+    setBackupStage('fetching');
+    try {
+      const result = await exportFullLibraryBackup(
+        user.id,
+        displayUsername,
+        (stage) => setBackupStage(stage)
+      );
+      setLastBackupAt(new Date().toISOString());
+      if (result.documentCount === 0 && result.characterCount === 0) {
+        showToast(t('export:backup.emptyLibrary'));
+      } else {
+        showToast(
+          t('export:backup.successToast', {
+            documents: result.documentCount,
+            characters: result.characterCount,
+          })
+        );
+      }
+    } catch (error) {
+      const code = mapToErrorCode(error, 'backup_export');
+      setBackupErrorCode(code);
+      showToast(t(`errors:${code}`), 'error');
+    } finally {
+      setBackupStage(null);
+    }
+  }
+
+  function getBackupStageLabel(stage: BackupProgressStage | null): string {
+    switch (stage) {
+      case 'fetching':
+        return t('export:backup.progressFetching');
+      case 'documents':
+        return t('export:backup.progressDocuments');
+      case 'characters':
+        return t('export:backup.progressCharacters');
+      case 'compressing':
+        return t('export:backup.progressCompressing');
+      default:
+        return t('export:backup.button');
+    }
+  }
 
   async function handlePasswordSubmit(event: FormEvent) {
     event.preventDefault();
@@ -187,6 +245,69 @@ export function SettingsPage() {
             <p className="mt-1 text-xs text-ink-muted">
               {t('settings:account.usernameNote')}
             </p>
+          </div>
+        </section>
+
+        {/* Library Backup (.zip) */}
+        <section className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-sm">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Archive className="h-5 w-5 text-accent" aria-hidden="true" />
+              <h2 className="font-serif text-xl font-semibold text-ink">
+                {t('settings:backup.title')}
+              </h2>
+            </div>
+            <p className="text-sm leading-relaxed text-ink-muted">
+              {t('settings:backup.description')}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-border bg-paper/70 p-4 text-xs text-ink-muted">
+            <p className="font-medium text-ink">
+              {t('settings:backup.includesLabel')}
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-4">
+              <li>{t('settings:backup.includesDocuments')}</li>
+              <li>{t('settings:backup.includesCharacters')}</li>
+              <li>{t('settings:backup.includesMetadata')}</li>
+            </ul>
+          </div>
+
+          {backupErrorCode && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-3 text-sm text-danger"
+            >
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{t(`errors:${backupErrorCode}`)}</span>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={Boolean(backupStage)}
+              onClick={() => void handleExportBackup()}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {backupStage ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{getBackupStageLabel(backupStage)}</span>
+            </button>
+
+            {lastBackupAt && !backupStage && (
+              <span className="text-xs text-ink-muted">
+                {t('settings:backup.lastExported', {
+                  time: formatDateTime(lastBackupAt, activeLanguage),
+                })}
+              </span>
+            )}
           </div>
         </section>
 

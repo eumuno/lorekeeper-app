@@ -28,6 +28,14 @@
   "document_load_failed": "Não foi possível carregar seus documentos agora. Tente novamente.",
   "document_save_failed": "Não foi possível salvar as alterações do documento. Tente novamente.",
   "document_delete_failed": "Não foi possível excluir este documento agora. Tente novamente.",
-  "character_save_failed": "Não foi possível criar o personagem agora. Tente novamente.",
+  "character_not_found": "Não foi possível encontrar esta ficha de personagem.",
+  "character_load_failed": "Não foi possível carregar seus personagens agora. Tente novamente.",
+  "character_save_failed": "Não foi possível salvar este personagem agora. Tente novamente.",
+  "character_delete_failed": "Não foi possível excluir este personagem agora. Tente novamente.",
+  "image_invalid_type": "Escolha uma imagem válida (JPG, PNG ou WebP).",
+  "image_too_large": "Esta imagem é muito grande. O tamanho máximo permitido é de 5 MB.",
+  "image_upload_failed": "Não foi possível enviar a imagem agora. Tente novamente.",
+  "image_delete_failed": "Não foi possível remover a imagem agora. Tente novamente.",
+  "backup_export_failed": "Não foi possível gerar o backup da biblioteca agora. Tente novamente.",
   "unknown_error": "Algo deu errado. Tente novamente."
 }

@@ -14,6 +14,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { CharacterAvatar } from '../components/characters/CharacterAvatar';
 import { AppShell } from '../components/layout/AppShell';
 import { QuickCharacterModal } from '../components/library/QuickCharacterModal';
 import { useAuth } from '../contexts/AuthContext';
@@ -123,7 +124,7 @@ export function DashboardPage() {
       label: t('dashboard:stats.characters'),
       value: summary?.counts.characters ?? 0,
       icon: Users,
-      to: null,
+      to: '/characters',
     },
     {
       label: t('dashboard:stats.folders'),
@@ -170,9 +171,8 @@ export function DashboardPage() {
               <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{t('dashboard:shortcuts.newDocument')}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setCharacterModalOpen(true)}
+            <Link
+              to="/characters/new"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-muted sm:py-2"
             >
               <UserPlus
@@ -180,7 +180,7 @@ export function DashboardPage() {
                 aria-hidden="true"
               />
               <span>{t('dashboard:shortcuts.newCharacter')}</span>
-            </button>
+            </Link>
             <Link
               to="/documents"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:py-2"
@@ -439,14 +439,13 @@ export function DashboardPage() {
               <h2 className="font-serif text-lg font-semibold text-ink">
                 {t('dashboard:sections.recentCharacters')}
               </h2>
-              <button
-                type="button"
-                onClick={() => setCharacterModalOpen(true)}
+              <Link
+                to="/characters"
                 className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:text-accent-hover"
               >
-                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('dashboard:shortcuts.newCharacter')}</span>
-              </button>
+                <span>{t('dashboard:sections.viewAll')}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
 
             {loading ? (
@@ -461,38 +460,42 @@ export function DashboardPage() {
             ) : summary && summary.recentCharacters.length > 0 ? (
               <ul className="mt-3 divide-y divide-border/70">
                 {summary.recentCharacters.map((char) => (
-                  <li
-                    key={char.id}
-                    className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft font-serif text-sm font-semibold text-accent">
-                        {(char.full_name.trim()[0] || '?').toUpperCase()}
+                  <li key={char.id}>
+                    <Link
+                      to={`/characters/${char.id}`}
+                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-muted/70"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <CharacterAvatar
+                          avatarPath={char.avatar_path}
+                          name={char.full_name.trim() || t('dashboard:character.unnamed')}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-ink">
+                            {char.full_name.trim() || t('dashboard:character.unnamed')}
+                          </p>
+                          <p className="truncate text-xs text-ink-muted">
+                            {char.universe?.trim() || t('dashboard:character.noUniverse')}
+                            {' · '}
+                            <span title={formatDateTime(char.updated_at, activeLanguage)}>
+                              {t('dashboard:updatedAt', {
+                                time: formatRelativeTime(
+                                  char.updated_at,
+                                  activeLanguage
+                                ),
+                              })}
+                            </span>
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-ink">
-                          {char.full_name.trim() || t('dashboard:character.unnamed')}
-                        </p>
-                        <p className="truncate text-xs text-ink-muted">
-                          {char.universe?.trim() || t('dashboard:character.noUniverse')}
-                          {' · '}
-                          <span title={formatDateTime(char.updated_at, activeLanguage)}>
-                            {t('dashboard:updatedAt', {
-                              time: formatRelativeTime(
-                                char.updated_at,
-                                activeLanguage
-                              ),
-                            })}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-                    {char.is_favorite && (
-                      <Star
-                        className="h-3.5 w-3.5 shrink-0 fill-warning text-warning"
-                        aria-hidden="true"
-                      />
-                    )}
+                      {char.is_favorite && (
+                        <Star
+                          className="h-3.5 w-3.5 shrink-0 fill-warning text-warning"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -571,13 +574,15 @@ export function DashboardPage() {
                 </Link>
               ))}
               {summary.favoriteCharacters.map((char) => (
-                <div
+                <Link
                   key={char.id}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-paper/70 px-3.5 py-3"
+                  to={`/characters/${char.id}`}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-paper/70 px-3.5 py-3 transition-colors hover:border-accent/50 hover:bg-paper"
                 >
-                  <Users
-                    className="h-4 w-4 shrink-0 text-accent"
-                    aria-hidden="true"
+                  <CharacterAvatar
+                    avatarPath={char.avatar_path}
+                    name={char.full_name.trim() || t('dashboard:character.unnamed')}
+                    size="sm"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink">
@@ -588,7 +593,7 @@ export function DashboardPage() {
                       {char.universe ? ` · ${char.universe}` : ''}
                     </p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           ) : (
@@ -607,6 +612,7 @@ export function DashboardPage() {
       <QuickCharacterModal
         open={characterModalOpen}
         onClose={() => setCharacterModalOpen(false)}
+        onCreated={(created) => navigate(`/characters/${created.id}`)}
       />
     </AppShell>
   );

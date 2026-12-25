@@ -24,5 +24,14 @@
     "title": "Account details",
     "usernameLabel": "Username",
     "usernameNote": "Usernames are unique and case-insensitive."
+  },
+  "backup": {
+    "title": "Library Backup",
+    "description": "Download a complete ZIP backup of your library directly in your browser. Includes all Markdown documents organized by folder, character sheets in JSON and Markdown, language-independent metadata, and a guide.",
+    "includesLabel": "Included in the archive:",
+    "includesDocuments": "All documents (.md) preserving raw Markdown & inline HTML",
+    "includesCharacters": "All character sheets in both JSON and readable Markdown",
+    "includesMetadata": "Folder hierarchy, tags, and relationships (metadata.json)",
+    "lastExported": "Last exported: {{time}}"
   }
 }

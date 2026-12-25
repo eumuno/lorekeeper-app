@@ -13,7 +13,12 @@ export type ErrorContext =
   | 'document_load'
   | 'document_save'
   | 'document_delete'
+  | 'character_load'
   | 'character_save'
+  | 'character_delete'
+  | 'image_upload'
+  | 'image_delete'
+  | 'backup_export'
   | 'general';
 
 const VALID_ERROR_CODES = new Set<AppErrorCode>([
@@ -46,7 +51,15 @@ const VALID_ERROR_CODES = new Set<AppErrorCode>([
   'document_load_failed',
   'document_save_failed',
   'document_delete_failed',
+  'character_not_found',
+  'character_load_failed',
   'character_save_failed',
+  'character_delete_failed',
+  'image_invalid_type',
+  'image_too_large',
+  'image_upload_failed',
+  'image_delete_failed',
+  'backup_export_failed',
   'unknown_error',
 ]);
 
@@ -238,6 +251,12 @@ export function mapToErrorCode(
       }
     }
 
+    if (context === 'character_load') {
+      if (code === 'pgrst116' || msg.includes('0 rows') || details.includes('0 rows')) {
+        return 'character_not_found';
+      }
+    }
+
     if (
       code === '42501' ||
       errObj.status === 403 ||
@@ -298,8 +317,28 @@ export function mapToErrorCode(
     return 'document_delete_failed';
   }
 
+  if (context === 'character_load') {
+    return 'character_load_failed';
+  }
+
   if (context === 'character_save') {
     return 'character_save_failed';
+  }
+
+  if (context === 'character_delete') {
+    return 'character_delete_failed';
+  }
+
+  if (context === 'image_upload') {
+    return 'image_upload_failed';
+  }
+
+  if (context === 'image_delete') {
+    return 'image_delete_failed';
+  }
+
+  if (context === 'backup_export') {
+    return 'backup_export_failed';
   }
 
   return 'unknown_error';
