@@ -26,6 +26,7 @@ import {
   HighlightStyle,
   bracketMatching,
   indentOnInput,
+  indentUnit,
   syntaxHighlighting,
 } from '@codemirror/language';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
@@ -659,6 +660,8 @@ export const MarkdownCodeEditor = forwardRef<
         highlightActiveLine(),
         history(),
         drawSelection(),
+        indentUnit.of('  '),
+        EditorState.tabSize.of(2),
         indentOnInput(),
         bracketMatching(),
         EditorView.lineWrapping,
