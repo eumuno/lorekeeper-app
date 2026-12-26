@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import {
@@ -17,6 +19,7 @@ import enEditor from './locales/en/editor.json';
 import enExport from './locales/en/export.json';
 import enSettings from './locales/en/settings.json';
 import enErrors from './locales/en/errors.json';
+import enLegal from './locales/en/legal.json';
 
 import ptCommon from './locales/pt-BR/common.json';
 import ptAuth from './locales/pt-BR/auth.json';
@@ -27,6 +30,7 @@ import ptEditor from './locales/pt-BR/editor.json';
 import ptExport from './locales/pt-BR/export.json';
 import ptSettings from './locales/pt-BR/settings.json';
 import ptErrors from './locales/pt-BR/errors.json';
+import ptLegal from './locales/pt-BR/legal.json';
 
 export const resources = {
   en: {
@@ -39,6 +43,7 @@ export const resources = {
     export: enExport,
     settings: enSettings,
     errors: enErrors,
+    legal: enLegal,
   },
   'pt-BR': {
     common: ptCommon,
@@ -50,6 +55,7 @@ export const resources = {
     export: ptExport,
     settings: ptSettings,
     errors: ptErrors,
+    legal: ptLegal,
   },
 } as const;
 
@@ -81,6 +87,7 @@ void i18n.use(initReactI18next).init({
     'export',
     'settings',
     'errors',
+    'legal',
   ],
   interpolation: {
     escapeValue: false,

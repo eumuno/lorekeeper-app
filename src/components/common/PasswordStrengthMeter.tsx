@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { Check, Circle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { evaluatePasswordStrength } from '../../utils/password';

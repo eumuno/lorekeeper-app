@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { supabase } from '../lib/supabase';
 import { AuthServiceError } from '../types/auth';
 import { logDevError, mapToErrorCode } from '../utils/errorMapper';
@@ -139,6 +141,35 @@ export async function getSignedCharacterAvatarUrl(
   });
 
   return data.signedUrl;
+}
+
+/**
+ * Uploads a user profile avatar to the private `lorekeeper-media` bucket
+ * under `<userId>/profile/...`.
+ */
+export async function uploadUserAvatar(
+  userId: string,
+  file: File
+): Promise<string> {
+  validateCharacterImageFile(file);
+  const client = requireSupabase();
+
+  const ext = MIME_TO_EXTENSION[file.type] ?? 'jpg';
+  const storagePath = `${userId}/profile/${Date.now()}-${generateRandomId()}.${ext}`;
+
+  const { error } = await client.storage
+    .from(MEDIA_BUCKET)
+    .upload(storagePath, file, {
+      contentType: file.type,
+      cacheControl: '3600',
+      upsert: false,
+    });
+
+  if (error) {
+    throw new AuthServiceError(mapToErrorCode(error, 'image_upload'));
+  }
+
+  return storagePath;
 }
 
 /**

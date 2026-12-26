@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useCallback, useEffect, useState } from 'react';
 import {
   Clock,

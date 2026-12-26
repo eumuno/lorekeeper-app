@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLanguage } from '../../i18n';

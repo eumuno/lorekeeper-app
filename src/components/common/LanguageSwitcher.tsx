@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

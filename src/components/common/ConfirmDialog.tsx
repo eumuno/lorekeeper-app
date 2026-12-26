@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useEffect } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

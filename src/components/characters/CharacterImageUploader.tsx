@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useRef, useState, type ChangeEvent } from 'react';
 import { ImagePlus, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

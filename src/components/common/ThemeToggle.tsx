@@ -1,26 +1,48 @@
+// Author: EuMuno (@eumuno)
+
 import { Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../contexts/ThemeContext';
 
 export function ThemeToggle() {
   const { t } = useTranslation('common');
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const isDark = theme === 'dark';
-  const label = isDark ? t('theme.switchToLight') : t('theme.switchToDark');
 
   return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      aria-label={label}
-      title={label}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+    <div
+      role="group"
+      aria-label={t('theme.toggleGroupAriaLabel')}
+      className="inline-flex h-9 items-center rounded-full border border-border bg-surface p-0.5"
     >
-      {isDark ? (
-        <Sun className="h-4 w-4" aria-hidden="true" />
-      ) : (
-        <Moon className="h-4 w-4" aria-hidden="true" />
-      )}
-    </button>
+      <button
+        type="button"
+        onClick={() => setTheme('light')}
+        aria-label={t('theme.switchToLight')}
+        aria-pressed={!isDark}
+        title={t('theme.light')}
+        className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+          !isDark
+            ? 'bg-ink text-paper shadow-xs'
+            : 'text-ink-muted hover:text-ink'
+        }`}
+      >
+        <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setTheme('dark')}
+        aria-label={t('theme.switchToDark')}
+        aria-pressed={isDark}
+        title={t('theme.dark')}
+        className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+          isDark
+            ? 'bg-accent text-accent-fg shadow-xs'
+            : 'text-ink-muted hover:text-ink'
+        }`}
+      >
+        <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </div>
   );
 }

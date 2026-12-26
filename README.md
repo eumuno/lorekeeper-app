@@ -1,163 +1,191 @@
-# Lorekeeper
+<div align="center">
 
-> **Language / Idioma:** **English** | [Português (Brasil)](./README.pt-BR.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./public/brand/logo-dark-bg.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./public/brand/logo-light-bg.svg" />
+  <img alt="Lorekeeper" src="./public/brand/logo-light-bg.svg" width="200" />
+</picture>
 
-A personal, cozy, bilingual (**English** default + **Brazilian Portuguese**) web library for organizing fanfiction character sheets, Markdown documents, fictional universes, and worldbuilding notes — designed to run **100% on free tiers** (Supabase + Cloudflare Pages).
+**A quiet, private editorial workspace for worldbuilding, creative writing, and character management.**
+
+[English](./README.md) | [Português (Brasil)](./README.pt-BR.md)
+
+<p>
+  <img src="https://img.shields.io/badge/React-19-171717?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.8-171717?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-6-171717?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-171717?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres_RLS-171717?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Cloudflare_Pages-Ready-171717?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Cloudflare Pages" />
+  <img src="https://img.shields.io/badge/i18n-EN_%7C_PT--BR-171717?style=flat-square" alt="Bilingual EN and PT-BR" />
+</p>
+
+[Overview](#overview) · [Features](#features) · [Screenshots](#screenshots) · [Tech Stack](#architecture--tech-stack) · [Local Setup](#local-setup) · [Supabase](#supabase-configuration) · [i18n](#internationalization) · [Deploy](#deployment-on-cloudflare-pages) · [License](#license) · [Author](#author--contact)
+
+</div>
 
 ---
 
-## Overview & Free-Tier Tech Stack
+## Overview
 
-Lorekeeper runs without any paid backend, paid APIs, or subscription dependencies:
+Lorekeeper is a full-stack web application designed for writers, tabletop RPG game masters, and worldbuilders who want a calm, monochrome literary environment to organize manuscripts, lore notes, and character sheets without distractions, ads, or email tracking.
+
+Accounts are authenticated strictly by **username and password** with a cryptographically hashed **one-time recovery code**. Every database record and uploaded image is strictly isolated per user through PostgreSQL Row Level Security (RLS) and a private Supabase Storage bucket served via short-lived Signed URLs.
+
+---
+
+## Features
+
+- **Privacy-First Authentication**
+  - Username-only sign up and sign in (no email or phone number collected).
+  - One-time high-entropy recovery code stored only as a PBKDF2 hash, rotatable through a rate-limited Supabase Edge Function (`recover-account`).
+  - Optional device session persistence and password change with re-authentication.
+- **Editorial Monochrome Interface & Accessibility**
+  - Dark Mode by default with instant Light Mode toggle persisted in `localStorage`.
+  - Built-in **High Contrast Mode** (`data-contrast="high"`) and four global **Text Size** scales (`Small`, `Default`, `Large`, `Extra large`).
+  - Custom profile avatar stored privately in Supabase Storage.
+- **Markdown + Safe HTML Editor**
+  - Powered by CodeMirror 6 with formatting toolbar, keyboard shortcuts, find/replace, word count, and live sanitized preview (`markdown-it` + `DOMPurify`).
+  - Responsive editing modes: `Raw`, `Preview`, and `Split` on desktop; `Raw` and `Preview` on mobile.
+  - Debounced autosave, local draft crash recovery, automatic/manual version history snapshots, Markdown `.md` import/export, and clean PDF print stylesheet.
+- **Library Organization**
+  - Unlimited nested folders, custom colored tags, favorites, soft-delete trash with restore/permanent delete, and global search.
+- **Character Sheets & Relationships**
+  - Structured profiles (identity, universe, physical traits, personality, backstory, abilities, custom fields, and private reference images).
+  - Character-to-character relationships and document backlinks.
+- **Full Library Backup**
+  - Client-side ZIP export containing all `.md` documents organized by folder, character sheets in JSON and Markdown, and a language-independent `metadata.json`.
+- **Native Bilingual Support**
+  - Instant switching between English (`en`, default) and Brazilian Portuguese (`pt-BR`) with zero page reload, synced to the user profile and verified by an automated parity script.
+
+---
+
+## Screenshots
+
+| Dashboard (Dark Mode) | Dashboard (Light Mode) |
+| --- | --- |
+| ![Dashboard Dark Mode](./docs/screenshots/dashboard-dark.png) | ![Dashboard Light Mode](./docs/screenshots/dashboard-light.png) |
+
+| Markdown Split Editor | Character Sheet |
+| --- | --- |
+| ![Markdown Split Editor](./docs/screenshots/editor-split.png) | ![Character Sheet](./docs/screenshots/character-sheet.png) |
+
+---
+
+## Architecture & Tech Stack
 
 | Layer | Technology | Purpose |
-|---|---|---|
-| Frontend | React 19, TypeScript, Vite | Fast single-page application |
-| Styling & Icons | Tailwind CSS v4, Lucide React, Fontsource | Cozy literary UI, light & dark themes, full EN/PT-BR glyphs |
-| Internationalization | `i18next` + `react-i18next` | Instant bilingual switching (`en` default, `pt-BR`), typed keys, `Intl` formatting |
-| Markdown Editor | CodeMirror 6 | Raw / Preview / Split View, syntax highlighting, toolbar, `Ctrl+S` / `Ctrl+F` |
-| Safe Rendering | `markdown-it` + `DOMPurify` | Full Markdown + safe inline HTML (`<u>`, `<mark>`, `<details>`, `<kbd>`, `<sup>`, `<sub>`) |
-| Client-Side Backup | `JSZip` | Full library `.zip` export directly in the browser |
-| Database, Auth & Storage | Supabase (Free Tier) | PostgreSQL with RLS, username-only Auth, Edge Function recovery, private Storage |
-| Hosting | Cloudflare Pages (Free Tier) | Static global hosting with automatic GitHub deploys |
+| --- | --- | --- |
+| Frontend | React 19, TypeScript, Vite 6 | Component architecture and fast static bundle |
+| Styling | Tailwind CSS v4, Fontsource (`Inter`, `Newsreader`, `JetBrains Mono`) | Editorial monochrome design tokens and self-hosted typography |
+| Editor | CodeMirror 6, `markdown-it`, `DOMPurify` | Markdown + sanitized inline HTML editing and live preview |
+| Backend | Supabase (Auth, PostgreSQL, Storage, Edge Functions) | Authentication, RLS-isolated data, private media, and account recovery |
+| Export | JSZip, CSS `@media print` | Full `.zip` library backup and clean PDF printing |
+| i18n | `i18next`, `react-i18next` | Bilingual (`en` / `pt-BR`) UI and `Intl` formatting |
+| Hosting | Cloudflare Pages | Static SPA hosting with `_redirects` fallback |
 
 ---
 
-## Implemented Features
-
-- **Username-only authentication:** Sign up and sign in with username + password only (no email or phone required), with a one-time high-entropy recovery code verified by a rate-limited Supabase Edge Function.
-- **Bilingual UI (`en` default + `pt-BR`):** Instant language switching without losing unsaved edits, persisted in `localStorage` and synced to `profiles.language`.
-- **Dashboard & Library:** Greeting by time of day, counts, continue editing, recent documents & characters, favorites, nested folders, custom colored tags, and trash with restore.
-- **Markdown & Inline HTML Editor:** CodeMirror 6 with Raw, Preview, and Split View modes, formatting toolbar, autosave (~1s debounce) + local offline draft protection, version history with restore, `.md` import (picker + drag-and-drop), `.md` export, and print-styled PDF export.
-- **Character Sheets:** Dedicated `/characters` area with grid/list views, accent-insensitive search, folder/tag/universe/favorite filters, localized sorting (`Intl.Collator`), 20 optional fields, custom fields, freeform Markdown notes, editorial reading view, and private reference image upload via Signed URLs.
-- **Full Library ZIP Backup:** Client-side `.zip` export containing all `.md` documents organized by folder, character sheets in JSON and Markdown, language-independent `metadata.json`, and a localized `README.md`.
-
----
-
-## Local Development
+## Local Setup
 
 ### Prerequisites
 
-- Node.js 20+ (LTS recommended) and `npm`
-- Git
-- A free [Supabase](https://supabase.com) account
+- Node.js 20 or newer
+- npm 10 or newer
+- A Supabase project
 
-### 1. Clone and install
+### Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/lorekeeper-app.git
-cd lorekeeper-app
+git clone https://github.com/eumuno/lorekeeper.git
+cd lorekeeper
 npm install
 ```
 
-### 2. Configure environment variables
-
-Copy `.env.example` to `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Fill in your Supabase project URL and publishable (anon) key:
+Create a `.env` file in the project root based on `.env.example`:
 
 ```env
-VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_public_key_here
 ```
 
-> **Security:** Never place your Supabase `service_role` key in `.env` or any `VITE_` variable. `.env` is ignored by Git.
-
-### 3. Run and verify locally
+Start the development server:
 
 ```bash
-# Start development server
 npm run dev
+```
 
-# Type-check with TypeScript
-npm run typecheck
+### Available Scripts
 
-# Verify all i18n translation keys across locales
-npm run i18n:check
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Starts the Vite development server |
+| `npm run build` | Runs TypeScript project build (`tsc -b`) and creates the production bundle |
+| `npm run typecheck` | Runs strict TypeScript type checking without emitting files |
+| `npm run preview` | Serves the production build locally for verification |
+| `npm run i18n:check` | Verifies translation key parity and non-empty strings across all locales |
 
-# Build production bundle (outputs to dist/)
-npm run build
+---
 
-# Preview production build locally
-npm run preview
+## Supabase Configuration
+
+### Environment Variables
+
+| Variable | Scope | Description |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Frontend (`.env`) | Your Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Frontend (`.env`) | Public anon/publishable key (never use `service_role` in the frontend) |
+
+### Database & Storage Migrations
+
+Run the SQL migrations in `supabase/migrations/` in numerical order inside the Supabase SQL Editor (or via the Supabase CLI):
+
+1. `0001_initial_schema.sql` — Tables (`profiles`, `folders`, `tags`, `documents`, `document_tags`, `document_versions`, `characters`, `character_relations`, `document_characters`), triggers, and Row Level Security policies.
+2. `0002_storage_policies.sql` — Private `lorekeeper-media` bucket (5 MB limit, image MIME allowlist) with per-user folder policies.
+3. `0003_fix_profiles_and_auth.sql` — Hardened profile trigger and username availability RPC.
+4. `0004_fix_service_role_grants.sql` — Explicit permissions for the `recover-account` Edge Function.
+
+### Deploying the Recovery Edge Function
+
+```bash
+supabase login
+supabase link --project-ref your-project-ref
+supabase functions deploy recover-account --no-verify-jwt
 ```
 
 ---
 
-## Supabase Free-Tier Setup (Step by Step)
+## Internationalization
 
-1. **Create a free project** in the [Supabase Dashboard](https://supabase.com/dashboard).
-2. **Disable email confirmation** (required because Lorekeeper uses username-only auth with synthetic `.invalid` internal identifiers and never collects real emails):
-   - Go to **Authentication → Providers → Email**.
-   - Turn **OFF** **Confirm email**.
-   - Click **Save**.
-3. **Run all SQL migrations in order** via **SQL Editor → New query**:
-   - `supabase/migrations/0001_initial_schema.sql`
-   - `supabase/migrations/0002_storage_policies.sql`
-   - `supabase/migrations/0003_fix_profiles_and_auth.sql`
-   - `supabase/migrations/0004_fix_service_role_grants.sql`
-4. **Verify Row Level Security (RLS) and Private Storage**:
-   - In **Table Editor**, confirm RLS is enabled on `profiles`, `folders`, `documents`, `characters`, `tags`, `document_tags`, `character_tags`, `document_versions`, `user_recovery_codes`, and `auth_rate_limits`.
-   - In **Storage → Buckets**, confirm `lorekeeper-media` exists with **Public = OFF** (private). Character images are always accessed via authenticated Signed URLs and stored under `<auth.uid()>/...`.
-5. **Deploy the Account Recovery Edge Function** (using the [Supabase CLI](https://supabase.com/docs/guides/cli)):
-   ```bash
-   npx supabase login
-   npx supabase link --project-ref YOUR_PROJECT_REF
-   npx supabase functions deploy recover-account --no-verify-jwt
-   ```
-   > The `--no-verify-jwt` flag is required because users calling recovery are signed out and do not have a session JWT. The function verifies the username + recovery code hash server-side with rate limiting and rotates the recovery code on success.
-6. **Copy your public API keys**:
-   - Go to **Project Settings → API** and copy the **Project URL** (`VITE_SUPABASE_URL`) and **Publishable / anon key** (`VITE_SUPABASE_PUBLISHABLE_KEY`).
+Lorekeeper defaults to **English (`en`)** on first visit and supports **Brazilian Portuguese (`pt-BR`)**. Translation namespaces live in `src/i18n/locales/en/` and `src/i18n/locales/pt-BR/`.
+
+Run the parity check before committing any UI change:
+
+```bash
+npm run i18n:check
+```
 
 ---
 
-## Internationalization (i18n) & Adding a New Language
+## Deployment on Cloudflare Pages
 
-English (`en`) is always the default language on first visit (the app does not auto-detect the browser language). Translations live in `src/i18n/locales/<locale>/` organized by namespace (`common`, `auth`, `dashboard`, `documents`, `characters`, `editor`, `export`, `settings`, `errors`).
-
-To add a new language (for example, Spanish `es`):
-
-1. Copy `src/i18n/locales/en/` to `src/i18n/locales/es/` and translate every JSON file.
-2. Add the new language entry (with its endonym, e.g., `"Español"`) to `SUPPORTED_LANGUAGES` in `src/i18n/languages.ts`.
-3. Import and register the new locale resources in `src/i18n/index.ts`.
-4. Add a new idempotent SQL migration in `supabase/migrations/` updating the `profiles_language_supported` `CHECK` constraint (and `handle_new_user()`) to allow the new locale code.
-5. Run the verification script to confirm there are no missing, extra, or empty keys:
-   ```bash
-   npm run i18n:check
-   ```
-
----
-
-## Deploying for Free on Cloudflare Pages
-
-1. Push your repository to GitHub (production branch: `main`).
-2. In the [Cloudflare Dashboard](https://dash.cloudflare.com/), go to **Workers & Pages → Create → Pages → Connect to Git**.
-3. Select your GitHub repository and configure the build settings:
-   - **Production branch:** `main`
-   - **Framework preset:** `Vite` (or `None`)
+1. Connect the repository in the Cloudflare Pages dashboard.
+2. Configure the build settings:
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-4. Add the required **Environment variables** (for both Production and Preview if desired):
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`
-5. **SPA Routing (`_redirects`):**
-   - `public/_redirects` is already included in the repository with:
-     ```text
-     /* /index.html 200
-     ```
-   - Vite copies `public/_redirects` into `dist/_redirects` during `npm run build`, ensuring that refreshing direct routes such as `/documents/:id` or `/characters/:id` never returns a 404 error.
-6. Click **Save and Deploy**. Every future push to `main` automatically deploys your updated Lorekeeper instance.
+3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables in Cloudflare Pages.
+4. SPA client-side routing is handled automatically by `public/_redirects` (`/* /index.html 200`).
 
 ---
 
-## Security & Privacy Summary
+## License
 
-- All user data is isolated per account via PostgreSQL **Row Level Security (`auth.uid()`)**.
-- Passwords are stored and verified exclusively by Supabase Auth.
-- Recovery codes are displayed once and stored only as salted SHA-256 hashes in a restricted table inaccessible to client roles.
-- Rendered Markdown/HTML is sanitized with `DOMPurify` on display while preserving raw Markdown in PostgreSQL.
-- Character images live in a **private** Supabase Storage bucket and are served strictly through short-lived Signed URLs.
+This project is distributed under a **MIT-Based Custom License with Entity Exclusion Clause** — see the [LICENSE](./LICENSE) file for the full legal text.
+
+---
+
+## Author & Contact
+
+Created and maintained by **EuMuno (@eumuno)**.
+
+- Email: [brunarosasup@gmail.com](mailto:brunarosasup@gmail.com)

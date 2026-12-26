@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -26,6 +28,7 @@ import { FolderModal } from '../library/FolderModal';
 import { QuickCharacterModal } from '../library/QuickCharacterModal';
 import { TagManagerModal } from '../library/TagManagerModal';
 import { Sidebar } from './Sidebar';
+import { SiteFooter } from './SiteFooter';
 
 const SIDEBAR_STORAGE_KEY = 'lorekeeper_sidebar_collapsed';
 
@@ -211,8 +214,8 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="lk-no-print sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
-          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5">
+        <header className="lk-no-print sticky top-0 z-30 border-b border-border bg-paper/95 backdrop-blur">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
             {/* Left: Sidebar toggle + Global Search */}
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <button
@@ -258,7 +261,7 @@ export function AppShell({
                 aria-expanded={mobileSearchOpen}
                 className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors md:hidden ${
                   mobileSearchOpen || searchValue
-                    ? 'border-accent bg-accent-soft text-accent'
+                    ? 'border-accent bg-accent-soft text-ink'
                     : 'border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink'
                 }`}
               >
@@ -268,7 +271,7 @@ export function AppShell({
               {/* Desktop inline search */}
               <form
                 onSubmit={handleGlobalSearch}
-                className="relative hidden min-w-0 flex-1 max-w-md md:block"
+                className="relative hidden min-w-0 max-w-xl flex-1 md:block"
                 role="search"
               >
                 <Search
@@ -281,7 +284,7 @@ export function AppShell({
                   onChange={(event) => setSearchValue(event.target.value)}
                   placeholder={t('common:search.globalPlaceholder')}
                   aria-label={t('common:search.globalAriaLabel')}
-                  className="h-9 w-full rounded-lg border border-border bg-paper pr-8 pl-9 text-sm text-ink placeholder:text-ink-muted/75 focus:border-accent focus:outline-none"
+                  className="h-10 w-full rounded-xl border-[1.5px] border-ink/25 bg-surface pr-8 pl-9 text-sm text-ink placeholder:text-ink-muted/75 focus:border-accent focus:outline-none"
                 />
                 {searchValue && (
                   <button
@@ -296,8 +299,15 @@ export function AppShell({
               </form>
             </div>
 
-            {/* Right: Primary shortcuts + Theme + Language + Sign out */}
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* Right: Theme segmented pill + Primary shortcuts + Language + Sign out */}
+            <div className="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2">
+              <ThemeToggle />
+
+              <span
+                className="hidden h-5 w-px bg-border sm:inline-block"
+                aria-hidden="true"
+              />
+
               {!isDocumentsPage && (
                 <button
                   type="button"
@@ -305,9 +315,9 @@ export function AppShell({
                   onClick={() => void handleQuickNewDocument()}
                   title={t('common:topBar.newDocument')}
                   aria-label={t('common:topBar.newDocument')}
-                  className="hidden h-9 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60 sm:inline-flex sm:px-3"
+                  className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60 sm:inline-flex sm:px-3"
                 >
-                  <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <FilePlus2 className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
                   <span className="hidden xl:inline">
                     {t('common:topBar.newDocument')}
                   </span>
@@ -322,7 +332,7 @@ export function AppShell({
                 className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted sm:inline-flex sm:px-3"
               >
                 <UserPlus
-                  className="h-4 w-4 shrink-0 text-accent"
+                  className="h-4 w-4 shrink-0 text-ink-muted"
                   aria-hidden="true"
                 />
                 <span className="hidden xl:inline">
@@ -330,7 +340,6 @@ export function AppShell({
                 </span>
               </button>
 
-              <ThemeToggle />
               <LanguageSwitcher />
 
               <button
@@ -417,12 +426,14 @@ export function AppShell({
             fullBleed
               ? 'flex min-h-0 max-w-none flex-col px-0 py-0 sm:px-3 sm:py-2.5'
               : wide
-                ? 'max-w-[1440px] px-3 py-3.5 sm:px-6 sm:py-8'
-                : 'max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8'
+                ? 'max-w-[1440px] px-3 py-4 sm:px-6 sm:py-8'
+                : 'max-w-6xl px-3 py-4 sm:px-6 sm:py-8'
           }`}
         >
           {children}
         </main>
+
+        {!fullBleed && <SiteFooter />}
       </div>
 
       {/* Shell-level modals */}

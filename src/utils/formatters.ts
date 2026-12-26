@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import type { SupportedLanguage } from '../i18n/languages';
 
 /**

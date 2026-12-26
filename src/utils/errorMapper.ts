@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { AuthServiceError, type AppErrorCode } from '../types/auth';
 
 export type ErrorContext =

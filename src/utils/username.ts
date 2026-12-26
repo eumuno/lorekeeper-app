@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 24;
 export const USERNAME_REGEX = /^[a-z0-9._-]{3,24}$/;

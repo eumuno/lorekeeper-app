@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { supabase } from '../lib/supabase';
 import { AuthServiceError } from '../types/auth';
 import type { DocumentVersion } from '../types/library';

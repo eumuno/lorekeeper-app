@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import MarkdownIt from 'markdown-it';
 import DOMPurify from 'dompurify';
 

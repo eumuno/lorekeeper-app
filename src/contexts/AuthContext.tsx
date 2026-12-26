@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import {
   createContext,
   useCallback,
@@ -20,6 +22,7 @@ import {
   fetchProfile,
   getFallbackUsernameFromUser,
   signOutAccount,
+  updateProfileAvatarPath,
   updateProfileLanguage,
 } from '../services/authService';
 import { logDevError, mapToErrorCode } from '../utils/errorMapper';
@@ -33,6 +36,7 @@ interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
+  profileAvatarPath: string | null;
   displayUsername: string;
   loading: boolean;
   isSigningUp: boolean;
@@ -45,6 +49,7 @@ interface AuthContextValue {
   setPendingRecovery: (data: PendingRecovery | null) => void;
   clearPendingRecovery: () => void;
   changeLanguage: (language: SupportedLanguage) => Promise<void>;
+  updateAvatarPath: (avatarPath: string | null) => Promise<void>;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
   dismissLanguageSyncWarning: () => void;
@@ -55,6 +60,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [avatarPathOverride, setAvatarPathOverride] = useState<
+    string | null | undefined
+  >(undefined);
   const [loading, setLoading] = useState<boolean>(Boolean(supabase));
   const [isSigningUp, setIsSigningUp] = useState(false);
   const [pendingRecovery, setPendingRecovery] = useState<PendingRecovery | null>(null);
@@ -128,9 +136,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const currentUser = session?.user;
     if (!currentUser) {
       setProfile(null);
+      setAvatarPathOverride(undefined);
       return;
     }
 
+    setAvatarPathOverride(undefined);
     void loadAndSyncProfile(currentUser);
   }, [session?.user, loadAndSyncProfile]);
 
@@ -155,6 +165,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [session?.user]
   );
+
+  const updateAvatarPath = useCallback(async (nextPath: string | null) => {
+    await updateProfileAvatarPath(nextPath);
+    setAvatarPathOverride(nextPath);
+  }, []);
 
   const refreshProfile = useCallback(async () => {
     if (session?.user) {
@@ -201,11 +216,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const displayUsername =
     profile?.username || getFallbackUsernameFromUser(session?.user ?? null);
 
+  const metaAvatarPath =
+    typeof session?.user?.user_metadata?.avatar_path === 'string' &&
+    session.user.user_metadata.avatar_path.trim().length > 0
+      ? session.user.user_metadata.avatar_path
+      : null;
+  const profileAvatarPath =
+    avatarPathOverride !== undefined ? avatarPathOverride : metaAvatarPath;
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
       user: session?.user ?? null,
       profile,
+      profileAvatarPath,
       displayUsername,
       loading,
       isSigningUp,
@@ -218,6 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPendingRecovery,
       clearPendingRecovery,
       changeLanguage,
+      updateAvatarPath,
       refreshProfile,
       signOut,
       dismissLanguageSyncWarning,
@@ -225,6 +250,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       session,
       profile,
+      profileAvatarPath,
       displayUsername,
       loading,
       isSigningUp,
@@ -236,6 +262,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelSignUp,
       clearPendingRecovery,
       changeLanguage,
+      updateAvatarPath,
       refreshProfile,
       signOut,
       dismissLanguageSyncWarning,

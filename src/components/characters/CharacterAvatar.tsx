@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getSignedCharacterAvatarUrl } from '../../services/storageService';

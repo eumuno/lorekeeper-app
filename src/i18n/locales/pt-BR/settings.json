@@ -7,6 +7,22 @@
     "themeLabel": "Tema de cores",
     "languageLabel": "Idioma da interface"
   },
+  "accessibility": {
+    "title": "Acessibilidade",
+    "description": "Ajuste o contraste visual e o tamanho das letras para uma leitura e escrita mais confortáveis.",
+    "highContrastLabel": "Modo Alto Contraste",
+    "highContrastDescription": "Reforça o contraste de textos, bordas, botões e foco de teclado tanto no modo escuro quanto no claro.",
+    "highContrastOn": "Ativado",
+    "highContrastOff": "Desativado",
+    "fontSizeLabel": "Tamanho das letras",
+    "fontSizeDescription": "Ajusta a escala tipográfica da interface de forma fluida no desktop e no celular.",
+    "fontSizes": {
+      "sm": "Pequeno",
+      "md": "Padrão",
+      "lg": "Grande",
+      "xl": "Extra grande"
+    }
+  },
   "security": {
     "title": "Alterar senha",
     "description": "Informe sua senha atual para confirmar sua identidade e escolha uma nova senha.",
@@ -23,7 +39,16 @@
   "account": {
     "title": "Dados da conta",
     "usernameLabel": "Nome de usuário",
-    "usernameNote": "Nomes de usuário são únicos e não diferenciam maiúsculas de minúsculas."
+    "usernameNote": "Nomes de usuário são únicos e não diferenciam maiúsculas de minúsculas.",
+    "avatarLabel": "Avatar de perfil",
+    "avatarHint": "JPG, PNG ou WebP de até 5 MB. Armazenado de forma privada na sua conta.",
+    "avatarUpload": "Enviar foto",
+    "avatarChange": "Trocar foto",
+    "avatarUploading": "Enviando...",
+    "avatarRemove": "Remover",
+    "avatarRemoving": "Removendo...",
+    "avatarUpdatedToast": "Avatar de perfil atualizado.",
+    "avatarRemovedToast": "Avatar de perfil removido."
   },
   "backup": {
     "title": "Backup da Biblioteca",

@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 export interface LocalDocumentDraft {
   documentId: string;
   title: string;

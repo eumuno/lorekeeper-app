@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useState } from 'react';
 import { AlertTriangle, Check, Copy, Download, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

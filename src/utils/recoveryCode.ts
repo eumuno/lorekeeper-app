@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 // Cryptographic recovery code generation and PBKDF2-SHA256 hashing.
 // Parameters match supabase/functions/recover-account/index.ts.
 

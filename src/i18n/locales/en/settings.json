@@ -7,6 +7,22 @@
     "themeLabel": "Color theme",
     "languageLabel": "Interface language"
   },
+  "accessibility": {
+    "title": "Accessibility",
+    "description": "Adjust visual contrast and typography size for a more comfortable reading and writing experience.",
+    "highContrastLabel": "High Contrast Mode",
+    "highContrastDescription": "Strengthens text, border, button, and keyboard focus contrast in both dark and light themes.",
+    "highContrastOn": "Enabled",
+    "highContrastOff": "Disabled",
+    "fontSizeLabel": "Text size",
+    "fontSizeDescription": "Scales interface and reading typography smoothly across desktop and mobile.",
+    "fontSizes": {
+      "sm": "Small",
+      "md": "Default",
+      "lg": "Large",
+      "xl": "Extra large"
+    }
+  },
   "security": {
     "title": "Change password",
     "description": "Enter your current password to verify your identity, then choose a new password.",
@@ -23,7 +39,16 @@
   "account": {
     "title": "Account details",
     "usernameLabel": "Username",
-    "usernameNote": "Usernames are unique and case-insensitive."
+    "usernameNote": "Usernames are unique and case-insensitive.",
+    "avatarLabel": "Profile avatar",
+    "avatarHint": "JPG, PNG, or WebP up to 5 MB. Stored privately in your account.",
+    "avatarUpload": "Upload photo",
+    "avatarChange": "Change photo",
+    "avatarUploading": "Uploading...",
+    "avatarRemove": "Remove",
+    "avatarRemoving": "Removing...",
+    "avatarUpdatedToast": "Profile avatar updated.",
+    "avatarRemovedToast": "Profile avatar removed."
   },
   "backup": {
     "title": "Library Backup",

@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import 'i18next';
 import type { defaultNS, resources } from './index';
 

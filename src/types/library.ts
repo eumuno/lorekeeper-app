@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 export interface Folder {
   id: string;
   user_id: string;

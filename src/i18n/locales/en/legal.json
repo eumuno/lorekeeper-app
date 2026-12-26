@@ -1,0 +1,46 @@
+{
+  "backToApp": "Back to Dashboard",
+  "backToSignIn": "Back to Sign in",
+  "lastUpdated": "Last updated: {{date}}",
+  "contactPrompt": "Questions or feedback? Write to us at",
+  "terms": {
+    "title": "Terms & Conditions",
+    "subtitle": "Clear, plain-language terms for using Lorekeeper.",
+    "sections": {
+      "serviceTitle": "1. Independent Free Project",
+      "serviceBody": "Lorekeeper is an independent, free personal workspace for creative writing, worldbuilding, and character management created by EuMuno (@eumuno). It is provided as-is without commercial guarantees or service-level agreements.",
+      "ownershipTitle": "2. Your Content Belongs to You",
+      "ownershipBody": "You retain 100% ownership and all intellectual property rights over every document, character sheet, note, and image you create or upload to Lorekeeper. We never claim rights over your work, never publish it, and never use it to train AI models.",
+      "recoveryTitle": "3. Recovery Code & Backups",
+      "recoveryBody": "Because Lorekeeper does not collect your email address or phone number, your one-time recovery code is the only way to reset your password if you forget it. You are responsible for keeping your recovery code safe and for periodically exporting ZIP backups of your library from Settings.",
+      "conductTitle": "4. Acceptable Use",
+      "conductBody": "Do not use Lorekeeper to store unlawful material, attempt to bypass security controls, or disrupt the underlying infrastructure. Accounts that abuse the platform may be restricted to protect service stability."
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "subtitle": "Built from the ground up for quiet, private writing — with zero tracking.",
+    "sections": {
+      "noPersonalDataTitle": "1. Minimal Data Collection",
+      "noPersonalDataBody": "Lorekeeper does not ask for or collect your email address, phone number, legal name, or physical address. Accounts are identified solely by the username you choose, paired with a securely hashed password and a hashed one-time recovery code.",
+      "isolationTitle": "2. Strict User Isolation",
+      "isolationBody": "Your documents, folders, tags, version snapshots, character sheets, and uploaded images are stored in Supabase under strict Row Level Security (RLS) policies and a private Storage bucket. Every database row and media file is isolated to your authenticated account and served only via short-lived authenticated requests.",
+      "localStorageTitle": "3. Local Storage Usage",
+      "localStorageBody": "Lorekeeper uses your browser's localStorage strictly for essential functionality: your chosen color theme, interface language, high-contrast and text-size preferences, sidebar state, and temporary local document drafts to protect your writing against accidental reloads.",
+      "noTrackingTitle": "4. No Ads, Analytics, or Third-Party Trackers",
+      "noTrackingBody": "Lorekeeper displays no advertisements and loads no third-party marketing pixels, behavioral trackers, or cross-site cookies. Your creative work stays private."
+    }
+  },
+  "accessibility": {
+    "title": "Accessibility Statement",
+    "subtitle": "Our ongoing commitment to making Lorekeeper comfortable and usable for everyone.",
+    "sections": {
+      "commitmentTitle": "1. Commitment to Inclusion",
+      "commitmentBody": "Lorekeeper is designed to support keyboard navigation, clear heading hierarchy, visible focus indicators, descriptive ARIA labels, and legible typography in both English and Brazilian Portuguese.",
+      "controlsTitle": "2. Built-in Visual Preferences",
+      "controlsBody": "You can switch freely between Dark Mode and Light Mode at any time. Inside Settings, you can also enable High Contrast Mode (reinforcing text, border, button, and focus-ring contrast) and choose from four global text-size scales (Small, Default, Large, and Extra large), all persisted locally across visits.",
+      "feedbackTitle": "3. Report an Accessibility Barrier",
+      "feedbackBody": "Accessibility is an ongoing process. If you encounter any difficulty navigating Lorekeeper with a keyboard, screen reader, magnification tool, or specific device, please reach out so we can improve it."
+    }
+  }
+}

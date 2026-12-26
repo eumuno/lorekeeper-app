@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { supabase } from '../lib/supabase';
 import type { SupportedLanguage } from '../i18n/languages';
 import { AuthServiceError } from '../types/auth';
