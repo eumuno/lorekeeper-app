@@ -1,0 +1,15 @@
+name: Record Production Deployment
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  record-deployment:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://lorekeeper-app.pages.dev/
+    steps:
+      - name: Register production environment
+        run: echo "Production deployed at https://lorekeeper-app.pages.dev/"
