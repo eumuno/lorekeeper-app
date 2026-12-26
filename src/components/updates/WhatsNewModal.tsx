@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +61,9 @@ export function WhatsNewModal() {
 
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [closedLocally, setClosedLocally] = useState(false);
-  const [compactHeader, setCompactHeader] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const headerTravelRef = useRef(0);
 
   const localKey = userId ? `${DISMISSED_LOCAL_PREFIX}:${userId}` : null;
   const sessionKey = userId ? `${SESSION_CLOSED_PREFIX}:${userId}` : null;
@@ -99,8 +101,33 @@ export function WhatsNewModal() {
 
   const { render, closing } = useExitTransition(shouldShow, 170);
 
-  useEffect(() => {
-    if (!render) setCompactHeader(false);
+  function updateHeaderPosition() {
+    const header = headerRef.current;
+    const scroller = scrollRef.current;
+    if (!header || !scroller) return;
+
+    const travel = headerTravelRef.current;
+    const offset = Math.max(0, Math.min(scroller.scrollTop, travel));
+    header.style.setProperty('--lk-news-offset', `${offset}px`);
+    header.style.setProperty('--lk-news-progress', String(travel > 0 ? offset / travel : 0));
+  }
+
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!render || !header) return;
+
+    function measureHeader(element: HTMLElement) {
+      // Keep the expanded height in flow. Only the visible portion compacts.
+      const travel = Math.round(element.offsetHeight * 0.24);
+      headerTravelRef.current = travel;
+      element.style.setProperty('--lk-news-travel', `${travel}px`);
+      updateHeaderPosition();
+    }
+
+    measureHeader(header);
+    const observer = new ResizeObserver(() => measureHeader(header));
+    observer.observe(header, { box: 'border-box' });
+    return () => observer.disconnect();
   }, [render]);
 
   // Allow Escape to close for the current session
@@ -157,47 +184,40 @@ export function WhatsNewModal() {
         onClick={(event) => event.stopPropagation()}
         className="lk-modal-anim flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl sm:max-h-[min(88dvh,52rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl"
       >
-        <header
-          data-compact={compactHeader || undefined}
-          className="lk-update-art lk-news-header grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border px-4 sm:gap-5 sm:px-7"
-        >
-          <UpdateIllustration
-            kind={announcement.illustration}
-            className="lk-news-art"
-          />
-
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink">
-                {t(`categories.${announcement.category}`)}
-              </span>
-              <time
-                dateTime={announcement.publishedAt}
-                className="text-xs text-ink-muted"
-              >
-                {formattedDate}
-              </time>
-            </div>
-            <h2
-              id="whats-new-modal-title"
-              className="lk-news-title font-serif leading-tight font-semibold tracking-tight text-ink"
-            >
-              {localized.title}
-            </h2>
-          </div>
-        </header>
-
         <div
-          onScroll={(event) => {
-            const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
-            if (scrollTop > 16) setCompactHeader(true);
-            if (scrollTop <= 2 && scrollHeight > clientHeight) setCompactHeader(false);
-          }}
+          ref={scrollRef}
+          onScroll={updateHeaderPosition}
           tabIndex={0}
           role="region"
           aria-labelledby="whats-new-modal-title"
           className="lk-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-offset-[-3px]"
         >
+          <header
+            ref={headerRef}
+            className="lk-update-art lk-news-header sticky z-10 border-b border-border"
+          >
+            <div className="lk-news-heading grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 sm:gap-5 sm:px-7">
+              <UpdateIllustration kind={announcement.illustration} className="lk-news-art" />
+
+              <div className="lk-news-copy min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink">
+                    {t(`categories.${announcement.category}`)}
+                  </span>
+                  <time dateTime={announcement.publishedAt} className="text-xs text-ink-muted">
+                    {formattedDate}
+                  </time>
+                </div>
+                <h2
+                  id="whats-new-modal-title"
+                  className="lk-news-title font-serif leading-tight font-semibold tracking-tight text-ink"
+                >
+                  {localized.title}
+                </h2>
+              </div>
+            </div>
+          </header>
+
           <div className="space-y-4 px-5 py-5 text-sm leading-relaxed text-ink sm:px-7 sm:text-base">
             <p className="text-ink-muted">{localized.intro}</p>
 
