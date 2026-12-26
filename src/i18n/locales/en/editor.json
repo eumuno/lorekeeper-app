@@ -51,7 +51,7 @@
     "saved": "Saved",
     "error": "Save error",
     "retry": "Retry",
-    "offline": "Offline — saved locally"
+    "offline": "Offline, saved locally"
   },
   "actions": {
     "save": "Save",

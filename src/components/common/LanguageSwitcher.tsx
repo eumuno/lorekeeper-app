@@ -84,7 +84,7 @@ export function LanguageSwitcher() {
         <div
           role="menu"
           aria-label={t('language.switcherAriaLabel')}
-          className="absolute right-0 z-50 mt-1.5 min-w-[11.5rem] rounded-xl border border-border bg-surface p-1 shadow-lg"
+          className="lk-menu-anim absolute right-0 z-50 mt-1.5 min-w-[11.5rem] rounded-xl border border-border bg-surface p-1 shadow-lg"
         >
           {SUPPORTED_LANGUAGES.map((option) => {
             const selected = option.code === activeCode;

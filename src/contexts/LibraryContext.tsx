@@ -49,6 +49,7 @@ const LibraryContext = createContext<LibraryContextValue | null>(null);
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const [folders, setFolders] = useState<Folder[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [loadingMeta, setLoadingMeta] = useState(false);
@@ -59,7 +60,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshMeta = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setFolders([]);
       setTags([]);
       return;
@@ -68,8 +69,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     setLoadingMeta(true);
     try {
       const [fetchedFolders, fetchedTags] = await Promise.all([
-        listFolders(user.id),
-        listTags(user.id),
+        listFolders(userId),
+        listTags(userId),
       ]);
       setFolders(fetchedFolders);
       setTags(fetchedTags);
@@ -78,7 +79,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoadingMeta(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     void refreshMeta();

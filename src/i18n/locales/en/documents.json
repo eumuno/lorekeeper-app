@@ -71,7 +71,7 @@
     "collapseAria": "Collapse folder {{name}}",
     "actionsAria": "Folder actions for {{name}}",
     "deleteTitle": "Delete folder \"{{name}}\"?",
-    "deleteDescription": "Documents inside this folder will NOT be deleted — they will be moved to the root level (\"No folder\"), and any subfolders will move up one level.",
+    "deleteDescription": "Documents inside this folder will NOT be deleted. They will be moved to the root level (\"No folder\"), and any subfolders will move up one level.",
     "deleteConfirm": "Delete folder",
     "createdToast": "Folder \"{{name}}\" created.",
     "renamedToast": "Folder renamed to \"{{name}}\".",
@@ -137,7 +137,7 @@
     "trashDescription": "Deleted documents will appear here so you can restore or permanently remove them.",
     "searchTitle": "No matching documents",
     "searchDescription": "Try a different search term or clear your active filters.",
-    "noContent": "Empty document — click to start writing."
+    "noContent": "Empty document, click to start writing."
   },
   "meta": {
     "updated": "Updated {{time}}",

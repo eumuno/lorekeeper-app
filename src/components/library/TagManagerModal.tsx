@@ -10,6 +10,7 @@ import { TAG_COLOR_SWATCHES, type Tag } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
 import { compareLocalized } from '../../utils/formatters';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface TagManagerModalProps {
   open: boolean;
@@ -18,6 +19,7 @@ interface TagManagerModalProps {
 
 export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
   const { t } = useTranslation(['documents', 'common', 'errors']);
+  const { render, closing } = useExitTransition(open);
   const { tags, addTag, editTag, removeTag } = useLibrary();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
@@ -48,7 +50,7 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, deletingTag, onClose]);
 
-  if (!open) return null;
+  if (!render) return null;
 
   const sortedTags = [...tags].sort((a, b) =>
     compareLocalized(a.name, b.name, activeLanguage)
@@ -122,14 +124,16 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+        className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
         role="dialog"
         aria-modal="true"
+      data-closing={closing || undefined}
         aria-labelledby="tag-manager-title"
         onClick={onClose}
       >
         <div
-          className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-border bg-surface p-6 shadow-xl"
+          data-closing={closing || undefined}
+        className="lk-modal-anim flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-border bg-surface p-6 shadow-xl"
           onClick={(event) => event.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-3">

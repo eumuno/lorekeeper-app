@@ -17,6 +17,7 @@ import {
   type ParsedMarkdownFile,
 } from '../../utils/documentExport';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { useExitTransition } from '../../hooks/useExitTransition';
 
 export type ImportDestination = 'new' | 'replace';
 
@@ -40,6 +41,7 @@ export function ImportMarkdownModal({
   onImport,
 }: ImportMarkdownModalProps) {
   const { t } = useTranslation(['export', 'documents', 'common']);
+  const { render, closing } = useExitTransition(open);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [parsed, setParsed] = useState<ParsedMarkdownFile | null>(null);
@@ -72,7 +74,7 @@ export function ImportMarkdownModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, submitting, confirmOverwriteOpen, onClose]);
 
-  if (!open) return null;
+  if (!render) return null;
 
   async function handleFileSelected(file: File | null | undefined) {
     if (!file) return;
@@ -141,15 +143,17 @@ export function ImportMarkdownModal({
       <div
         role="dialog"
         aria-modal="true"
+      data-closing={closing || undefined}
         aria-labelledby="import-md-title"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-[1px] sm:p-6"
+        className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-[1px] sm:p-6"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget && !submitting) {
             onClose();
           }
         }}
       >
-        <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+        <div data-closing={closing || undefined}
+        className="lk-modal-anim flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
           {/* Header */}
           <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
             <div>

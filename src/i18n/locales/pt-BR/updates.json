@@ -1,0 +1,21 @@
+{
+  "categories": {
+    "feature": "Novidade",
+    "fix": "Correção",
+    "update": "Atualização"
+  },
+  "modal": {
+    "dontShowAgain": "Não mostrar novamente",
+    "ok": "OK",
+    "seeAllUpdates": "Ver todas as novidades"
+  },
+  "page": {
+    "title": "Novidades",
+    "subtitle": "O que mudou por aqui nos últimos tempos: novidades, ajustes e bugs corrigidos.",
+    "backToApp": "Voltar ao painel",
+    "backToSignIn": "Voltar ao login",
+    "emptyTitle": "Tudo calmo por aqui",
+    "emptyBody": "Nenhuma novidade nos últimos 60 dias. Volte em breve!",
+    "retentionNote": "Exibindo novidades publicadas nos últimos 60 dias."
+  }
+}

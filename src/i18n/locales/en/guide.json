@@ -55,7 +55,7 @@
     "quotes": {
       "title": "Blockquotes",
       "description": "Start a line with > to quote text. You can nest quotes and use other formatting inside them.",
-      "example": "> \"Not all those who wander are lost.\"\n>\n> — Someone wise\n\n> Outer quote\n>> Inner quote"
+      "example": "> \"Not all those who wander are lost.\"\n>\n> ~ Someone wise\n\n> Outer quote\n>> Inner quote"
     },
     "code": {
       "title": "Inline code and code blocks",

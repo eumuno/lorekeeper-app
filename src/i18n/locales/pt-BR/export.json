@@ -63,10 +63,11 @@
     "readmeAccount": "Conta",
     "readmeFormatVersion": "Versão do formato de backup",
     "readmeStructureTitle": "Estrutura do Backup",
-    "readmeStructureDocs": "documents/ — Todos os documentos em formato .md preservando o Markdown bruto e HTML inline, organizados conforme a estrutura de pastas.",
-    "readmeStructureCharsJson": "characters/json/ — Arquivos JSON estruturados de todas as fichas de personagens (chaves técnicas independentes de idioma).",
-    "readmeStructureCharsMd": "characters/markdown/ — Fichas de personagens em Markdown legível.",
-    "readmeStructureMetadata": "metadata.json — Catálogo independente de idioma contendo pastas, tags, documentos, personagens e vínculos para reorganização ou restauração futura.",
-    "readmePrivacyNote": "Nota de privacidade: Imagens de referência privadas armazenadas no Supabase Storage são referenciadas apenas pelo caminho interno em metadata.json e nunca expostas publicamente."
+    "readmeStructureDocs": "documents/: Todos os documentos em formato .md preservando o Markdown bruto e HTML inline, organizados conforme a estrutura de pastas.",
+    "readmeStructureCharsJson": "characters/json/: Arquivos JSON estruturados de todas as fichas de personagens (chaves técnicas independentes de idioma).",
+    "readmeStructureCharsMd": "characters/markdown/: Fichas de personagens em Markdown legível.",
+    "readmeStructureCharsImages": "characters/images/: Imagens de referência privadas dos personagens que possuem imagem anexada.",
+    "readmeStructureMetadata": "metadata.json: Catálogo independente de idioma contendo pastas, tags, documentos, personagens e vínculos para reorganização ou restauração futura.",
+    "readmePrivacyNote": "Nota de privacidade: As imagens de referência dos personagens são baixadas pela sua sessão autenticada e incluídas localmente em characters/images/. Elas nunca são expostas publicamente."
   }
 }

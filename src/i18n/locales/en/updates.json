@@ -1,0 +1,21 @@
+{
+  "categories": {
+    "feature": "New feature",
+    "fix": "Bug fix",
+    "update": "Update"
+  },
+  "modal": {
+    "dontShowAgain": "Don't show again",
+    "ok": "OK",
+    "seeAllUpdates": "See all recent updates"
+  },
+  "page": {
+    "title": "What's New",
+    "subtitle": "What has changed around here lately: new features, tweaks, and bug fixes.",
+    "backToApp": "Back to dashboard",
+    "backToSignIn": "Back to sign in",
+    "emptyTitle": "All quiet around here",
+    "emptyBody": "No updates in the last 60 days. Check back soon!",
+    "retentionNote": "Showing updates from the last 60 days."
+  }
+}

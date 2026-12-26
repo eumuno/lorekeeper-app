@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -28,6 +29,7 @@ export function ConfirmDialog({
   onClose,
 }: ConfirmDialogProps) {
   const { t } = useTranslation('common');
+  const { render, closing } = useExitTransition(open);
 
   useEffect(() => {
     if (!open) return;
@@ -40,20 +42,22 @@ export function ConfirmDialog({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, busy, onClose]);
 
-  if (!open) return null;
+  if (!render) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+      className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
+      data-closing={closing || undefined}
       aria-labelledby="confirm-dialog-title"
       onClick={() => {
         if (!busy) onClose();
       }}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        data-closing={closing || undefined}
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

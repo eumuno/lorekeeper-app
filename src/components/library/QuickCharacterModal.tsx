@@ -9,6 +9,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { createQuickCharacter } from '../../services/dashboardService';
 import type { CharacterSummary } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
+import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface QuickCharacterModalProps {
   open: boolean;
@@ -22,6 +23,7 @@ export function QuickCharacterModal({
   onCreated,
 }: QuickCharacterModalProps) {
   const { t } = useTranslation(['dashboard', 'common', 'errors']);
+  const { render, closing } = useExitTransition(open);
   const { user } = useAuth();
   const { bumpDataVersion } = useLibrary();
   const { showToast } = useToast();
@@ -45,7 +47,7 @@ export function QuickCharacterModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, submitting, onClose]);
 
-  if (!open) return null;
+  if (!render) return null;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -77,16 +79,18 @@ export function QuickCharacterModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+      className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
+      data-closing={closing || undefined}
       aria-labelledby="quick-character-title"
       onClick={() => {
         if (!submitting) onClose();
       }}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        data-closing={closing || undefined}
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

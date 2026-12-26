@@ -61,6 +61,10 @@ export function MarkdownPreview({
       if (lineAttr === null || !/^\d+$/.test(lineAttr)) return;
 
       const lineIndex = Number.parseInt(lineAttr, 10);
+      // Brief pop feedback on the toggled task checkbox
+      target.classList.remove('lk-task-pop');
+      void target.offsetWidth;
+      target.classList.add('lk-task-pop');
       handler(lineIndex, target.checked);
     }
 

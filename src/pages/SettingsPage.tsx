@@ -473,7 +473,7 @@ export function SettingsPage() {
               {t('settings:account.usernameLabel')}
             </div>
             <div className="mt-1 font-mono text-sm font-semibold text-ink">
-              {displayUsername ? `@${displayUsername}` : '—'}
+              {displayUsername ? `@${displayUsername}` : '…'}
             </div>
             <p className="mt-1 text-xs text-ink-muted">
               {t('settings:account.usernameNote')}

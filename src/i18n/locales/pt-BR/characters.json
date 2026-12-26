@@ -11,6 +11,7 @@
     "view": "Visualizar ficha",
     "edit": "Editar ficha",
     "save": "Salvar alterações",
+    "saveShortcut": "Salvar (Ctrl+S)",
     "saving": "Salvando...",
     "cancel": "Cancelar",
     "duplicate": "Duplicar",
@@ -38,7 +39,7 @@
     "label": "Ordenar por",
     "updated_at": "Última atualização",
     "created_at": "Data de criação",
-    "full_name": "Nome (A–Z)",
+    "full_name": "Nome (A-Z)",
     "universe": "Universo / Fandom",
     "directionAsc": "Ordem crescente",
     "directionDesc": "Ordem decrescente"
@@ -139,7 +140,7 @@
   },
   "detail": {
     "newTitle": "Nova Ficha de Personagem",
-    "newSubtitle": "Todos os campos são opcionais — preencha o quanto quiser.",
+    "newSubtitle": "Todos os campos são opcionais; preencha o quanto quiser.",
     "emptySheetHint": "Esta ficha ainda não tem detalhes preenchidos. Alterne para o modo Editar para começar a adicionar informações.",
     "emptyMarkdownNotes": "Nenhuma nota livre em Markdown ainda.",
     "unsavedTitle": "Descartar alterações não salvas?",
@@ -153,6 +154,18 @@
     "title": "Excluir \"{{name}}\"?",
     "description": "Esta ação removerá permanentemente a ficha do personagem e qualquer imagem de referência privada vinculada a ele. Não é possível desfazer.",
     "confirm": "Excluir personagem"
+  },
+  "draft": {
+    "bannerTitle": "Rascunho local encontrado",
+    "bannerDescription": "Uma cópia local mais recente de {{time}} foi recuperada neste navegador.",
+    "restoreButton": "Restaurar rascunho",
+    "discardButton": "Descartar rascunho",
+    "restoredToast": "Rascunho local restaurado. Salve para sincronizar com a nuvem.",
+    "discardedToast": "Rascunho local descartado.",
+    "localHint": "Fichas novas ficam protegidas em rascunho local neste navegador até você salvar."
+  },
+  "pdf": {
+    "defaultFilename": "ficha-de-personagem"
   },
   "toasts": {
     "created": "Personagem criado.",

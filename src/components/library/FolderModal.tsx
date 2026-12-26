@@ -9,6 +9,7 @@ import { getActiveLanguage } from '../../i18n';
 import { buildFolderTree, flattenFolderTree } from '../../services/folderService';
 import type { Folder } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
+import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface FolderModalProps {
   open: boolean;
@@ -28,6 +29,7 @@ export function FolderModal({
   onSuccess,
 }: FolderModalProps) {
   const { t } = useTranslation(['documents', 'common', 'errors']);
+  const { render, closing } = useExitTransition(open);
   const { folders, addFolder, renameFolder } = useLibrary();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
@@ -55,7 +57,7 @@ export function FolderModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, submitting, onClose]);
 
-  if (!open) return null;
+  if (!render) return null;
 
   const flatFolders = flattenFolderTree(buildFolderTree(folders, activeLanguage));
   const parentFolder = parentId ? folders.find((f) => f.id === parentId) : null;
@@ -98,16 +100,18 @@ export function FolderModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+      className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
+      data-closing={closing || undefined}
       aria-labelledby="folder-modal-title"
       onClick={() => {
         if (!submitting) onClose();
       }}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        data-closing={closing || undefined}
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -169,7 +173,7 @@ export function FolderModal({
                 <option value="">{t('documents:filters.rootFolder')}</option>
                 {flatFolders.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {'— '.repeat(item.depth)}
+                    {'· '.repeat(item.depth)}
                     {item.name}
                   </option>
                 ))}

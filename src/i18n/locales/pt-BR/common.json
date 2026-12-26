@@ -1,7 +1,7 @@
 {
   "appName": "Lorekeeper",
   "appTagline": "Seu refúgio pessoal para personagens, histórias e universos.",
-  "pageTitle": "Lorekeeper — Biblioteca Pessoal de Escrita e Worldbuilding",
+  "pageTitle": "Lorekeeper | Biblioteca Pessoal de Escrita e Worldbuilding",
   "loading": "Carregando...",
   "language": {
     "label": "Idioma",
@@ -84,6 +84,7 @@
     "privacy": "Política de Privacidade",
     "accessibility": "Acessibilidade",
     "guide": "Guia de Markdown",
-      "contact": "Entre em contato"
+    "updates": "Novidades",
+    "contact": "Entre em contato"
   }
 }

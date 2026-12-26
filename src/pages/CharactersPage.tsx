@@ -460,7 +460,7 @@ export function CharactersPage() {
               <option value="">{t('characters:filters.allFolders')}</option>
               {folderOptions.map((folder) => (
                 <option key={folder.id} value={folder.id}>
-                  {'— '.repeat(Math.min(folder.depth, 4))}
+                  {'· '.repeat(Math.min(folder.depth, 4))}
                   {folder.name}
                 </option>
               ))}
@@ -609,7 +609,7 @@ export function CharactersPage() {
               return (
                 <article
                   key={char.id}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-xs transition-all hover:border-accent/50 hover:shadow-sm"
+                  className="lk-card group flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-xs hover:border-accent/50 hover:shadow-sm"
                 >
                   <div>
                     <div className="flex items-start gap-3">

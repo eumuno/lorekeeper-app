@@ -13,35 +13,52 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label={t('theme.toggleGroupAriaLabel')}
-      className="inline-flex h-9 items-center rounded-full border border-border bg-surface p-0.5"
+      className="relative inline-flex h-9 items-center rounded-full border border-border bg-surface p-0.5"
     >
+      {/* Sliding active pill */}
+      <span
+        aria-hidden="true"
+        className={`lk-theme-thumb pointer-events-none absolute top-0.5 left-0.5 h-7 w-7 rounded-full shadow-xs ${
+          isDark
+            ? 'translate-x-7 bg-accent'
+            : 'translate-x-0 bg-ink'
+        }`}
+      />
+
       <button
         type="button"
         onClick={() => setTheme('light')}
         aria-label={t('theme.switchToLight')}
         aria-pressed={!isDark}
         title={t('theme.light')}
-        className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-          !isDark
-            ? 'bg-ink text-paper shadow-xs'
-            : 'text-ink-muted hover:text-ink'
+        className={`relative z-10 inline-flex h-7 w-7 items-center justify-center rounded-full ${
+          !isDark ? 'text-paper' : 'text-ink-muted hover:text-ink'
         }`}
       >
-        <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+        <Sun
+          className={`lk-theme-icon h-3.5 w-3.5 ${
+            !isDark ? 'scale-100 rotate-0' : 'scale-90 -rotate-45'
+          }`}
+          aria-hidden="true"
+        />
       </button>
+
       <button
         type="button"
         onClick={() => setTheme('dark')}
         aria-label={t('theme.switchToDark')}
         aria-pressed={isDark}
         title={t('theme.dark')}
-        className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-          isDark
-            ? 'bg-accent text-accent-fg shadow-xs'
-            : 'text-ink-muted hover:text-ink'
+        className={`relative z-10 inline-flex h-7 w-7 items-center justify-center rounded-full ${
+          isDark ? 'text-accent-fg' : 'text-ink-muted hover:text-ink'
         }`}
       >
-        <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+        <Moon
+          className={`lk-theme-icon h-3.5 w-3.5 ${
+            isDark ? 'scale-100 rotate-0' : 'scale-90 rotate-25'
+          }`}
+          aria-hidden="true"
+        />
       </button>
     </div>
   );

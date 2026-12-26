@@ -23,6 +23,7 @@ import { RecoverAccountPage } from './pages/RecoverAccountPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
+import { UpdatesPage } from './pages/UpdatesPage';
 
 function FullScreenLoading() {
   const { t } = useTranslation('common');
@@ -80,6 +81,7 @@ function AppRoutes() {
         element={canAccessApp ? <Navigate to="/" replace /> : <RecoverAccountPage />}
       />
       <Route path="/guide" element={<GuidePage />} />
+      <Route path="/updates" element={<UpdatesPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/terms" element={<LegalPage kind="terms" />} />
       <Route path="/privacy" element={<LegalPage kind="privacy" />} />

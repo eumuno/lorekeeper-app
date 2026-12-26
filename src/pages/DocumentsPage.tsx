@@ -932,7 +932,7 @@ export function DocumentsPage() {
               return (
                 <article
                   key={doc.id}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-xs transition-all hover:border-accent/50 hover:shadow-sm"
+                  className="lk-card group flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-xs hover:border-accent/50 hover:shadow-sm"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">

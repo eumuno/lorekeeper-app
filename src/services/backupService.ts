@@ -12,8 +12,9 @@ import type {
   Tag,
 } from '../types/library';
 import { sanitizeFilename } from '../utils/documentExport';
-import { mapToErrorCode } from '../utils/errorMapper';
+import { logDevError, mapToErrorCode } from '../utils/errorMapper';
 import { formatDateTime } from '../utils/formatters';
+import { MEDIA_BUCKET } from './storageService';
 
 export type BackupProgressStage =
   | 'fetching'
@@ -27,9 +28,29 @@ export interface BackupExportResult {
   characterCount: number;
   folderCount: number;
   tagCount: number;
+  imageCount: number;
 }
 
-const BACKUP_FORMAT_VERSION = '1.0';
+const BACKUP_FORMAT_VERSION = '1.1';
+
+const MIME_TO_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+function resolveImageExtension(storagePath: string, mimeType?: string): string {
+  const match = storagePath.match(/\.([a-z0-9]+)$/i);
+  if (match) {
+    const ext = match[1].toLowerCase();
+    if (ext === 'jpeg') return 'jpg';
+    if (ext === 'jpg' || ext === 'png' || ext === 'webp') return ext;
+  }
+  if (mimeType && MIME_TO_EXT[mimeType]) {
+    return MIME_TO_EXT[mimeType];
+  }
+  return 'jpg';
+}
 
 function requireSupabase() {
   if (!supabase) {
@@ -184,6 +205,7 @@ function buildBackupReadme(
     `- \`${t('backup.readmeStructureDocs')}\``,
     `- \`${t('backup.readmeStructureCharsJson')}\``,
     `- \`${t('backup.readmeStructureCharsMd')}\``,
+    `- \`${t('backup.readmeStructureCharsImages')}\``,
     `- \`${t('backup.readmeStructureMetadata')}\``,
     '',
     `> ${t('backup.readmePrivacyNote')}`,
@@ -329,79 +351,110 @@ export async function exportFullLibraryBackup(
     };
   });
 
-  // 2. Package character sheets (JSON + readable Markdown)
+  // 2. Package character sheets (JSON + readable Markdown + private reference images)
   onProgress?.('characters');
-  const characterMetadata = characters.map((char) => {
-    const baseName = sanitizeFilename(char.full_name, 'unnamed-character');
-    const jsonPath = allocateUniquePath(
-      usedPaths,
-      `characters/json/${baseName}.json`
-    );
-    const markdownPath = allocateUniquePath(
-      usedPaths,
-      `characters/markdown/${baseName}.md`
-    );
+  let imageCount = 0;
 
-    const tagIds = charTagMap.get(char.id) ?? [];
-    const tagNames = tagIds
-      .map((id) => tagMap.get(id)?.name)
-      .filter((name): name is string => Boolean(name));
-    const folderSegments = buildFolderPathSegments(char.folder_id, folderMap);
-    const folderPath =
-      folderSegments.length > 0 ? folderSegments.join(' / ') : null;
+  const characterMetadata = await Promise.all(
+    characters.map(async (char) => {
+      const baseName = sanitizeFilename(char.full_name, 'unnamed-character');
+      const jsonPath = allocateUniquePath(
+        usedPaths,
+        `characters/json/${baseName}.json`
+      );
+      const markdownPath = allocateUniquePath(
+        usedPaths,
+        `characters/markdown/${baseName}.md`
+      );
 
-    const structuredChar = {
-      id: char.id,
-      folderId: char.folder_id,
-      tagIds,
-      fullName: char.full_name,
-      nicknames: char.nicknames,
-      age: char.age,
-      birthDate: char.birth_date,
-      pronouns: char.pronouns,
-      nationality: char.nationality,
-      species: char.species,
-      universe: char.universe,
-      appearance: char.appearance,
-      personality: char.personality,
-      backstory: char.backstory,
-      abilities: char.abilities,
-      relationships: char.relationships,
-      family: char.family,
-      likes: char.likes,
-      dislikes: char.dislikes,
-      fears: char.fears,
-      goals: char.goals,
-      trivia: char.trivia,
-      additionalNotes: char.additional_notes,
-      markdownNotes: char.markdown_notes ?? '',
-      customFields: char.custom_fields ?? {},
-      avatarPath: char.avatar_path,
-      isFavorite: char.is_favorite,
-      createdAt: char.created_at,
-      updatedAt: char.updated_at,
-    };
+      let imagePath: string | null = null;
+      if (char.avatar_path) {
+        try {
+          const { data: blob, error: downloadError } = await client.storage
+            .from(MEDIA_BUCKET)
+            .download(char.avatar_path);
 
-    zip.file(jsonPath, JSON.stringify(structuredChar, null, 2));
-    zip.file(
-      markdownPath,
-      renderCharacterMarkdown(char, folderPath, tagNames, activeLanguage)
-    );
+          if (downloadError || !blob) {
+            logDevError('backup:downloadCharacterImage', downloadError);
+          } else {
+            const ext = resolveImageExtension(char.avatar_path, blob.type);
+            const allocatedImagePath = allocateUniquePath(
+              usedPaths,
+              `characters/images/${baseName}.${ext}`
+            );
+            zip.file(allocatedImagePath, blob);
+            imagePath = allocatedImagePath;
+            imageCount += 1;
+          }
+        } catch (downloadErr) {
+          // Never fail the entire backup if a single image cannot be downloaded
+          logDevError('backup:downloadCharacterImage', downloadErr);
+        }
+      }
 
-    return {
-      id: char.id,
-      fullName: char.full_name,
-      folderId: char.folder_id,
-      tagIds,
-      universe: char.universe,
-      isFavorite: char.is_favorite,
-      avatarPath: char.avatar_path,
-      createdAt: char.created_at,
-      updatedAt: char.updated_at,
-      jsonPath,
-      markdownPath,
-    };
-  });
+      const tagIds = charTagMap.get(char.id) ?? [];
+      const tagNames = tagIds
+        .map((id) => tagMap.get(id)?.name)
+        .filter((name): name is string => Boolean(name));
+      const folderSegments = buildFolderPathSegments(char.folder_id, folderMap);
+      const folderPath =
+        folderSegments.length > 0 ? folderSegments.join(' / ') : null;
+
+      const structuredChar = {
+        id: char.id,
+        folderId: char.folder_id,
+        tagIds,
+        fullName: char.full_name,
+        nicknames: char.nicknames,
+        age: char.age,
+        birthDate: char.birth_date,
+        pronouns: char.pronouns,
+        nationality: char.nationality,
+        species: char.species,
+        universe: char.universe,
+        appearance: char.appearance,
+        personality: char.personality,
+        backstory: char.backstory,
+        abilities: char.abilities,
+        relationships: char.relationships,
+        family: char.family,
+        likes: char.likes,
+        dislikes: char.dislikes,
+        fears: char.fears,
+        goals: char.goals,
+        trivia: char.trivia,
+        additionalNotes: char.additional_notes,
+        markdownNotes: char.markdown_notes ?? '',
+        customFields: char.custom_fields ?? {},
+        avatarPath: char.avatar_path,
+        imagePath,
+        isFavorite: char.is_favorite,
+        createdAt: char.created_at,
+        updatedAt: char.updated_at,
+      };
+
+      zip.file(jsonPath, JSON.stringify(structuredChar, null, 2));
+      zip.file(
+        markdownPath,
+        renderCharacterMarkdown(char, folderPath, tagNames, activeLanguage)
+      );
+
+      return {
+        id: char.id,
+        fullName: char.full_name,
+        folderId: char.folder_id,
+        tagIds,
+        universe: char.universe,
+        isFavorite: char.is_favorite,
+        avatarPath: char.avatar_path,
+        imagePath,
+        createdAt: char.created_at,
+        updatedAt: char.updated_at,
+        jsonPath,
+        markdownPath,
+      };
+    })
+  );
 
   // 3. Language-independent metadata.json
   const metadata = {
@@ -416,6 +469,7 @@ export async function exportFullLibraryBackup(
       tags: tags.length,
       documents: documents.length,
       characters: characters.length,
+      characterImages: imageCount,
     },
     folders: folders.map((f) => ({
       id: f.id,
@@ -471,5 +525,6 @@ export async function exportFullLibraryBackup(
     characterCount: characters.length,
     folderCount: folders.length,
     tagCount: tags.length,
+    imageCount,
   };
 }

@@ -1,7 +1,7 @@
 {
   "appName": "Lorekeeper",
   "appTagline": "Your personal sanctuary for characters, lore, and worlds.",
-  "pageTitle": "Lorekeeper — Personal Lore & Writing Library",
+  "pageTitle": "Lorekeeper | Personal Lore & Writing Library",
   "loading": "Loading...",
   "language": {
     "label": "Language",
@@ -84,6 +84,7 @@
     "privacy": "Privacy Policy",
     "accessibility": "Accessibility",
     "guide": "Markdown Guide",
-      "contact": "Contact us"
+    "updates": "Updates",
+    "contact": "Contact us"
   }
 }

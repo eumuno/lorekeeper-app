@@ -1,7 +1,7 @@
 {
   "invalid_credentials": "Invalid username or password. Please check your details and try again.",
   "username_taken": "This username is already taken. Please choose another.",
-  "invalid_username": "Invalid username format. Use 3–24 characters (letters, numbers, ., - or _).",
+  "invalid_username": "Invalid username format. Use 3-24 characters (letters, numbers, ., - or _).",
   "weak_password": "Please choose a stronger password (at least 8 characters).",
   "same_password": "Your new password must be different from your current password.",
   "current_password_incorrect": "Your current password is incorrect.",

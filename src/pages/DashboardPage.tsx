@@ -283,7 +283,7 @@ export function DashboardPage() {
                       {card.label}
                     </p>
                     <p className="mt-0.5 font-serif text-2xl font-semibold leading-none text-ink sm:text-3xl">
-                      {loading ? '—' : formatNumber(card.value, activeLanguage)}
+                      {loading ? '…' : formatNumber(card.value, activeLanguage)}
                     </p>
                   </div>
                 </div>
@@ -326,7 +326,7 @@ export function DashboardPage() {
                   <Link
                     key={doc.id}
                     to={`/documents/${doc.id}`}
-                    className="group flex min-h-[148px] min-w-0 overflow-hidden rounded-2xl border-[1.5px] border-ink/25 bg-surface transition-all hover:border-ink-muted hover:shadow-xs"
+                    className="lk-card group flex min-h-[148px] min-w-0 overflow-hidden rounded-2xl border-[1.5px] border-ink/25 bg-surface hover:border-ink-muted hover:shadow-xs"
                   >
                     <DocumentCardThumbnail seed={doc.id} />
 

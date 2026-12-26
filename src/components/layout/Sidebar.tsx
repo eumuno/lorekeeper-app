@@ -22,6 +22,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
+import { useExitTransition } from '../../hooks/useExitTransition';
 import { getActiveLanguage } from '../../i18n';
 import { buildFolderTree } from '../../services/folderService';
 import {
@@ -268,7 +269,10 @@ export function Sidebar({
     },
   ];
 
-  const showLabels = mobileOpen || !collapsed;
+  const { render: renderMobileDrawer, closing: mobileDrawerClosing } =
+    useExitTransition(mobileOpen, 190);
+
+  const showLabels = renderMobileDrawer || !collapsed;
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
@@ -324,7 +328,7 @@ export function Sidebar({
       {/* Scrollable navigation body */}
       <nav
         aria-label={t('common:nav.sidebarAriaLabel')}
-        className="flex-1 space-y-6 overflow-y-auto px-3 py-3"
+        className="lk-scroll flex-1 space-y-6 overflow-y-auto px-3 py-3"
       >
         {/* Core navigation */}
         <ul className="space-y-1">
@@ -351,7 +355,9 @@ export function Sidebar({
                     }`}
                     aria-hidden="true"
                   />
-                  {showLabels && <span className="truncate">{item.label}</span>}
+                  {showLabels && (
+                    <span className="lk-label-anim truncate">{item.label}</span>
+                  )}
                 </Link>
               </li>
             );
@@ -561,22 +567,28 @@ export function Sidebar({
     <>
       {/* Desktop persistent sidebar */}
       <aside
-        className={`lk-no-print hidden shrink-0 border-r border-[#292929] transition-[width] duration-200 lg:block ${
+        className={`lk-no-print hidden shrink-0 border-r border-[#292929] transition-[width] duration-250 ease-[var(--lk-ease-out)] lg:block ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
-        <div className="sticky top-0 h-screen h-dvh">{sidebarContent}</div>
+        <div className="sticky top-0 h-screen h-dvh overflow-hidden">
+          {sidebarContent}
+        </div>
       </aside>
 
       {/* Mobile slide-over drawer */}
-      {mobileOpen && (
+      {renderMobileDrawer && (
         <div className="lk-no-print fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
+            data-closing={mobileDrawerClosing || undefined}
+            className="lk-overlay-anim fixed inset-0 bg-black/60 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl">
+          <aside
+            data-closing={mobileDrawerClosing || undefined}
+            className="lk-drawer-anim relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl"
+          >
             {sidebarContent}
           </aside>
         </div>

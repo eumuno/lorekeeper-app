@@ -1072,7 +1072,7 @@ export function DocumentEditorPage() {
                   <option value="">{t('documents:filters.rootFolder')}</option>
                   {flatFolders.map((folder) => (
                     <option key={folder.id} value={folder.id}>
-                      {'— '.repeat(folder.depth)}
+                      {'· '.repeat(folder.depth)}
                       {folder.name}
                     </option>
                   ))}

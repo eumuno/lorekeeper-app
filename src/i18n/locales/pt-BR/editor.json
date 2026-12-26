@@ -51,7 +51,7 @@
     "saved": "Salvo",
     "error": "Erro ao salvar",
     "retry": "Tentar novamente",
-    "offline": "Sem conexão — salvo localmente"
+    "offline": "Sem conexão, salvo localmente"
   },
   "actions": {
     "save": "Salvar",

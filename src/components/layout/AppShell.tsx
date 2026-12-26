@@ -25,6 +25,7 @@ import { ConfirmDialog } from '../common/ConfirmDialog';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { MarkdownGuidePrompt } from '../common/MarkdownGuidePrompt';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { WhatsNewModal } from '../updates/WhatsNewModal';
 import { FolderModal } from '../library/FolderModal';
 import { QuickCharacterModal } from '../library/QuickCharacterModal';
 import { TagManagerModal } from '../library/TagManagerModal';
@@ -439,6 +440,7 @@ export function AppShell({
 
       {/* Shell-level modals */}
       <MarkdownGuidePrompt />
+      <WhatsNewModal />
       <FolderModal
         open={folderModalState.open}
         mode={folderModalState.mode}

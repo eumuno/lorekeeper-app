@@ -11,6 +11,7 @@
     "view": "View sheet",
     "edit": "Edit sheet",
     "save": "Save changes",
+    "saveShortcut": "Save (Ctrl+S)",
     "saving": "Saving...",
     "cancel": "Cancel",
     "duplicate": "Duplicate",
@@ -38,7 +39,7 @@
     "label": "Sort by",
     "updated_at": "Last updated",
     "created_at": "Date created",
-    "full_name": "Name (A–Z)",
+    "full_name": "Name (A-Z)",
     "universe": "Universe / Fandom",
     "directionAsc": "Ascending order",
     "directionDesc": "Descending order"
@@ -139,7 +140,7 @@
   },
   "detail": {
     "newTitle": "New Character Sheet",
-    "newSubtitle": "All fields are optional — fill in as much or as little as you want.",
+    "newSubtitle": "All fields are optional; fill in as much or as little as you want.",
     "emptySheetHint": "This character sheet has no details filled in yet. Switch to Edit mode to start adding information.",
     "emptyMarkdownNotes": "No freeform Markdown notes yet.",
     "unsavedTitle": "Discard unsaved changes?",
@@ -153,6 +154,18 @@
     "title": "Delete \"{{name}}\"?",
     "description": "This will permanently remove this character sheet and any private reference image attached to it. This action cannot be undone.",
     "confirm": "Delete character"
+  },
+  "draft": {
+    "bannerTitle": "Unsaved local draft found",
+    "bannerDescription": "A newer local copy from {{time}} was recovered from this browser.",
+    "restoreButton": "Restore draft",
+    "discardButton": "Discard draft",
+    "restoredToast": "Local draft restored. Save to sync with the cloud.",
+    "discardedToast": "Local draft discarded.",
+    "localHint": "New sheets stay backed up locally in this browser until you save them."
+  },
+  "pdf": {
+    "defaultFilename": "character-sheet"
   },
   "toasts": {
     "created": "Character created.",

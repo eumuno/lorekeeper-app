@@ -55,7 +55,7 @@
     "quotes": {
       "title": "Citações",
       "description": "Comece a linha com > para citar um texto. Dá para aninhar citações e usar outras formatações dentro delas.",
-      "example": "> \"Nem todos os que vagam estão perdidos.\"\n>\n> — Alguém sábio\n\n> Citação externa\n>> Citação interna"
+      "example": "> \"Nem todos os que vagam estão perdidos.\"\n>\n> ~ Alguém sábio\n\n> Citação externa\n>> Citação interna"
     },
     "code": {
       "title": "Código em linha e blocos de código",

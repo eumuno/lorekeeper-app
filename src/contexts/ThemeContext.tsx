@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -117,13 +118,45 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [fontSize]);
 
-  const setTheme = useCallback((next: Theme) => {
-    setThemeState(next);
+  const themeSwitchTimerRef = useRef<number | null>(null);
+
+  const triggerThemeTransition = useCallback(() => {
+    const root = document.documentElement;
+    if (themeSwitchTimerRef.current !== null) {
+      window.clearTimeout(themeSwitchTimerRef.current);
+    }
+    root.classList.add('lk-theme-switching');
+    themeSwitchTimerRef.current = window.setTimeout(() => {
+      root.classList.remove('lk-theme-switching');
+      themeSwitchTimerRef.current = null;
+    }, 420);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  useEffect(() => {
+    return () => {
+      if (themeSwitchTimerRef.current !== null) {
+        window.clearTimeout(themeSwitchTimerRef.current);
+      }
+      document.documentElement.classList.remove('lk-theme-switching');
+    };
   }, []);
+
+  const setTheme = useCallback(
+    (next: Theme) => {
+      setThemeState((prev) => {
+        if (prev !== next) {
+          triggerThemeTransition();
+        }
+        return next;
+      });
+    },
+    [triggerThemeTransition]
+  );
+
+  const toggleTheme = useCallback(() => {
+    triggerThemeTransition();
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, [triggerThemeTransition]);
 
   const setHighContrast = useCallback((enabled: boolean) => {
     setHighContrastState(enabled);

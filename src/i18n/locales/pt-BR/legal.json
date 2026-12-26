@@ -19,7 +19,7 @@
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "subtitle": "Projetado desde o início para uma escrita tranquila e privada — sem rastreamento.",
+    "subtitle": "Projetado desde o início para uma escrita tranquila e privada, sem rastreamento.",
     "sections": {
       "noPersonalDataTitle": "1. Coleta Mínima de Dados",
       "noPersonalDataBody": "O Lorekeeper não solicita nem coleta seu endereço de e-mail, número de telefone, nome civil ou endereço físico. Sua conta é identificada apenas pelo nome de usuário escolhido, associado a uma senha protegida por hash e a um código de recuperação de uso único também armazenado apenas como hash.",

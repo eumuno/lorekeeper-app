@@ -17,7 +17,10 @@ interface ToastItem {
   id: string;
   message: string;
   variant: ToastVariant;
+  closing?: boolean;
 }
+
+const TOAST_EXIT_MS = 180;
 
 interface ToastContextValue {
   showToast: (message: string, variant?: ToastVariant) => void;
@@ -31,7 +34,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((item) => item.id !== id));
+    // Play the exit animation first, then remove the toast from the list
+    setToasts((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, closing: true } : item))
+    );
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, TOAST_EXIT_MS);
   }, []);
 
   const showToast = useCallback(
@@ -56,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2 pl-8 sm:right-6 sm:bottom-6 sm:pl-0"
+        className="lk-no-print pointer-events-none fixed right-4 bottom-4 z-[70] flex w-full max-w-sm flex-col gap-2 pl-8 sm:right-6 sm:bottom-6 sm:pl-0"
       >
         {toasts.map((toast) => {
           const isError = toast.variant === 'error';
@@ -65,7 +74,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={toast.id}
               role={isError ? 'alert' : 'status'}
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm shadow-lg transition-all ${
+              data-closing={toast.closing || undefined}
+              className={`lk-toast-anim pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm shadow-lg ${
                 isError
                   ? 'border-danger/35 bg-danger-soft text-ink'
                   : isInfo

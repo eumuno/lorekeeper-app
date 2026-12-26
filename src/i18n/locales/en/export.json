@@ -63,10 +63,11 @@
     "readmeAccount": "Account",
     "readmeFormatVersion": "Backup format version",
     "readmeStructureTitle": "Archive Structure",
-    "readmeStructureDocs": "documents/ — All Markdown documents preserving raw Markdown and inline HTML, organized according to your folder hierarchy.",
-    "readmeStructureCharsJson": "characters/json/ — Structured JSON files for every character sheet (language-independent technical keys).",
-    "readmeStructureCharsMd": "characters/markdown/ — Human-readable Markdown sheets for every character.",
-    "readmeStructureMetadata": "metadata.json — Language-independent catalog of folders, tags, documents, characters, and their relationships for future reorganization or restoration.",
-    "readmePrivacyNote": "Privacy note: Private reference images stored in Supabase Storage are referenced by storage path in metadata.json and are not exposed publicly."
+    "readmeStructureDocs": "documents/: All Markdown documents preserving raw Markdown and inline HTML, organized according to your folder hierarchy.",
+    "readmeStructureCharsJson": "characters/json/: Structured JSON files for every character sheet (language-independent technical keys).",
+    "readmeStructureCharsMd": "characters/markdown/: Human-readable Markdown sheets for every character.",
+    "readmeStructureCharsImages": "characters/images/: Private reference portraits for characters that have an uploaded image.",
+    "readmeStructureMetadata": "metadata.json: Language-independent catalog of folders, tags, documents, characters, and their relationships for future reorganization or restoration.",
+    "readmePrivacyNote": "Privacy note: Character reference portraits are downloaded through your authenticated session and bundled locally in characters/images/. They are never exposed publicly."
   }
 }

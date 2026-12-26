@@ -19,7 +19,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "subtitle": "Built from the ground up for quiet, private writing — with zero tracking.",
+    "subtitle": "Built from the ground up for quiet, private writing, with zero tracking.",
     "sections": {
       "noPersonalDataTitle": "1. Minimal Data Collection",
       "noPersonalDataBody": "Lorekeeper does not ask for or collect your email address, phone number, legal name, or physical address. Accounts are identified solely by the username you choose, paired with a securely hashed password and a hashed one-time recovery code.",
