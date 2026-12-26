@@ -21,6 +21,7 @@ import enSettings from './locales/en/settings.json';
 import enErrors from './locales/en/errors.json';
 import enLegal from './locales/en/legal.json';
 import enGuide from './locales/en/guide.json';
+import enContact from './locales/en/contact.json';
 
 import ptCommon from './locales/pt-BR/common.json';
 import ptAuth from './locales/pt-BR/auth.json';
@@ -33,6 +34,7 @@ import ptSettings from './locales/pt-BR/settings.json';
 import ptErrors from './locales/pt-BR/errors.json';
 import ptLegal from './locales/pt-BR/legal.json';
 import ptGuide from './locales/pt-BR/guide.json';
+import ptContact from './locales/pt-BR/contact.json';
 
 export const resources = {
   en: {
@@ -47,6 +49,7 @@ export const resources = {
     errors: enErrors,
     legal: enLegal,
     guide: enGuide,
+    contact: enContact,
   },
   'pt-BR': {
     common: ptCommon,
@@ -60,6 +63,7 @@ export const resources = {
     errors: ptErrors,
     legal: ptLegal,
     guide: ptGuide,
+    contact: ptContact,
   },
 } as const;
 
@@ -93,6 +97,7 @@ void i18n.use(initReactI18next).init({
     'errors',
     'legal',
     'guide',
+    'contact',
   ],
   interpolation: {
     escapeValue: false,

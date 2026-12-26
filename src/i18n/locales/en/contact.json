@@ -1,0 +1,22 @@
+{
+  "backToApp": "Back to Dashboard",
+  "backToSignIn": "Back to Sign in",
+  "title": "Contact us",
+  "subtitle": "Questions, ideas, bugs or just a friendly hello? We would love to hear from you.",
+  "email": {
+    "title": "Write to us",
+    "body": "The best way to reach out is by email. Tell us what happened, what you were trying to do and, if you can, which page you were on. We read every message and reply as soon as we can.",
+    "action": "Send an email"
+  },
+  "tips": {
+    "title": "Helpful things to include",
+    "body": "For bug reports, mention your browser and device. Please never send your password or recovery code by email: we will never ask for them."
+  },
+  "support": {
+    "title": "Support the dev and discover more",
+    "body": "Lorekeeper is a free, independent project made with care by EuMuno. If you enjoy it, you can find other projects and social networks on GitHub, or leave a small tip on Ko-fi. Every bit helps keep the stories flowing. Thank you!",
+    "github": "Visit GitHub profile",
+    "kofi": "Tip on Ko-fi",
+    "external": "(opens in a new tab)"
+  }
+}
