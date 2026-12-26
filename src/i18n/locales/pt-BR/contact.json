@@ -1,0 +1,22 @@
+{
+  "backToApp": "Voltar ao Painel",
+  "backToSignIn": "Voltar ao Login",
+  "title": "Entre em contato",
+  "subtitle": "Dúvidas, ideias, bugs ou só um oi? A gente adora ouvir você.",
+  "email": {
+    "title": "Escreva para nós",
+    "body": "A melhor forma de falar com a gente é por e-mail. Conte o que aconteceu, o que você estava tentando fazer e, se puder, em qual página estava. Lemos todas as mensagens e respondemos assim que possível.",
+    "action": "Enviar e-mail"
+  },
+  "tips": {
+    "title": "O que ajuda incluir",
+    "body": "Em relatos de bugs, mencione o navegador e o dispositivo. Nunca envie sua senha ou código de recuperação por e-mail: nós jamais pediremos esses dados."
+  },
+  "support": {
+    "title": "Apoie a dev e conheça mais",
+    "body": "O Lorekeeper é um projeto gratuito e independente, feito com carinho por EuMuno. Se você curte, pode conhecer outros projetos e redes sociais no GitHub ou deixar uma gorjetinha no Ko-fi. Toda ajuda mantém as histórias fluindo. Obrigada!",
+    "github": "Visitar perfil no GitHub",
+    "kofi": "Dar uma gorjeta no Ko-fi",
+    "external": "(abre em nova aba)"
+  }
+}

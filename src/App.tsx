@@ -12,6 +12,7 @@ import { AuthLayout } from './components/auth/AuthLayout';
 import { RecoveryCodeDisplay } from './components/auth/RecoveryCodeDisplay';
 import { CharacterDetailPage } from './pages/CharacterDetailPage';
 import { CharactersPage } from './pages/CharactersPage';
+import { ContactPage } from './pages/ContactPage';
 import { ConfigMissingPage } from './pages/ConfigMissingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DocumentEditorPage } from './pages/DocumentEditorPage';
@@ -79,6 +80,7 @@ function AppRoutes() {
         element={canAccessApp ? <Navigate to="/" replace /> : <RecoverAccountPage />}
       />
       <Route path="/guide" element={<GuidePage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="/terms" element={<LegalPage kind="terms" />} />
       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
       <Route

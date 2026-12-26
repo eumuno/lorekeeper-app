@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const BASE_YEAR = 2026;
-const CONTACT_EMAIL = 'brunarosasup@gmail.com';
 
 function getCopyrightYears(): string {
   const currentYear = new Date().getFullYear();
@@ -55,12 +54,12 @@ export function SiteFooter() {
           >
             {t('footer.guide')}
           </Link>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
+          <Link
+            to="/contact"
             className="transition-colors hover:text-ink"
           >
             {t('footer.contact')}
-          </a>
+          </Link>
         </nav>
       </div>
     </footer>
