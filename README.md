@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./public/brand/logo-dark-bg.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./public/brand/logo-light-bg.svg" />
-  <img alt="Lorekeeper" src="./public/brand/logo-light-bg.svg" width="200" />
+  <source media="(prefers-color-scheme: dark)" srcset="./public/brand/lorekeeper-header.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./public/brand/lorekeeper-header.svg" />
+  <img alt="Lorekeeper" src="./public/brand/lorekeeper-header.svg" />
 </picture>
 
 **A quiet, private editorial workspace for worldbuilding, creative writing, and character management.**
