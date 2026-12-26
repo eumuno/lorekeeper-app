@@ -5,7 +5,6 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   Code2,
   Columns2,
   Copy,
@@ -17,13 +16,11 @@ import {
   History,
   Loader2,
   Printer,
-  RefreshCw,
   RotateCcw,
   Save,
   Star,
   Tag as TagIcon,
   Trash2,
-  WifiOff,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -39,6 +36,7 @@ import {
 } from '../components/editor/MarkdownCodeEditor';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
 import { VersionHistoryModal } from '../components/editor/VersionHistoryModal';
+import { SaveActionLabel, SaveStatus, type SaveState } from '../components/common/SaveStatus';
 import { AppPage } from '../components/layout/AppPage';
 import { DocumentTagsModal } from '../components/library/DocumentActionModals';
 import { useAuth } from '../contexts/AuthContext';
@@ -68,6 +66,7 @@ import {
   printDocumentAsPdf,
 } from '../utils/documentExport';
 import { mapToErrorCode } from '../utils/errorMapper';
+import { DOCUMENT_TITLE_MAX_LENGTH, limitLabelInput } from '../utils/textLimits';
 import {
   countWords,
   formatDateTime,
@@ -85,7 +84,6 @@ import {
   toggleMarkdownTaskAtLine,
 } from '../utils/markdownRenderer';
 
-type SaveState = 'saved' | 'unsaved' | 'saving' | 'error';
 type EditorViewMode = 'RAW' | 'PREVIEW' | 'SPLIT';
 
 interface EditorNavigationState {
@@ -789,56 +787,12 @@ export function DocumentEditorPage() {
           </Link>
 
           <div className="lk-toolbar-scroll flex min-w-0 items-center gap-1 overflow-x-auto sm:gap-1.5 sm:overflow-visible">
-            {/* Save status pill */}
             {!isTrashed && (
-              <div className="flex shrink-0 items-center gap-1.5">
-                <span
-                  role="status"
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
-                    !isOnline
-                      ? 'bg-warning-soft text-warning'
-                      : saveState === 'error'
-                        ? 'bg-danger-soft text-danger'
-                        : saveState === 'unsaved'
-                          ? 'bg-warning-soft text-warning'
-                          : saveState === 'saving'
-                            ? 'bg-surface-muted text-ink-muted'
-                            : 'bg-success-soft text-success'
-                  }`}
-                >
-                  {!isOnline ? (
-                    <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : saveState === 'saving' ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : saveState === 'error' ? (
-                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>
-                    {!isOnline
-                      ? t('editor:status.offline')
-                      : saveState === 'saving'
-                        ? t('editor:status.saving')
-                        : saveState === 'unsaved'
-                          ? t('editor:status.unsaved')
-                          : saveState === 'error'
-                            ? t('editor:status.error')
-                            : t('editor:status.saved')}
-                  </span>
-                </span>
-
-                {saveState === 'error' && (
-                  <button
-                    type="button"
-                    onClick={() => void performSave({ manual: true })}
-                    className="inline-flex items-center gap-1 rounded-full border border-danger/35 bg-danger-soft px-2.5 py-1 text-xs font-medium text-danger transition-colors hover:opacity-85"
-                  >
-                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                    <span>{t('editor:status.retry')}</span>
-                  </button>
-                )}
-              </div>
+              <SaveStatus
+                state={saveState}
+                isOnline={isOnline}
+                onRetry={() => void performSave({ manual: true })}
+              />
             )}
 
             {isTrashed ? (
@@ -962,14 +916,14 @@ export function DocumentEditorPage() {
                   disabled={saveState === 'saving' || !isDirty}
                   onClick={handleManualSave}
                   title={t('editor:actions.saveShortcut')}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50 sm:h-9 sm:px-3.5 sm:text-sm"
+                  className="inline-flex h-8 min-w-25 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-50 sm:h-9 sm:min-w-28 sm:px-3.5 sm:text-sm"
                 >
                   <Save className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {saveState === 'saving'
-                      ? t('editor:actions.saving')
-                      : t('editor:actions.save')}
-                  </span>
+                  <SaveActionLabel
+                    saving={saveState === 'saving'}
+                    savingLabel={t('editor:actions.saving')}
+                    idleLabel={t('editor:actions.save')}
+                  />
                 </button>
               </>
             )}
@@ -1043,8 +997,9 @@ export function DocumentEditorPage() {
           <input
             type="text"
             disabled={isTrashed}
+            maxLength={DOCUMENT_TITLE_MAX_LENGTH}
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => setTitle(limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH))}
             placeholder={t('documents:editor.titlePlaceholder')}
             aria-label={t('documents:editor.titleAriaLabel')}
             className="w-full shrink-0 border-none bg-transparent font-serif text-lg font-semibold tracking-tight text-ink placeholder:text-ink-muted/50 focus:outline-none disabled:opacity-70 sm:text-2xl"

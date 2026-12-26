@@ -1,5 +1,6 @@
 // Author: EuMuno (@eumuno)
 
+import { NAME_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
 import { useEffect, useState, type FormEvent } from 'react';
 import { UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -133,8 +134,9 @@ export function QuickCharacterModal({
               id="quick-character-name"
               type="text"
               autoFocus
+              maxLength={NAME_MAX_LENGTH}
               value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
+              onChange={(event) => setFullName(limitLabelInput(event.target.value, fullName, NAME_MAX_LENGTH))}
               placeholder={t('dashboard:character.namePlaceholder')}
               className="w-full rounded-lg border border-border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
             />
@@ -150,8 +152,9 @@ export function QuickCharacterModal({
             <input
               id="quick-character-universe"
               type="text"
+              maxLength={NAME_MAX_LENGTH}
               value={universe}
-              onChange={(event) => setUniverse(event.target.value)}
+              onChange={(event) => setUniverse(limitLabelInput(event.target.value, universe, NAME_MAX_LENGTH))}
               placeholder={t('dashboard:character.universePlaceholder')}
               className="w-full rounded-lg border border-border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
             />

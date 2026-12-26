@@ -23,6 +23,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CharacterAvatar } from '../components/characters/CharacterAvatar';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
+import { LibrarySkeleton } from '../components/library/LibrarySkeleton';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useToast } from '../contexts/ToastContext';
@@ -96,9 +97,7 @@ export function CharactersPage() {
   const loadCharacters = useCallback(async () => {
     if (!userId) return;
     const seq = ++fetchSeqRef.current;
-    if (!hasLoadedRef.current) {
-      setLoading(true);
-    }
+    setLoading(true);
     setErrorCode(null);
     try {
       const rows = await listCharacters(userId);
@@ -318,6 +317,8 @@ export function CharactersPage() {
     }
   }
 
+  const initialLoading = loading && !hasLoadedRef.current;
+
   return (
     <>
       <div className="space-y-6">
@@ -328,11 +329,11 @@ export function CharactersPage() {
               <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                 {t('characters:title')}
               </h1>
-              {!loading && (
-                <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink-muted">
-                  {t('characters:count', { count: filteredCharacters.length })}
-                </span>
-              )}
+              <span
+                className={`rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink-muted ${initialLoading ? 'invisible' : ''}`}
+              >
+                {t('characters:count', { count: filteredCharacters.length })}
+              </span>
             </div>
             <p className="text-sm text-ink-muted">{t('characters:subtitle')}</p>
           </div>
@@ -549,18 +550,11 @@ export function CharactersPage() {
           </div>
         )}
 
-        {/* Loading state */}
-        {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2, 3, 4, 5].map((idx) => (
-              <div
-                key={idx}
-                className="h-44 animate-pulse rounded-2xl border border-border bg-surface/60"
-              />
-            ))}
-          </div>
+        {/* Collection results */}
+        {initialLoading ? (
+          <LibrarySkeleton viewMode={viewMode} />
         ) : filteredCharacters.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
+          <div aria-busy={loading} className="lk-library-results relative rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
               <Users className="h-6 w-6" aria-hidden="true" />
             </div>
@@ -597,7 +591,7 @@ export function CharactersPage() {
           </div>
         ) : viewMode === 'grid' ? (
           /* Grid View */
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div aria-busy={loading} className="lk-library-results relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredCharacters.map((char) => {
               const displayName = char.full_name.trim() || t('characters:unnamed');
               const folder = char.folder_id ? folderMap.get(char.folder_id) : null;
@@ -623,7 +617,8 @@ export function CharactersPage() {
                         <div className="flex items-start justify-between gap-2">
                           <Link
                             to={`/characters/${char.id}`}
-                            className="line-clamp-1 font-serif text-lg font-semibold text-ink transition-colors group-hover:text-accent"
+                            title={displayName}
+                            className="line-clamp-2 h-[2lh] min-w-0 flex-1 font-serif text-lg leading-snug font-semibold text-ink transition-colors [overflow-wrap:anywhere] group-hover:text-accent"
                           >
                             {displayName}
                           </Link>
@@ -770,7 +765,7 @@ export function CharactersPage() {
           </div>
         ) : (
           /* List View */
-          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-xs">
+          <div aria-busy={loading} className="lk-library-results relative overflow-hidden rounded-2xl border border-border bg-surface shadow-xs">
             <ul className="divide-y divide-border/70">
               {filteredCharacters.map((char) => {
                 const displayName = char.full_name.trim() || t('characters:unnamed');
@@ -791,18 +786,21 @@ export function CharactersPage() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate font-serif text-base font-semibold text-ink">
+                          <span
+                            title={displayName}
+                            className="min-w-0 max-w-full truncate font-serif text-base font-semibold text-ink"
+                          >
                             {displayName}
                           </span>
                           {char.universe && (
-                            <span className="truncate rounded-md bg-accent-soft/80 px-2 py-0.5 text-[11px] font-medium text-ink">
+                            <span className="max-w-full truncate rounded-md bg-accent-soft/80 px-2 py-0.5 text-[11px] font-medium text-ink">
                               {char.universe}
                             </span>
                           )}
                           {folder && (
-                            <span className="hidden items-center gap-1 rounded-md bg-surface-muted px-2 py-0.5 text-[11px] text-ink-muted sm:inline-flex">
+                            <span className="hidden max-w-full items-center gap-1 rounded-md bg-surface-muted px-2 py-0.5 text-[11px] text-ink-muted sm:inline-flex">
                               <FolderIcon className="h-3 w-3" aria-hidden="true" />
-                              <span>{folder.name}</span>
+                              <span className="truncate">{folder.name}</span>
                             </span>
                           )}
                         </div>

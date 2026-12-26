@@ -1,5 +1,6 @@
 // Author: EuMuno (@eumuno)
 
+import { DOCUMENT_TITLE_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import {
   AlertCircle,
@@ -271,8 +272,9 @@ export function ImportMarkdownModal({
                   <input
                     id="import-doc-title"
                     type="text"
+                    maxLength={DOCUMENT_TITLE_MAX_LENGTH}
                     value={title}
-                    onChange={(event) => setTitle(event.target.value)}
+                    onChange={(event) => setTitle(limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH))}
                     placeholder={t('export:import.documentTitlePlaceholder')}
                     className="mt-1.5 w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 focus:border-accent focus:outline-none"
                   />

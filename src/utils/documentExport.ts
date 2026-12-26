@@ -1,5 +1,7 @@
 // Author: EuMuno (@eumuno)
 
+import { DOCUMENT_TITLE_MAX_LENGTH, shortenGeneratedLabel } from './textLimits';
+
 export type MarkdownImportErrorCode =
   | 'invalidType'
   | 'emptyFile'
@@ -153,7 +155,10 @@ export async function readMarkdownFile(file: File): Promise<ParsedMarkdownFile> 
     throw new MarkdownImportError('emptyFile');
   }
 
-  const suggestedTitle = file.name.replace(MARKDOWN_EXT_PATTERN, '').trim();
+  const suggestedTitle = shortenGeneratedLabel(
+    file.name.replace(MARKDOWN_EXT_PATTERN, '').trim(),
+    DOCUMENT_TITLE_MAX_LENGTH
+  );
 
   return {
     fileName: file.name,

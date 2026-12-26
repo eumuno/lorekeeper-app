@@ -332,7 +332,7 @@ export function DashboardPage() {
                     <div className="flex min-w-0 flex-1 flex-col justify-between p-3.5">
                       <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="line-clamp-1 font-serif text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
+                          <h3 title={displayTitle} className="min-w-0 truncate font-serif text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
                             {displayTitle}
                           </h3>
                           {doc.is_favorite && (
@@ -423,7 +423,7 @@ export function DashboardPage() {
                               <FileText className="h-4 w-4" aria-hidden="true" />
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate font-serif text-base font-medium text-ink">
+                              <p title={displayTitle} className="truncate font-serif text-base font-medium text-ink">
                                 {displayTitle}
                               </p>
                               <p className="truncate text-xs text-ink-muted">

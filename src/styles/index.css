@@ -1597,6 +1597,18 @@ html.lk-theme-switching .lk-theme-icon {
     color 300ms ease !important;
 }
 
+.lk-library-results[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--lk-accent);
+  pointer-events: none;
+  animation: var(--animate-pulse);
+}
+
 /* Announcement artwork and its shared backdrop. */
 .lk-update-art {
   background: radial-gradient(ellipse at center, var(--lk-accent-soft), transparent 75%), var(--lk-paper);

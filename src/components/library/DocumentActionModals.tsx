@@ -1,5 +1,6 @@
 // Author: EuMuno (@eumuno)
 
+import { DOCUMENT_TITLE_MAX_LENGTH, TAG_NAME_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, FolderInput, Pencil, Plus, Tag as TagIcon, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -109,8 +110,9 @@ export function RenameDocumentModal({
               id="rename-doc-input"
               type="text"
               autoFocus
+              maxLength={DOCUMENT_TITLE_MAX_LENGTH}
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => setTitle(limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH))}
               placeholder={t('documents:modals.documentTitlePlaceholder')}
               className="w-full rounded-lg border border-border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
             />
@@ -415,8 +417,9 @@ export function DocumentTagsModal({
         <form onSubmit={(event) => void handleQuickCreate(event)} className="mt-4 flex gap-2">
           <input
             type="text"
+            maxLength={TAG_NAME_MAX_LENGTH}
             value={quickTagName}
-            onChange={(event) => setQuickTagName(event.target.value)}
+            onChange={(event) => setQuickTagName(limitLabelInput(event.target.value, quickTagName, TAG_NAME_MAX_LENGTH))}
             placeholder={t('documents:tags.createPlaceholder')}
             aria-label={t('documents:tags.createPlaceholder')}
             className="min-w-0 flex-1 rounded-lg border border-border bg-paper px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"

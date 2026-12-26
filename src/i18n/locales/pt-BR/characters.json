@@ -139,6 +139,7 @@
     "removeConfirmAction": "Remover imagem"
   },
   "detail": {
+    "jumpToSection": "Ir para uma seção",
     "newTitle": "Nova ficha de personagem",
     "newSubtitle": "Preencha o que quiser. Todos os campos são opcionais.",
     "emptySheetHint": "A ficha está em branco. Vá em Editar pra colocar os primeiros detalhes.",

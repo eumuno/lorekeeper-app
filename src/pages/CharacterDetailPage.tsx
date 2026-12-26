@@ -12,7 +12,6 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   Copy,
   Eye,
   FileDown,
@@ -20,18 +19,17 @@ import {
   Loader2,
   Pencil,
   Plus,
-  RefreshCw,
   Save,
   Sparkles,
   Star,
   Trash2,
-  WifiOff,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CharacterAvatar } from '../components/characters/CharacterAvatar';
 import { CharacterImageUploader } from '../components/characters/CharacterImageUploader';
 import { CharacterPrintSheet } from '../components/characters/CharacterPrintSheet';
+import { SaveActionLabel, SaveStatus, type SaveState } from '../components/common/SaveStatus';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
 import { useAuth } from '../contexts/AuthContext';
@@ -71,6 +69,7 @@ import {
   type ShortFieldKey,
 } from '../utils/characterDraft';
 import { printDocumentAsPdf } from '../utils/documentExport';
+import { NAME_MAX_LENGTH, limitLabelInput } from '../utils/textLimits';
 import { mapToErrorCode } from '../utils/errorMapper';
 import {
   compareLocalized,
@@ -78,8 +77,6 @@ import {
   formatDateTime,
   formatRelativeTime,
 } from '../utils/formatters';
-
-type SaveState = 'saved' | 'unsaved' | 'saving' | 'error';
 
 interface SaveOptions {
   manual?: boolean;
@@ -880,58 +877,6 @@ export function CharacterDetailPage() {
 
   const saving = saveState === 'saving';
 
-  const statusPill = editing ? (
-    <div className="flex shrink-0 items-center gap-1.5">
-      <span
-        role="status"
-        title={isNewMode ? t('characters:draft.localHint') : undefined}
-        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-          !isOnline
-            ? 'bg-warning-soft text-warning'
-            : saveState === 'error'
-              ? 'bg-danger-soft text-danger'
-              : saveState === 'unsaved'
-                ? 'bg-warning-soft text-warning'
-                : saveState === 'saving'
-                  ? 'bg-surface-muted text-ink-muted'
-                  : 'bg-success-soft text-success'
-        }`}
-      >
-        {!isOnline ? (
-          <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : saveState === 'saving' ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-        ) : saveState === 'error' ? (
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : (
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-        )}
-        <span>
-          {!isOnline
-            ? t('editor:status.offline')
-            : saveState === 'saving'
-              ? t('editor:status.saving')
-              : saveState === 'unsaved'
-                ? t('editor:status.unsaved')
-                : saveState === 'error'
-                  ? t('editor:status.error')
-                  : t('editor:status.saved')}
-        </span>
-      </span>
-
-      {saveState === 'error' && (
-        <button
-          type="button"
-          onClick={() => void performSave({ manual: true })}
-          className="inline-flex items-center gap-1 rounded-full border border-danger/35 bg-danger-soft px-2.5 py-1 text-xs font-medium text-danger transition-colors hover:opacity-85"
-        >
-          <RefreshCw className="h-3 w-3" aria-hidden="true" />
-          <span>{t('editor:status.retry')}</span>
-        </button>
-      )}
-    </div>
-  ) : null;
-
   const exportPdfButton = (
     <button
       type="button"
@@ -986,6 +931,24 @@ export function CharacterDetailPage() {
     filledEditorialSections.length > 0 ||
     customFieldEntries.length > 0 ||
     Boolean(character?.markdown_notes?.trim());
+
+  const sectionLinks = [
+    ...(editing && user ? [{ id: 'portrait', label: t('characters:sections.portrait') }] : []),
+    ...(editing || filledIdentityFields.length > 0
+      ? [{ id: 'identity', label: t('characters:sections.identity') }]
+      : []),
+    ...(editing ? [{ id: 'organization', label: t('characters:sections.organization') }] : []),
+    ...(editing ? EDITORIAL_SECTIONS : filledEditorialSections).map((section) => ({
+      id: section.id,
+      label: t(section.titleKey as 'characters:sections.appearancePersonality'),
+    })),
+    ...(editing || customFieldEntries.length > 0
+      ? [{ id: 'customFields', label: t('characters:sections.customFields') }]
+      : []),
+    ...(editing || character?.markdown_notes?.trim()
+      ? [{ id: 'markdownNotes', label: t('characters:sections.markdownNotes') }]
+      : []),
+  ];
 
   if (loading) {
     return (
@@ -1103,7 +1066,12 @@ export function CharacterDetailPage() {
 
             {editing && (
               <>
-                {statusPill}
+                <SaveStatus
+                  state={saveState}
+                  isOnline={isOnline}
+                  onRetry={() => void performSave({ manual: true })}
+                  hint={isNewMode ? t('characters:draft.localHint') : undefined}
+                />
 
                 {exportPdfButton}
 
@@ -1126,7 +1094,7 @@ export function CharacterDetailPage() {
                   disabled={saving}
                   title={t('characters:actions.saveShortcut')}
                   onClick={() => handleSave()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+                  className="inline-flex min-w-25 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
                 >
                   {saving ? (
                     <Loader2
@@ -1136,11 +1104,11 @@ export function CharacterDetailPage() {
                   ) : (
                     <Save className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  <span>
-                    {saving
-                      ? t('characters:actions.saving')
-                      : t('characters:actions.save')}
-                  </span>
+                  <SaveActionLabel
+                    saving={saving}
+                    savingLabel={t('characters:actions.saving')}
+                    idleLabel={t('characters:actions.save')}
+                  />
                 </button>
               </>
             )}
@@ -1180,6 +1148,25 @@ export function CharacterDetailPage() {
               </button>
             </div>
           </div>
+        )}
+
+        {sectionLinks.length > 0 && (
+          <nav
+            aria-label={t('characters:detail.jumpToSection')}
+            className="sticky top-14 z-20 rounded-xl border border-border bg-surface sm:top-16"
+          >
+            <div className="lk-scroll flex items-center gap-1.5 overflow-x-auto px-2 py-1.5">
+              {sectionLinks.map(({ id, label }) => (
+                <a
+                  key={id}
+                  href={`#character-section-${id}`}
+                  className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-offset-[-2px]"
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+          </nav>
         )}
 
         {/* EDITORIAL VIEW MODE */}
@@ -1301,7 +1288,7 @@ export function CharacterDetailPage() {
 
             {/* Identity Details Grid */}
             {filledIdentityFields.length > 0 && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-identity" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.identity')}
                 </h2>
@@ -1327,7 +1314,9 @@ export function CharacterDetailPage() {
             {filledEditorialSections.map((section) => (
               <section
                 key={section.id}
-                className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
+                id={'character-section-' + section.id}
+                tabIndex={-1}
+                className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
               >
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t(section.titleKey as 'characters:sections.appearancePersonality')}
@@ -1354,7 +1343,7 @@ export function CharacterDetailPage() {
 
             {/* Custom Fields */}
             {customFieldEntries.length > 0 && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-customFields" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.customFields')}
                 </h2>
@@ -1378,7 +1367,7 @@ export function CharacterDetailPage() {
 
             {/* Freeform Markdown Notes */}
             {character.markdown_notes.trim() && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-markdownNotes" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.markdownNotes')}
                 </h2>
@@ -1411,7 +1400,7 @@ export function CharacterDetailPage() {
 
             {/* Reference Image Upload (Private Storage) */}
             {user && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-portrait" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <CharacterImageUploader
                   userId={user.id}
                   characterId={character?.id ?? null}
@@ -1433,7 +1422,7 @@ export function CharacterDetailPage() {
             )}
 
             {/* Identity & Basics */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-identity" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div>
                 <h2 className="font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.identity')}
@@ -1466,10 +1455,12 @@ export function CharacterDetailPage() {
                     <input
                       id={`char-field-${fieldKey}`}
                       type="text"
+                      maxLength={NAME_MAX_LENGTH}
                       value={draft[fieldKey]}
-                      onChange={(event) =>
-                        updateField(fieldKey, event.target.value)
-                      }
+                      onChange={(event) => updateField(
+                        fieldKey,
+                        limitLabelInput(event.target.value, draft[fieldKey], NAME_MAX_LENGTH)
+                      )}
                       placeholder={t(`characters:placeholders.${fieldKey}`)}
                       className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
                     />
@@ -1479,7 +1470,7 @@ export function CharacterDetailPage() {
             </section>
 
             {/* Organization: Folder + Tags */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-organization" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div>
                 <h2 className="font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.organization')}
@@ -1565,7 +1556,9 @@ export function CharacterDetailPage() {
             {EDITORIAL_SECTIONS.map((section) => (
               <section
                 key={section.id}
-                className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
+                id={'character-section-' + section.id}
+                tabIndex={-1}
+                className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
               >
                 <h2 className="font-serif text-xl font-semibold text-ink">
                   {t(section.titleKey as 'characters:sections.appearancePersonality')}
@@ -1597,7 +1590,7 @@ export function CharacterDetailPage() {
             ))}
 
             {/* Custom Fields */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-customFields" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-serif text-xl font-semibold text-ink">
@@ -1626,9 +1619,14 @@ export function CharacterDetailPage() {
                     >
                       <input
                         type="text"
+                        maxLength={NAME_MAX_LENGTH}
                         value={row.key}
                         onChange={(event) =>
-                          updateCustomFieldRow(row.id, 'key', event.target.value)
+                          updateCustomFieldRow(
+                            row.id,
+                            'key',
+                            limitLabelInput(event.target.value, row.key, NAME_MAX_LENGTH)
+                          )
                         }
                         placeholder={t('characters:fields.customLabelPlaceholder')}
                         className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none sm:w-56"
@@ -1662,7 +1660,7 @@ export function CharacterDetailPage() {
             </section>
 
             {/* Freeform Markdown Notes */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-markdownNotes" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-serif text-xl font-semibold text-ink">

@@ -35,6 +35,7 @@ import {
 } from '../components/library/DocumentActionModals';
 import { FolderModal } from '../components/library/FolderModal';
 import { TagManagerModal } from '../components/library/TagManagerModal';
+import { LibrarySkeleton } from '../components/library/LibrarySkeleton';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useToast } from '../contexts/ToastContext';
@@ -140,13 +141,10 @@ export function DocumentsPage() {
   }, [bumpDataVersion]);
 
   const loadDocuments = useCallback(
-    async (options?: { silent?: boolean }) => {
+    async () => {
       if (!userId) return;
       const seq = ++fetchSeqRef.current;
-      const shouldShowLoader = !options?.silent && !hasLoadedRef.current;
-      if (shouldShowLoader) {
-        setLoading(true);
-      }
+      setLoading(true);
       setErrorCode(null);
       try {
         const list = await listDocuments(userId);
@@ -170,7 +168,7 @@ export function DocumentsPage() {
       selfBumpsRef.current -= 1;
       return;
     }
-    void loadDocuments({ silent: hasLoadedRef.current });
+    void loadDocuments();
   }, [loadDocuments, dataVersion]);
 
   function updateSearchParam(key: string, value: string | null) {
@@ -490,8 +488,9 @@ export function DocumentsPage() {
   const hasActiveFilters = Boolean(
     activeFolderId || activeTagId || searchQuery.trim()
   );
+  const initialLoading = loading && !hasLoadedRef.current;
   const showEmptyCreateButton =
-    !loading &&
+    !initialLoading &&
     visibleDocuments.length === 0 &&
     !isTrashView &&
     !searchQuery.trim() &&
@@ -520,7 +519,10 @@ export function DocumentsPage() {
         {/* Page Header */}
         <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 space-y-1">
-            <h1 className="break-words font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            <h1
+              title={activeFolder?.name}
+              className="line-clamp-2 font-serif text-2xl font-semibold tracking-tight text-ink [overflow-wrap:anywhere] sm:text-3xl"
+            >
               {isTrashView
                 ? t('documents:filters.trash')
                 : activeFolder
@@ -529,7 +531,7 @@ export function DocumentsPage() {
                     ? t('documents:filters.favorites')
                     : t('documents:title')}
             </h1>
-            <p className="text-sm text-ink-muted">
+            <p className={initialLoading ? 'invisible text-sm' : 'text-sm text-ink-muted'}>
               {t('documents:count', { count: visibleDocuments.length })}
               {activeTag ? ` · #${activeTag.name}` : ''}
             </p>
@@ -537,16 +539,15 @@ export function DocumentsPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             {isTrashView ? (
-              tabCounts.trash > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setEmptyTrashConfirmOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-danger px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 sm:px-4 sm:text-sm"
-                >
-                  <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{t('documents:actions.emptyTrash')}</span>
-                </button>
-              )
+              <button
+                disabled={tabCounts.trash === 0 || emptyTrashBusy}
+                type="button"
+                onClick={() => setEmptyTrashConfirmOpen(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-danger px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:px-4 sm:text-sm"
+              >
+                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('documents:actions.emptyTrash')}</span>
+              </button>
             ) : (
               <>
                 <button
@@ -883,18 +884,11 @@ export function DocumentsPage() {
           </div>
         )}
 
-        {/* Documents Grid / List */}
-        {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[0, 1, 2, 3, 4, 5].map((idx) => (
-              <div
-                key={idx}
-                className="h-44 animate-pulse rounded-2xl border border-border bg-surface/60"
-              />
-            ))}
-          </div>
+        {/* Collection results */}
+        {initialLoading ? (
+          <LibrarySkeleton viewMode={viewMode} />
         ) : visibleDocuments.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-14 text-center">
+          <div aria-busy={loading} className="lk-library-results relative rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-14 text-center">
             <FileText
               className="mx-auto h-9 w-9 text-ink-muted/60"
               aria-hidden="true"
@@ -918,7 +912,7 @@ export function DocumentsPage() {
             )}
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div aria-busy={loading} className="lk-library-results relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visibleDocuments.map((doc) => {
               const displayTitle = doc.title.trim() || t('documents:untitled');
               const excerpt = extractMarkdownExcerpt(doc.content, 130);
@@ -937,9 +931,10 @@ export function DocumentsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         to={`/documents/${doc.id}`}
+                        title={displayTitle}
                         className="min-w-0 flex-1 font-serif text-lg font-semibold leading-snug text-ink transition-colors hover:text-accent"
                       >
-                        <span className="line-clamp-2">{displayTitle}</span>
+                        <span className="line-clamp-2 h-[2lh] [overflow-wrap:anywhere]">{displayTitle}</span>
                       </Link>
 
                       {!isTrashed && (
@@ -956,7 +951,7 @@ export function DocumentsPage() {
                               ? t('documents:actions.unfavorite')
                               : t('documents:actions.favorite')
                           }
-                          className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-warning"
+                          className="shrink-0 rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-warning"
                         >
                           <Star
                             className={`h-4 w-4 ${
@@ -1129,7 +1124,7 @@ export function DocumentsPage() {
           </div>
         ) : (
           /* List view */
-          <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-xs">
+          <div aria-busy={loading} className="lk-library-results relative overflow-hidden rounded-2xl border border-border bg-surface shadow-xs">
             <ul className="divide-y divide-border">
               {visibleDocuments.map((doc) => {
                 const displayTitle = doc.title.trim() || t('documents:untitled');
@@ -1180,6 +1175,7 @@ export function DocumentsPage() {
                       <div className="min-w-0 flex-1">
                         <Link
                           to={`/documents/${doc.id}`}
+                          title={displayTitle}
                           className="block truncate font-serif text-base font-semibold text-ink hover:text-accent"
                         >
                           {displayTitle}
@@ -1208,9 +1204,9 @@ export function DocumentsPage() {
                                 })}
                           </span>
                           {folder && (
-                            <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-1.5 py-0.5 text-[11px]">
-                              <FolderIcon className="h-3 w-3" aria-hidden="true" />
-                              {folder.name}
+                            <span className="inline-flex max-w-full items-center gap-1 rounded bg-surface-muted px-1.5 py-0.5 text-[11px]">
+                              <FolderIcon className="size-3 shrink-0" aria-hidden="true" />
+                              <span className="truncate">{folder.name}</span>
                             </span>
                           )}
                           {docTags.map((tag) => {

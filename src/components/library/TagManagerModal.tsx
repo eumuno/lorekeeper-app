@@ -1,5 +1,6 @@
 // Author: EuMuno (@eumuno)
 
+import { TAG_NAME_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Pencil, Plus, Tag as TagIcon, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -167,8 +168,9 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
             <div className="flex gap-2">
               <input
                 type="text"
+                maxLength={TAG_NAME_MAX_LENGTH}
                 value={newName}
-                onChange={(event) => setNewName(event.target.value)}
+                onChange={(event) => setNewName(limitLabelInput(event.target.value, newName, TAG_NAME_MAX_LENGTH))}
                 placeholder={t('documents:tags.createPlaceholder')}
                 aria-label={t('documents:tags.createPlaceholder')}
                 className="min-w-0 flex-1 rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
@@ -232,8 +234,9 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
                           <div className="flex items-center gap-2">
                             <input
                               type="text"
+                              maxLength={TAG_NAME_MAX_LENGTH}
                               value={editingName}
-                              onChange={(event) => setEditingName(event.target.value)}
+                              onChange={(event) => setEditingName(limitLabelInput(event.target.value, editingName, TAG_NAME_MAX_LENGTH))}
                               placeholder={t('documents:tags.renamePlaceholder')}
                               aria-label={t('documents:tags.renamePlaceholder')}
                               className="min-w-0 flex-1 rounded-md border border-border bg-surface px-2.5 py-1 text-sm text-ink focus:border-accent focus:outline-none"

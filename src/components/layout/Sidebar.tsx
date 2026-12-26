@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ChevronDown,
@@ -24,7 +24,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
 import { useExitTransition } from '../../hooks/useExitTransition';
 import { getActiveLanguage } from '../../i18n';
-import { buildFolderTree } from '../../services/folderService';
+import { buildFolderTree, getFolderBreadcrumb } from '../../services/folderService';
 import {
   TAG_COLOR_SWATCHES,
   type Folder,
@@ -75,10 +75,10 @@ function FolderTreeBranch({
       <div
         className={`group flex items-center gap-1 rounded-full py-1 pr-1.5 text-sm transition-colors ${
           isActive
-            ? 'bg-[#292929] font-medium text-white'
+            ? 'bg-[#333333] font-semibold text-white ring-1 ring-inset ring-[#777777]'
             : 'text-[#BDBDBD] hover:bg-[#232323] hover:text-white'
         }`}
-        style={{ paddingLeft: `${Math.min(node.depth, 6) * 14 + 8}px` }}
+        style={{ paddingLeft: `${Math.min(node.depth, 5) * 12 + 8}px` }}
       >
         {hasChildren ? (
           <button
@@ -105,6 +105,8 @@ function FolderTreeBranch({
         <Link
           to={`/documents?folder=${encodeURIComponent(node.id)}`}
           onClick={onSelectFolder}
+          aria-current={isActive ? 'location' : undefined}
+          title={node.name}
           className="flex min-w-0 flex-1 items-center gap-2 py-0.5"
         >
           {isActive || isExpanded ? (
@@ -153,7 +155,14 @@ function FolderTreeBranch({
       </div>
 
       {hasChildren && isExpanded && (
-        <ul className="mt-0.5 space-y-0.5">
+        <ul className="relative mt-0.5 space-y-0.5">
+          {node.depth < 5 && (
+            <li
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 w-px bg-[#595959]"
+              style={{ insetInlineStart: node.depth * 12 + 18 }}
+            />
+          )}
           {node.children.map((child) => (
             <FolderTreeBranch
               key={child.id}
@@ -209,6 +218,15 @@ export function Sidebar({
   const activeTagId = isDocumentsRoute ? searchParams.get('tag') : null;
   const isTrashView =
     isDocumentsRoute && (activeView === 'trash' || activeFilter === 'trash');
+
+  useEffect(() => {
+    const ancestors = getFolderBreadcrumb(folders, activeFolderId).slice(0, -1);
+    if (ancestors.length === 0) return;
+    setExpandedIds((previous) => {
+      if (ancestors.every((folder) => previous.has(folder.id))) return previous;
+      return new Set([...previous, ...ancestors.map((folder) => folder.id)]);
+    });
+  }, [activeFolderId, folders]);
 
   function toggleExpand(folderId: string) {
     setExpandedIds((prev) => {

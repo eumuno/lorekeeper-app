@@ -139,6 +139,7 @@
     "removeConfirmAction": "Remove image"
   },
   "detail": {
+    "jumpToSection": "Jump to a section",
     "newTitle": "New character sheet",
     "newSubtitle": "Fill in what you like. Every field is optional.",
     "emptySheetHint": "This sheet is blank. Choose Edit to add the first details.",
