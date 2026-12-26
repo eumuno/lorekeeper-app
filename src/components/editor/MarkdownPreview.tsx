@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLanguage } from '../../i18n';
 import { renderSafeMarkdown } from '../../utils/markdownRenderer';
@@ -9,19 +9,68 @@ interface MarkdownPreviewProps {
   content: string;
   className?: string;
   emptyText?: string;
+  /**
+   * Optional handler invoked when a task-list checkbox is toggled in preview.
+   * When omitted, checkboxes remain visible but disabled (read-only mode).
+   */
+  onToggleTask?: (lineIndex: number, checked: boolean) => void;
 }
 
 export function MarkdownPreview({
   content,
   className = '',
   emptyText,
+  onToggleTask,
 }: MarkdownPreviewProps) {
   const { t } = useTranslation('editor');
   const activeLanguage = getActiveLanguage();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const onToggleTaskRef = useRef(onToggleTask);
 
-  const sanitizedHtml = useMemo(() => renderSafeMarkdown(content), [content]);
+  useEffect(() => {
+    onToggleTaskRef.current = onToggleTask;
+  }, [onToggleTask]);
 
-  if (!content.trim()) {
+  const hasContent = Boolean(content.trim());
+  const isInteractive = Boolean(onToggleTask);
+  const sanitizedHtml = useMemo(
+    () => renderSafeMarkdown(content, { interactiveTasks: isInteractive }),
+    [content, isInteractive]
+  );
+
+  // Use a native DOM `change` listener because React's synthetic `onChange` on a
+  // container <div> does not fire for <input> elements injected via dangerouslySetInnerHTML.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !isInteractive) return;
+
+    function handleNativeChange(event: Event) {
+      const handler = onToggleTaskRef.current;
+      if (!handler) return;
+
+      const target = event.target;
+      if (
+        !(target instanceof HTMLInputElement) ||
+        target.type !== 'checkbox' ||
+        !target.classList.contains('lk-task-checkbox')
+      ) {
+        return;
+      }
+
+      const lineAttr = target.getAttribute('data-task-line');
+      if (lineAttr === null || !/^\d+$/.test(lineAttr)) return;
+
+      const lineIndex = Number.parseInt(lineAttr, 10);
+      handler(lineIndex, target.checked);
+    }
+
+    container.addEventListener('change', handleNativeChange);
+    return () => {
+      container.removeEventListener('change', handleNativeChange);
+    };
+  }, [isInteractive, hasContent]);
+
+  if (!hasContent) {
     return (
       <div
         className={`flex min-h-[20rem] items-center justify-center rounded-xl border border-dashed border-border/80 bg-paper/40 p-8 text-center text-sm text-ink-muted ${className}`}
@@ -35,6 +84,7 @@ export function MarkdownPreview({
 
   return (
     <div
+      ref={containerRef}
       lang={activeLanguage}
       aria-label={t('preview.ariaLabel')}
       className={`lk-markdown-preview ${className}`}

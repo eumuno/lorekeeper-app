@@ -80,7 +80,10 @@ import {
   saveLocalDraft,
   type LocalDocumentDraft,
 } from '../utils/localDraft';
-import { renderSafeMarkdown } from '../utils/markdownRenderer';
+import {
+  renderSafeMarkdown,
+  toggleMarkdownTaskAtLine,
+} from '../utils/markdownRenderer';
 
 type SaveState = 'saved' | 'unsaved' | 'saving' | 'error';
 type EditorViewMode = 'RAW' | 'PREVIEW' | 'SPLIT';
@@ -497,6 +500,14 @@ export function DocumentEditorPage() {
   const handleManualSave = useCallback(() => {
     void performSave({ manual: true });
   }, [performSave]);
+
+  const handleToggleTask = useCallback(
+    (lineIndex: number, nextChecked: boolean) => {
+      if (isTrashed) return;
+      setContent((prev) => toggleMarkdownTaskAtLine(prev, lineIndex, nextChecked));
+    },
+    [isTrashed]
+  );
 
   function handleRestoreLocalDraft() {
     if (!recoverableDraft) return;
@@ -1199,7 +1210,10 @@ export function DocumentEditorPage() {
 
             {effectiveMode !== 'RAW' && (
               <div className="h-full min-h-0 min-w-0 overflow-y-auto rounded-lg border border-border/80 bg-paper/45 p-3.5 sm:rounded-xl sm:p-6">
-                <MarkdownPreview content={content} />
+                <MarkdownPreview
+                  content={content}
+                  onToggleTask={isTrashed ? undefined : handleToggleTask}
+                />
               </div>
             )}
           </div>
