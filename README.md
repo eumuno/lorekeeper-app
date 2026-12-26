@@ -188,5 +188,11 @@ This project is distributed under a **MIT-Based Custom License with Entity Exclu
 
 Created and maintained by **EuMuno (@eumuno)**.
 
-- Email: [brunarosasup@gmail.com](mailto:brunarosasup@gmail.com)
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Y4P324LCFD)
+<div align="center">
+  <a href="mailto:brunarosasup@gmail.com">
+    <img src="https://img.shields.io/badge/Email-Contact%20me-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email me">
+  </a>
+  <a href="https://ko-fi.com/Y4P324LCFD">
+    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi">
+  </a>
+</div>
