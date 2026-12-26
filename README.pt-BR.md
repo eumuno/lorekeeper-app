@@ -188,4 +188,11 @@ Este projeto é distribuído sob uma **Licença Customizada Baseada na MIT com C
 
 Criado e mantido por **EuMuno (@eumuno)**.
 
-- E-mail: [brunarosasup@gmail.com](mailto:brunarosasup@gmail.com)
+<div align="center">
+  <a href="mailto:brunarosasup@gmail.com">
+    <img src="https://img.shields.io/badge/Email-Entre%20em%20contato-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Entre em contato por e-mail">
+  </a>
+  <a href="https://ko-fi.com/Y4P324LCFD">
+    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Me apoie no Ko-fi">
+  </a>
+</div>
