@@ -131,6 +131,19 @@ export async function updateProfileLanguage(
   };
 }
 
+export async function markMarkdownGuidePromptSeen(): Promise<void> {
+  const client = requireSupabase();
+  const { error } = await client.auth.updateUser({
+    data: {
+      markdown_guide_prompt_seen: true,
+    },
+  });
+
+  if (error) {
+    throw new AuthServiceError(mapToErrorCode(error, 'profile_update'));
+  }
+}
+
 export async function updateProfileAvatarPath(
   avatarPath: string | null
 ): Promise<void> {

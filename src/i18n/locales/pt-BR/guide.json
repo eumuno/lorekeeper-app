@@ -1,0 +1,106 @@
+{
+  "intro": {
+    "title": "Oi, contador de histórias! ✨",
+    "body": "Uma perguntinha antes de começar: você já sabe como funciona a formatação de textos em Markdown (negrito, títulos, listas e companhia)? Se não souber, relaxa, preparamos um guia fofinho só pra você!",
+    "no": "Não, daí da minha tela!",
+    "yes": "Sim, por favor"
+  },
+  "page": {
+    "title": "Guia de Markdown e Formatação",
+    "subtitle": "Tudo o que você pode usar para formatar seus documentos no Lorekeeper: atalhos de Markdown e o HTML seguro que aceitamos. Cada exemplo mostra o que você digita e o que aparece.",
+    "backToApp": "Voltar ao Painel",
+    "backToSignIn": "Voltar ao Login",
+    "youType": "Você digita",
+    "youGet": "Você obtém",
+    "noPreview": "A prévia não aparece aqui, mas funciona nos seus documentos.",
+    "toc": "Nesta página",
+    "footerTip": "Dica: a barra de ferramentas do editor tem botões para a maioria destes recursos. Você sempre pode voltar aqui pelo rodapé."
+  },
+  "sections": {
+    "headings": {
+      "title": "Títulos",
+      "description": "Use de 1 a 6 sinais de jogo da velha (#) seguidos de um espaço. Quanto mais #, menor o título.",
+      "example": "# Título do capítulo\n## Seção\n### Subseção\n#### Título menor\n##### Menorzinho ainda\n###### O menorzinho de todos"
+    },
+    "emphasis": {
+      "title": "Negrito, itálico e tachado",
+      "description": "Envolva o texto com asteriscos ou underlines. O tachado usa dois til.",
+      "example": "**Texto em negrito** ou __texto em negrito__\n\n*Texto em itálico* ou _texto em itálico_\n\n***Negrito e itálico***\n\n~~Riscado~~"
+    },
+    "paragraphs": {
+      "title": "Parágrafos e quebras de linha",
+      "description": "Aperte Enter uma vez para quebrar a linha dentro do parágrafo. Deixe uma linha em branco para começar um novo parágrafo.",
+      "example": "Primeiro verso do poema,\nsegundo verso logo abaixo.\n\nUm parágrafo novinho começa aqui."
+    },
+    "lists": {
+      "title": "Listas",
+      "description": "Comece as linhas com -, * ou + para marcadores, e com número e ponto para listas numeradas. Recue com dois ou mais espaços para criar itens aninhados.",
+      "example": "- Dragões\n- Elfos\n  - Altos elfos\n  - Elfos da floresta\n- Anões\n\n1. Reunir o grupo\n2. Cruzar as montanhas\n3. Chegar à cidadela"
+    },
+    "tasks": {
+      "title": "Listas de tarefas",
+      "description": "Caixinhas para afazeres. Use [ ] para pendente e [x] para concluído. Na prévia elas são somente leitura.",
+      "example": "- [x] Esboçar o enredo\n- [x] Nomear os heróis\n- [ ] Escrever o capítulo um\n- [ ] Desenhar o mapa"
+    },
+    "links": {
+      "title": "Links",
+      "description": "Coloque o texto entre colchetes e o endereço entre parênteses. Endereços soltos viram links automaticamente. Só links http, https e mailto são aceitos.",
+      "example": "[Visite o Lorekeeper](https://example.com)\n\nLink automático: https://example.com\n\n[Escreva para nós](mailto:oi@example.com)\n\n[Pular para o fim](#o-fim)"
+    },
+    "images": {
+      "title": "Imagens",
+      "description": "Igual a um link com uma exclamação na frente. O texto entre colchetes é a descrição alternativa, que ajuda leitores de tela. Só endereços de imagem http e https são aceitos.",
+      "example": "![Um castelo na colina](https://example.com/castelo.png)\n\n![Um logozinho](https://example.com/logo.png \"Título opcional\")"
+    },
+    "quotes": {
+      "title": "Citações",
+      "description": "Comece a linha com > para citar um texto. Dá para aninhar citações e usar outras formatações dentro delas.",
+      "example": "> \"Nem todos os que vagam estão perdidos.\"\n>\n> — Alguém sábio\n\n> Citação externa\n>> Citação interna"
+    },
+    "code": {
+      "title": "Código em linha e blocos de código",
+      "description": "Crases simples para código em linha. Três crases (ou recuo de quatro espaços) para um bloco inteiro, ótimo para fórmulas de magia, roteiros de diálogo e mais.",
+      "example": "Lance `bola de fogo` nos goblins.\n\n```\nMAGIA: Bola de Fogo\nALCANCE: 9 m\nDANO: 8d6\n```"
+    },
+    "tables": {
+      "title": "Tabelas",
+      "description": "Separe as colunas com barras verticais (|) e coloque uma linha de traços abaixo do cabeçalho. Use dois-pontos nessa linha para alinhar as colunas.",
+      "example": "| Personagem | Raça | Nível |\n|:-----------|:----:|------:|\n| Aria       | Elfa |     5 |\n| Borin      | Anão |     7 |"
+    },
+    "rules": {
+      "title": "Linhas horizontais",
+      "description": "Três ou mais traços, asteriscos ou underlines sozinhos na linha desenham um divisor. Deixe uma linha em branco antes dos traços para não virarem título.",
+      "example": "A cena um termina aqui.\n\n---\n\nA cena dois começa."
+    },
+    "escaping": {
+      "title": "Escapando caracteres especiais",
+      "description": "Coloque uma barra invertida antes do símbolo para exibi-lo como texto comum, sem formatação.",
+      "example": "\\*Não é itálico\\*\n\n\\# Não é título\n\n1\\. Não é lista"
+    },
+    "htmlInline": {
+      "title": "HTML em linha: sublinhado, destaque, sobrescrito, subscrito e mais",
+      "description": "O Markdown não tem sublinhado nem destaque, então você pode misturar estas tags HTML seguras: u, mark, sup, sub, kbd, small, abbr, b, i, s, del, br.",
+      "example": "<u>Sublinhado</u>\n\n<mark>Texto destacado</mark>\n\nE = mc<sup>2</sup> e H<sub>2</sub>O\n\nAperte <kbd>Ctrl</kbd> + <kbd>S</kbd>\n\n<small>Letrinhas miúdas</small>\n\n<abbr title=\"Role-Playing Game\">RPG</abbr>"
+    },
+    "htmlDetails": {
+      "title": "Seções recolhíveis",
+      "description": "Use details e summary para esconder spoilers ou notas longas atrás de um título clicável. Adicione o atributo open para começar aberto.",
+      "example": "<details>\n<summary>Spoiler: quem é o vilão?</summary>\n\nFoi o mordomo o tempo todo.\n\n</details>"
+    },
+    "htmlBlocks": {
+      "title": "Alinhamento e contêineres",
+      "description": "As tags div e span são aceitas, e align funciona em blocos, parágrafos e células de tabela. Imagens aceitam width e height, e links aceitam title. Lembre de deixar uma linha em branco entre as tags HTML e o Markdown dentro delas.",
+      "example": "<div align=\"center\">\n\n**Título centralizado**\n\n*Subtítulo centralizado*\n\n</div>\n\n<p align=\"right\">Alinhado à direita</p>"
+    },
+    "htmlTables": {
+      "title": "Tabelas em HTML",
+      "description": "Precisa de células mescladas? Tabelas HTML também funcionam: table, thead, tbody, tfoot, tr, th e td, com colspan e rowspan.",
+      "example": "<table>\n  <tr><th colspan=\"2\">Grupo</th></tr>\n  <tr><td>Aria</td><td>Elfa</td></tr>\n  <tr><td>Borin</td><td>Anão</td></tr>\n</table>"
+    },
+    "notAllowed": {
+      "title": "O que não é permitido",
+      "description": "Para sua segurança, o seguinte é sempre removido dos documentos: tags script, style, iframe, object, embed, form, button, textarea, select, svg, math, link e meta, além de manipuladores de eventos e links javascript:. Tudo o que você escreve fica guardado como Markdown puro na sua biblioteca; só a prévia é limpa.",
+      "example": "<script>alert('nope')</script>\n\n[Link malandro](javascript:alert(1))\n\nEsta linha fica, as partes perigosas somem."
+    }
+  }
+}

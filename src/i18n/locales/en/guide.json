@@ -1,0 +1,106 @@
+{
+  "intro": {
+    "title": "Hey there, storyteller! ✨",
+    "body": "Quick question before you dive in: do you already know how Markdown formatting works (bold, headings, lists and friends)? If not, no worries, we made a cozy little guide just for you!",
+    "no": "No, give me my screen!",
+    "yes": "Yes, please"
+  },
+  "page": {
+    "title": "Markdown & Formatting Guide",
+    "subtitle": "Everything you can use to format your documents in Lorekeeper: Markdown shortcuts and the safe HTML we accept. Each example shows what you type and what you get.",
+    "backToApp": "Back to Dashboard",
+    "backToSignIn": "Back to Sign in",
+    "youType": "You type",
+    "youGet": "You get",
+    "noPreview": "Preview not shown here, but it works in your documents.",
+    "toc": "On this page",
+    "footerTip": "Tip: the editor toolbar has buttons for most of these. You can always come back here from the footer."
+  },
+  "sections": {
+    "headings": {
+      "title": "Headings",
+      "description": "Use 1 to 6 hash signs (#) followed by a space. More hashes means a smaller heading.",
+      "example": "# Chapter title\n## Section\n### Subsection\n#### Smaller heading\n##### Even smaller\n###### Tiniest heading"
+    },
+    "emphasis": {
+      "title": "Bold, italic and strikethrough",
+      "description": "Wrap text with asterisks or underscores. Strikethrough uses two tildes.",
+      "example": "**Bold text** or __bold text__\n\n*Italic text* or _italic text_\n\n***Bold and italic***\n\n~~Crossed out~~"
+    },
+    "paragraphs": {
+      "title": "Paragraphs and line breaks",
+      "description": "Press Enter once for a line break inside a paragraph. Leave a blank line to start a new paragraph.",
+      "example": "First line of the poem,\nsecond line right below it.\n\nA brand new paragraph starts here."
+    },
+    "lists": {
+      "title": "Lists",
+      "description": "Start lines with -, * or + for bullets, and with a number and a dot for numbered lists. Indent with two or more spaces for nested items.",
+      "example": "- Dragons\n- Elves\n  - High elves\n  - Wood elves\n- Dwarves\n\n1. Gather the party\n2. Cross the mountains\n3. Reach the citadel"
+    },
+    "tasks": {
+      "title": "Task lists",
+      "description": "Checkboxes for to-dos. Use [ ] for pending and [x] for done. In the preview they are read-only.",
+      "example": "- [x] Outline the plot\n- [x] Name the heroes\n- [ ] Write chapter one\n- [ ] Draw the map"
+    },
+    "links": {
+      "title": "Links",
+      "description": "Put the text in square brackets and the address in parentheses. Plain web addresses become links automatically. Only http, https and mailto links are allowed.",
+      "example": "[Visit Lorekeeper](https://example.com)\n\nAutomatic link: https://example.com\n\n[Write to us](mailto:hello@example.com)\n\n[Jump to the end](#the-end)"
+    },
+    "images": {
+      "title": "Images",
+      "description": "Like a link with an exclamation mark in front. The text in brackets is the alternative description, which helps screen readers. Only http and https image addresses are allowed.",
+      "example": "![A castle on a hill](https://example.com/castle.png)\n\n![A tiny logo](https://example.com/logo.png \"Optional title\")"
+    },
+    "quotes": {
+      "title": "Blockquotes",
+      "description": "Start a line with > to quote text. You can nest quotes and use other formatting inside them.",
+      "example": "> \"Not all those who wander are lost.\"\n>\n> — Someone wise\n\n> Outer quote\n>> Inner quote"
+    },
+    "code": {
+      "title": "Inline code and code blocks",
+      "description": "Single backticks for inline code. Three backticks (or an indent of four spaces) for a whole block, handy for spell formulas, dialogue scripts and more.",
+      "example": "Cast `fireball` at the goblins.\n\n```\nSPELL: Fireball\nRANGE: 30 ft\nDAMAGE: 8d6\n```"
+    },
+    "tables": {
+      "title": "Tables",
+      "description": "Separate columns with pipes (|) and add a row of dashes under the header. Use colons in that row to align columns.",
+      "example": "| Character | Race | Level |\n|:----------|:----:|------:|\n| Aria      | Elf  |     5 |\n| Borin     | Dwarf|     7 |"
+    },
+    "rules": {
+      "title": "Horizontal rules",
+      "description": "Three or more dashes, asterisks or underscores alone on a line draw a divider. Leave a blank line before dashes so they are not read as a heading.",
+      "example": "Scene one ends here.\n\n---\n\nScene two begins."
+    },
+    "escaping": {
+      "title": "Escaping special characters",
+      "description": "Put a backslash before a symbol to show it as plain text instead of formatting.",
+      "example": "\\*Not italic\\*\n\n\\# Not a heading\n\n1\\. Not a list"
+    },
+    "htmlInline": {
+      "title": "Inline HTML: underline, highlight, sup, sub and more",
+      "description": "Markdown has no underline or highlight, so you can mix in these safe HTML tags: u, mark, sup, sub, kbd, small, abbr, b, i, s, del, br.",
+      "example": "<u>Underlined</u>\n\n<mark>Highlighted text</mark>\n\nE = mc<sup>2</sup> and H<sub>2</sub>O\n\nPress <kbd>Ctrl</kbd> + <kbd>S</kbd>\n\n<small>Small print</small>\n\n<abbr title=\"Role-Playing Game\">RPG</abbr>"
+    },
+    "htmlDetails": {
+      "title": "Collapsible sections",
+      "description": "Use details and summary to hide spoilers or long notes behind a clickable title. Add the open attribute to start expanded.",
+      "example": "<details>\n<summary>Spoiler: who is the villain?</summary>\n\nIt was the butler all along.\n\n</details>"
+    },
+    "htmlBlocks": {
+      "title": "Alignment and containers",
+      "description": "The tags div and span are accepted, and align works on blocks, paragraphs and table cells. Images accept width and height, and links accept title. Remember to leave a blank line between the HTML tags and Markdown inside them.",
+      "example": "<div align=\"center\">\n\n**Centered title**\n\n*Centered subtitle*\n\n</div>\n\n<p align=\"right\">Aligned to the right</p>"
+    },
+    "htmlTables": {
+      "title": "HTML tables",
+      "description": "Need merged cells? Plain HTML tables work too: table, thead, tbody, tfoot, tr, th and td, with colspan and rowspan.",
+      "example": "<table>\n  <tr><th colspan=\"2\">Party</th></tr>\n  <tr><td>Aria</td><td>Elf</td></tr>\n  <tr><td>Borin</td><td>Dwarf</td></tr>\n</table>"
+    },
+    "notAllowed": {
+      "title": "What is not allowed",
+      "description": "For your safety, the following are always removed from documents: script, style, iframe, object, embed, form, button, textarea, select, svg, math, link and meta tags, plus inline event handlers and javascript: links. Everything you write is kept as plain Markdown in your library; only the preview is cleaned.",
+      "example": "<script>alert('nope')</script>\n\n[Sneaky link](javascript:alert(1))\n\nThis line stays, the dangerous parts vanish."
+    }
+  }
+}

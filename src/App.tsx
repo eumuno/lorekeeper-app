@@ -16,6 +16,7 @@ import { ConfigMissingPage } from './pages/ConfigMissingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DocumentEditorPage } from './pages/DocumentEditorPage';
 import { DocumentsPage } from './pages/DocumentsPage';
+import { GuidePage } from './pages/GuidePage';
 import { LegalPage } from './pages/LegalPage';
 import { RecoverAccountPage } from './pages/RecoverAccountPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -77,6 +78,7 @@ function AppRoutes() {
         path="/recover"
         element={canAccessApp ? <Navigate to="/" replace /> : <RecoverAccountPage />}
       />
+      <Route path="/guide" element={<GuidePage />} />
       <Route path="/terms" element={<LegalPage kind="terms" />} />
       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
       <Route

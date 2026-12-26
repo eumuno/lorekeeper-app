@@ -23,6 +23,7 @@ import type { Folder } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import { MarkdownGuidePrompt } from '../common/MarkdownGuidePrompt';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { FolderModal } from '../library/FolderModal';
 import { QuickCharacterModal } from '../library/QuickCharacterModal';
@@ -437,6 +438,7 @@ export function AppShell({
       </div>
 
       {/* Shell-level modals */}
+      <MarkdownGuidePrompt />
       <FolderModal
         open={folderModalState.open}
         mode={folderModalState.mode}
