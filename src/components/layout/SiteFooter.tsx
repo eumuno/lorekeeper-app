@@ -49,6 +49,12 @@ export function SiteFooter() {
           >
             {t('footer.accessibility')}
           </Link>
+          <Link
+            to="/guide"
+            className="transition-colors hover:text-ink"
+          >
+            {t('footer.guide')}
+          </Link>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
             className="transition-colors hover:text-ink"

@@ -37,9 +37,9 @@ function getInitialTheme(): Theme {
       return stored;
     }
   } catch {
-    // Fallback to dark mode by default
+    // Fallback to light mode by default
   }
-  return 'dark';
+  return 'light';
 }
 
 function getInitialHighContrast(): boolean {
