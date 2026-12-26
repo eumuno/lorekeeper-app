@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/Supabase-Postgres_RLS-171717?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/Cloudflare_Pages-Pronto-171717?style=flat-square&logo=cloudflarepages&logoColor=white" alt="Cloudflare Pages" />
   <img src="https://img.shields.io/badge/i18n-EN_%7C_PT--BR-171717?style=flat-square" alt="Bilíngue EN e PT-BR" />
+  <a href="https://github.com/eumuno/lorekeeper-app/actions/workflows/ci.yml"><img src="https://github.com/eumuno/lorekeeper-app/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
 [Visão Geral](#visão-geral) · [Funcionalidades](#funcionalidades) · [Capturas de Tela](#capturas-de-tela) · [Arquitetura e Stack](#arquitetura-e-stack) · [Instalação Local](#instalação-local) · [Supabase](#configuração-do-supabase) · [Internacionalização](#internacionalização) · [Deploy](#deploy-no-cloudflare-pages) · [Licença](#licença) · [Autoria e Contato](#autoria-e-contato)
