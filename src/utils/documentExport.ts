@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 export type MarkdownImportErrorCode =
   | 'invalidType'
   | 'emptyFile'

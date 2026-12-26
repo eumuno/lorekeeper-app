@@ -14,7 +14,8 @@
     "light": "Claro",
     "dark": "Escuro",
     "switchToDark": "Alternar para tema escuro",
-    "switchToLight": "Alternar para tema claro"
+    "switchToLight": "Alternar para tema claro",
+    "toggleGroupAriaLabel": "Selecionar tema de cores"
   },
   "nav": {
     "home": "Painel",
@@ -75,5 +76,13 @@
     "continue": "Continuar",
     "close": "Fechar",
     "dismissNotification": "Fechar notificação"
+  },
+  "footer": {
+    "copyright": "© {{years}} EuMuno",
+    "navAriaLabel": "Links institucionais e de suporte",
+    "terms": "Termos e Condições",
+    "privacy": "Política de Privacidade",
+    "accessibility": "Acessibilidade",
+    "contact": "Entre em contato"
   }
 }

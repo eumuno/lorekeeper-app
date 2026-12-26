@@ -14,7 +14,8 @@
     "light": "Light",
     "dark": "Dark",
     "switchToDark": "Switch to dark theme",
-    "switchToLight": "Switch to light theme"
+    "switchToLight": "Switch to light theme",
+    "toggleGroupAriaLabel": "Select color theme"
   },
   "nav": {
     "home": "Dashboard",
@@ -75,5 +76,13 @@
     "continue": "Continue",
     "close": "Close",
     "dismissNotification": "Dismiss notification"
+  },
+  "footer": {
+    "copyright": "© {{years}} EuMuno",
+    "navAriaLabel": "Legal and support links",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "accessibility": "Accessibility",
+    "contact": "Contact us"
   }
 }

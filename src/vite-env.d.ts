@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {

@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import {
   Bold,
   Code,

@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 export type SupportedLanguage = 'en' | 'pt-BR';
 
 export interface LanguageOption {

@@ -1,0 +1,46 @@
+{
+  "backToApp": "Voltar ao Painel",
+  "backToSignIn": "Voltar para Entrar",
+  "lastUpdated": "Última atualização: {{date}}",
+  "contactPrompt": "Dúvidas ou sugestões? Escreva para",
+  "terms": {
+    "title": "Termos e Condições",
+    "subtitle": "Termos claros e diretos para o uso do Lorekeeper.",
+    "sections": {
+      "serviceTitle": "1. Projeto Independente e Gratuito",
+      "serviceBody": "O Lorekeeper é um projeto independente e gratuito voltado para escrita criativa, worldbuilding e organização de personagens, criado por EuMuno (@eumuno). O serviço é oferecido como está, sem garantias comerciais ou acordos de nível de serviço (SLA).",
+      "ownershipTitle": "2. Propriedade Total do Seu Conteúdo",
+      "ownershipBody": "Você mantém 100% da propriedade e todos os direitos autorais sobre cada documento, ficha de personagem, anotação e imagem criada ou enviada ao Lorekeeper. Nunca reivindicamos direitos sobre suas histórias, nunca as publicamos e nunca as utilizamos para treinar modelos de IA.",
+      "recoveryTitle": "3. Código de Recuperação e Backups",
+      "recoveryBody": "Como o Lorekeeper não coleta seu e-mail nem telefone, o código de recuperação exibido na criação da conta é a única forma de redefinir sua senha em caso de esquecimento. Você é responsável por guardar esse código em local seguro e por realizar backups periódicos em ZIP da sua biblioteca na página de Configurações.",
+      "conductTitle": "4. Uso Adequado",
+      "conductBody": "Não utilize o Lorekeeper para armazenar conteúdo ilegal, tentar contornar controles de segurança ou comprometer a infraestrutura da plataforma. Contas que pratiquem abuso podem ser restringidas para preservar a estabilidade do serviço."
+    }
+  },
+  "privacy": {
+    "title": "Política de Privacidade",
+    "subtitle": "Projetado desde o início para uma escrita tranquila e privada — sem rastreamento.",
+    "sections": {
+      "noPersonalDataTitle": "1. Coleta Mínima de Dados",
+      "noPersonalDataBody": "O Lorekeeper não solicita nem coleta seu endereço de e-mail, número de telefone, nome civil ou endereço físico. Sua conta é identificada apenas pelo nome de usuário escolhido, associado a uma senha protegida por hash e a um código de recuperação de uso único também armazenado apenas como hash.",
+      "isolationTitle": "2. Isolamento Estrito por Usuário",
+      "isolationBody": "Seus documentos, pastas, tags, histórico de versões, fichas de personagens e imagens enviadas ficam armazenados no Supabase com políticas rígidas de Row Level Security (RLS) e bucket de Storage privado. Cada registro e arquivo pertence exclusivamente à sua conta autenticada e é acessado apenas por requisições autenticadas de curta duração.",
+      "localStorageTitle": "3. Uso de localStorage",
+      "localStorageBody": "O Lorekeeper utiliza o localStorage do navegador apenas para funcionalidades essenciais: tema escolhido (escuro/claro), idioma da interface, preferências de alto contraste e tamanho das letras, estado da barra lateral e rascunhos locais temporários para proteger sua escrita contra recarregamentos acidentais.",
+      "noTrackingTitle": "4. Sem Anúncios ou Rastreamento",
+      "noTrackingBody": "O Lorekeeper não exibe anúncios e não carrega pixels de marketing, rastreadores comportamentais ou cookies de terceiros. Suas histórias permanecem privadas."
+    }
+  },
+  "accessibility": {
+    "title": "Acessibilidade",
+    "subtitle": "Nosso compromisso contínuo em tornar o Lorekeeper confortável e acessível para todas as pessoas.",
+    "sections": {
+      "commitmentTitle": "1. Compromisso com a Inclusão",
+      "commitmentBody": "O Lorekeeper foi desenvolvido com foco em navegação completa por teclado, hierarquia semântica clara, indicadores visíveis de foco, rótulos ARIA descritivos e tipografia legível em inglês e português brasileiro.",
+      "controlsTitle": "2. Controles Visuais Integrados",
+      "controlsBody": "Você pode alternar livremente entre Modo Escuro e Modo Claro a qualquer momento. Na página de Configurações, também é possível ativar o Modo Alto Contraste (reforçando textos, bordas, botões e foco de teclado) e escolher entre quatro escalas globais de tamanho das letras (Pequeno, Padrão, Grande e Extra grande), salvas automaticamente no seu navegador.",
+      "feedbackTitle": "3. Relatar Barreiras de Acessibilidade",
+      "feedbackBody": "Acessibilidade é um processo contínuo. Se você encontrar qualquer dificuldade ao navegar no Lorekeeper com teclado, leitor de tela, ampliação ou algum dispositivo específico, entre em contato para que possamos corrigir."
+    }
+  }
+}

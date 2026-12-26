@@ -1,22 +1,30 @@
-import { useState, type FormEvent } from 'react';
+// Author: EuMuno (@eumuno)
+
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
+  Accessibility,
   AlertCircle,
   Archive,
+  Camera,
   CheckCircle2,
+  Contrast,
   Download,
   Globe,
   KeyRound,
   Loader2,
   Moon,
   Sun,
+  Trash2,
+  Type,
   User,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/layout/AppShell';
 import { PasswordInput } from '../components/common/PasswordInput';
 import { PasswordStrengthMeter } from '../components/common/PasswordStrengthMeter';
+import { UserAvatar } from '../components/common/UserAvatar';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
+import { useTheme, type FontSizeScale } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
 import { getActiveLanguage } from '../i18n';
 import { SUPPORTED_LANGUAGES } from '../i18n/languages';
@@ -25,17 +33,40 @@ import {
   exportFullLibraryBackup,
   type BackupProgressStage,
 } from '../services/backupService';
+import {
+  deleteCharacterAvatar,
+  uploadUserAvatar,
+} from '../services/storageService';
 import type { AppErrorCode } from '../types/auth';
 import { mapToErrorCode } from '../utils/errorMapper';
 import { formatDateTime } from '../utils/formatters';
 import { PASSWORD_MIN_LENGTH } from '../utils/password';
 
+const FONT_SIZE_OPTIONS: FontSizeScale[] = ['sm', 'md', 'lg', 'xl'];
+
 export function SettingsPage() {
   const { t } = useTranslation(['settings', 'common', 'auth', 'export', 'errors']);
-  const { user, session, displayUsername, changeLanguage } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const {
+    user,
+    session,
+    displayUsername,
+    profileAvatarPath,
+    changeLanguage,
+    updateAvatarPath,
+  } = useAuth();
+  const {
+    theme,
+    setTheme,
+    highContrast,
+    toggleHighContrast,
+    fontSize,
+    setFontSize,
+  } = useTheme();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [avatarBusy, setAvatarBusy] = useState<'upload' | 'remove' | null>(null);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -48,6 +79,44 @@ export function SettingsPage() {
   const [backupStage, setBackupStage] = useState<BackupProgressStage | null>(null);
   const [backupErrorCode, setBackupErrorCode] = useState<AppErrorCode | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
+
+  async function handleAvatarFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !user || avatarBusy) return;
+
+    const previousPath = profileAvatarPath;
+    setAvatarBusy('upload');
+    try {
+      const nextPath = await uploadUserAvatar(user.id, file);
+      await updateAvatarPath(nextPath);
+      if (previousPath) {
+        await deleteCharacterAvatar(previousPath, { silent: true });
+      }
+      showToast(t('settings:account.avatarUpdatedToast'));
+    } catch (error) {
+      const code = mapToErrorCode(error, 'image_upload');
+      showToast(t(`errors:${code}`), 'error');
+    } finally {
+      setAvatarBusy(null);
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!profileAvatarPath || avatarBusy) return;
+    const previousPath = profileAvatarPath;
+    setAvatarBusy('remove');
+    try {
+      await updateAvatarPath(null);
+      await deleteCharacterAvatar(previousPath, { silent: true });
+      showToast(t('settings:account.avatarRemovedToast'));
+    } catch (error) {
+      const code = mapToErrorCode(error, 'image_delete');
+      showToast(t(`errors:${code}`), 'error');
+    } finally {
+      setAvatarBusy(null);
+    }
+  }
 
   async function handleExportBackup() {
     if (!user || backupStage) return;
@@ -152,7 +221,7 @@ export function SettingsPage() {
         </header>
 
         {/* Appearance & Language */}
-        <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-5">
+        <section className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-xs">
           <div className="space-y-1">
             <h2 className="font-serif text-xl font-semibold text-ink">
               {t('settings:appearance.title')}
@@ -227,14 +296,178 @@ export function SettingsPage() {
           </div>
         </section>
 
-        {/* Account details */}
-        <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-3">
+        {/* Accessibility */}
+        <section className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-xs">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Accessibility className="h-5 w-5 text-ink" aria-hidden="true" />
+              <h2 className="font-serif text-xl font-semibold text-ink">
+                {t('settings:accessibility.title')}
+              </h2>
+            </div>
+            <p className="text-sm text-ink-muted">
+              {t('settings:accessibility.description')}
+            </p>
+          </div>
+
+          {/* High Contrast switch */}
+          <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-paper/70 p-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Contrast className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                <span className="text-sm font-medium text-ink">
+                  {t('settings:accessibility.highContrastLabel')}
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-ink-muted">
+                {t('settings:accessibility.highContrastDescription')}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={highContrast}
+              aria-label={t('settings:accessibility.highContrastLabel')}
+              onClick={toggleHighContrast}
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors ${
+                highContrast
+                  ? 'border-accent bg-accent'
+                  : 'border-border bg-surface-muted'
+              }`}
+            >
+              <span className="sr-only">
+                {highContrast
+                  ? t('settings:accessibility.highContrastOn')
+                  : t('settings:accessibility.highContrastOff')}
+              </span>
+              <span
+                className={`inline-block h-5 w-5 rounded-full transition-transform ${
+                  highContrast
+                    ? 'translate-x-6 bg-accent-fg'
+                    : 'translate-x-0.5 bg-ink-muted'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* Font size scale */}
+          <div className="space-y-2.5">
+            <div className="space-y-0.5">
+              <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                <Type className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                <span>{t('settings:accessibility.fontSizeLabel')}</span>
+              </span>
+              <p className="text-xs text-ink-muted">
+                {t('settings:accessibility.fontSizeDescription')}
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label={t('settings:accessibility.fontSizeLabel')}
+              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+            >
+              {FONT_SIZE_OPTIONS.map((scale) => {
+                const selected = fontSize === scale;
+                return (
+                  <button
+                    key={scale}
+                    type="button"
+                    onClick={() => setFontSize(scale)}
+                    aria-pressed={selected}
+                    className={`rounded-xl border px-3 py-2.5 text-center text-sm font-medium transition-colors ${
+                      selected
+                        ? 'border-accent bg-accent-soft text-ink'
+                        : 'border-border bg-paper text-ink-muted hover:bg-surface-muted hover:text-ink'
+                    }`}
+                  >
+                    {t(`settings:accessibility.fontSizes.${scale}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Account details & Profile Avatar */}
+        <section className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-xs">
           <div className="flex items-center gap-2">
-            <User className="h-5 w-5 text-accent" aria-hidden="true" />
+            <User className="h-5 w-5 text-ink" aria-hidden="true" />
             <h2 className="font-serif text-xl font-semibold text-ink">
               {t('settings:account.title')}
             </h2>
           </div>
+
+          {/* Profile Avatar uploader */}
+          <div className="flex flex-col gap-4 rounded-xl border border-border bg-paper/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <UserAvatar
+                avatarPath={profileAvatarPath}
+                username={displayUsername}
+                size="lg"
+                surface="auto"
+              />
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-ink">
+                  {t('settings:account.avatarLabel')}
+                </p>
+                <p className="text-xs text-ink-muted">
+                  {t('settings:account.avatarHint')}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => void handleAvatarFileChange(event)}
+                className="sr-only"
+              />
+              <button
+                type="button"
+                disabled={Boolean(avatarBusy)}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
+              >
+                {avatarBusy === 'upload' ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Camera className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                )}
+                <span>
+                  {avatarBusy === 'upload'
+                    ? t('settings:account.avatarUploading')
+                    : profileAvatarPath
+                      ? t('settings:account.avatarChange')
+                      : t('settings:account.avatarUpload')}
+                </span>
+              </button>
+
+              {profileAvatarPath && (
+                <button
+                  type="button"
+                  disabled={Boolean(avatarBusy)}
+                  onClick={() => void handleRemoveAvatar()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-danger/40 hover:bg-danger-soft hover:text-danger disabled:opacity-60"
+                >
+                  {avatarBusy === 'remove' ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>
+                    {avatarBusy === 'remove'
+                      ? t('settings:account.avatarRemoving')
+                      : t('settings:account.avatarRemove')}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="rounded-xl border border-border bg-paper/70 p-4">
             <div className="text-xs font-medium uppercase tracking-wider text-ink-muted">
               {t('settings:account.usernameLabel')}
@@ -249,10 +482,10 @@ export function SettingsPage() {
         </section>
 
         {/* Library Backup (.zip) */}
-        <section className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-sm">
+        <section className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-xs">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Archive className="h-5 w-5 text-accent" aria-hidden="true" />
+              <Archive className="h-5 w-5 text-ink" aria-hidden="true" />
               <h2 className="font-serif text-xl font-semibold text-ink">
                 {t('settings:backup.title')}
               </h2>
@@ -291,7 +524,7 @@ export function SettingsPage() {
               type="button"
               disabled={Boolean(backupStage)}
               onClick={() => void handleExportBackup()}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {backupStage ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -312,10 +545,10 @@ export function SettingsPage() {
         </section>
 
         {/* Change password */}
-        <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-5">
+        <section className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-xs">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-accent" aria-hidden="true" />
+              <KeyRound className="h-5 w-5 text-ink" aria-hidden="true" />
               <h2 className="font-serif text-xl font-semibold text-ink">
                 {t('settings:security.title')}
               </h2>
@@ -405,7 +638,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

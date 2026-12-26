@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +16,7 @@ import { ConfigMissingPage } from './pages/ConfigMissingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DocumentEditorPage } from './pages/DocumentEditorPage';
 import { DocumentsPage } from './pages/DocumentsPage';
+import { LegalPage } from './pages/LegalPage';
 import { RecoverAccountPage } from './pages/RecoverAccountPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignInPage } from './pages/SignInPage';
@@ -73,6 +76,12 @@ function AppRoutes() {
       <Route
         path="/recover"
         element={canAccessApp ? <Navigate to="/" replace /> : <RecoverAccountPage />}
+      />
+      <Route path="/terms" element={<LegalPage kind="terms" />} />
+      <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+      <Route
+        path="/accessibility"
+        element={<LegalPage kind="accessibility" />}
       />
       <Route
         path="/"

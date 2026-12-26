@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useEffect, useState, type FormEvent } from 'react';
 import { FolderPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

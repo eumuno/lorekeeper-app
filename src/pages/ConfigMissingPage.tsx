@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AuthLayout } from '../components/auth/AuthLayout';

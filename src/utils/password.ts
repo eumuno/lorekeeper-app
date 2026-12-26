@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 export type PasswordStrengthLevel = 'weak' | 'fair' | 'good' | 'strong';
 
 export interface PasswordRequirements {

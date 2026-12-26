@@ -1,7 +1,8 @@
+// Author: EuMuno (@eumuno)
+
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
-  BookOpen,
   ChevronDown,
   ChevronRight,
   FileText,
@@ -29,6 +30,8 @@ import {
   type FolderTreeNode,
 } from '../../types/library';
 import { compareLocalized } from '../../utils/formatters';
+import { BrandLogo } from '../common/BrandLogo';
+import { UserAvatar } from '../common/UserAvatar';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -69,12 +72,12 @@ function FolderTreeBranch({
   return (
     <li>
       <div
-        className={`group flex items-center gap-1 rounded-lg py-1 pr-1 text-sm transition-colors ${
+        className={`group flex items-center gap-1 rounded-full py-1 pr-1.5 text-sm transition-colors ${
           isActive
-            ? 'bg-accent-soft font-medium text-ink'
-            : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
+            ? 'bg-[#292929] font-medium text-white'
+            : 'text-[#BDBDBD] hover:bg-[#232323] hover:text-white'
         }`}
-        style={{ paddingLeft: `${Math.min(node.depth, 6) * 14 + 6}px` }}
+        style={{ paddingLeft: `${Math.min(node.depth, 6) * 14 + 8}px` }}
       >
         {hasChildren ? (
           <button
@@ -86,7 +89,7 @@ function FolderTreeBranch({
                 : t('documents:folders.expandAria', { name: node.name })
             }
             aria-expanded={isExpanded}
-            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-border/40 hover:text-ink"
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#8C8C8C] hover:bg-[#333333] hover:text-white"
           >
             {isExpanded ? (
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -101,16 +104,16 @@ function FolderTreeBranch({
         <Link
           to={`/documents?folder=${encodeURIComponent(node.id)}`}
           onClick={onSelectFolder}
-          className="flex min-w-0 flex-1 items-center gap-1.5 py-0.5"
+          className="flex min-w-0 flex-1 items-center gap-2 py-0.5"
         >
           {isActive || isExpanded ? (
             <FolderOpen
-              className={`h-4 w-4 shrink-0 ${isActive ? 'text-accent' : 'text-ink-muted'}`}
+              className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#BDBDBD]'}`}
               aria-hidden="true"
             />
           ) : (
             <FolderIcon
-              className="h-4 w-4 shrink-0 text-ink-muted"
+              className="h-4 w-4 shrink-0 text-[#9A9A9A]"
               aria-hidden="true"
             />
           )}
@@ -123,7 +126,7 @@ function FolderTreeBranch({
             onClick={() => onCreateSubfolder(node.id)}
             aria-label={`${t('documents:actions.newSubfolder')}: ${node.name}`}
             title={t('documents:actions.newSubfolder')}
-            className="rounded p-1 text-ink-muted hover:bg-border/50 hover:text-ink"
+            className="rounded p-1 text-[#9A9A9A] hover:bg-[#333333] hover:text-white"
           >
             <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -132,7 +135,7 @@ function FolderTreeBranch({
             onClick={() => onRenameFolder(node)}
             aria-label={`${t('documents:actions.rename')}: ${node.name}`}
             title={t('documents:actions.rename')}
-            className="rounded p-1 text-ink-muted hover:bg-border/50 hover:text-ink"
+            className="rounded p-1 text-[#9A9A9A] hover:bg-[#333333] hover:text-white"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -141,7 +144,7 @@ function FolderTreeBranch({
             onClick={() => onDeleteFolder(node)}
             aria-label={`${t('common:actions.delete')}: ${node.name}`}
             title={t('common:actions.delete')}
-            className="rounded p-1 text-ink-muted hover:bg-danger-soft hover:text-danger"
+            className="rounded p-1 text-[#9A9A9A] hover:bg-[#3B2020] hover:text-[#F87171]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -179,7 +182,7 @@ export function Sidebar({
   onOpenTagManager,
 }: SidebarProps) {
   const { t } = useTranslation(['common', 'documents']);
-  const { displayUsername } = useAuth();
+  const { displayUsername, profileAvatarPath } = useAuth();
   const { folders, tags } = useLibrary();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -268,45 +271,60 @@ export function Sidebar({
   const showLabels = mobileOpen || !collapsed;
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-surface">
+    <div className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
       {/* Brand header */}
-      <div
-        className={`flex h-16 shrink-0 items-center border-b border-border px-3 ${
-          showLabels ? 'justify-between' : 'justify-center'
-        }`}
-      >
-        <Link
-          to="/"
-          onClick={onCloseMobile}
-          className="flex items-center gap-2.5 overflow-hidden"
-          title={t('common:appName')}
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-            <BookOpen className="h-5 w-5" aria-hidden="true" />
-          </div>
-          {showLabels && (
-            <span className="truncate font-serif text-xl font-semibold tracking-tight text-ink">
-              {t('common:appName')}
-            </span>
-          )}
-        </Link>
-
+      <div className="relative shrink-0 px-4 pt-5 pb-3">
         {mobileOpen && (
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label={t('common:nav.closeMenu')}
-            className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink lg:hidden"
+            className="absolute top-3 right-3 rounded-lg p-1.5 text-[#BDBDBD] hover:bg-[#292929] hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
+        )}
+
+        <Link
+          to="/"
+          onClick={onCloseMobile}
+          className="flex flex-col items-center justify-center focus-visible:rounded-xl"
+          title={t('common:appName')}
+        >
+          {showLabels ? (
+            <BrandLogo
+              variant="full"
+              surface="dark"
+              className="h-24 w-auto max-w-[168px] object-contain"
+              alt={t('common:appName')}
+            />
+          ) : (
+            <BrandLogo
+              variant="icon"
+              surface="dark"
+              className="h-9 w-9 object-contain"
+              alt={t('common:appName')}
+            />
+          )}
+        </Link>
+
+        {/* Celestial star divider */}
+        {showLabels && (
+          <div
+            className="mt-3 flex items-center gap-2.5 px-2"
+            aria-hidden="true"
+          >
+            <span className="h-px flex-1 bg-[#2E2E2E]" />
+            <span className="text-[11px] leading-none text-[#BDBDBD]">✦</span>
+            <span className="h-px flex-1 bg-[#2E2E2E]" />
+          </div>
         )}
       </div>
 
       {/* Scrollable navigation body */}
       <nav
         aria-label={t('common:nav.sidebarAriaLabel')}
-        className="flex-1 space-y-6 overflow-y-auto px-2.5 py-4"
+        className="flex-1 space-y-6 overflow-y-auto px-3 py-3"
       >
         {/* Core navigation */}
         <ul className="space-y-1">
@@ -319,17 +337,17 @@ export function Sidebar({
                   onClick={onCloseMobile}
                   title={showLabels ? undefined : item.label}
                   aria-label={showLabels ? undefined : item.label}
-                  className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-                    showLabels ? '' : 'justify-center'
+                  className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-[0.95rem] font-medium transition-colors ${
+                    showLabels ? '' : 'justify-center px-0'
                   } ${
                     item.active
-                      ? 'bg-accent-soft text-ink'
-                      : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
+                      ? 'bg-[#292929] text-white'
+                      : 'text-[#BDBDBD] hover:bg-[#222222] hover:text-white'
                   }`}
                 >
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      item.active ? 'text-accent' : 'text-ink-muted'
+                    className={`h-5 w-5 shrink-0 ${
+                      item.active ? 'text-white' : 'text-[#9A9A9A]'
                     }`}
                     aria-hidden="true"
                   />
@@ -342,9 +360,9 @@ export function Sidebar({
 
         {/* Folders tree */}
         {showLabels && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between px-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#777777]">
                 {t('documents:folders.sectionTitle')}
               </span>
               <button
@@ -352,14 +370,14 @@ export function Sidebar({
                 onClick={() => onCreateFolder(null)}
                 aria-label={t('documents:actions.newFolder')}
                 title={t('documents:actions.newFolder')}
-                className="rounded-md p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                className="rounded-md p-1 text-[#8C8C8C] transition-colors hover:bg-[#292929] hover:text-white"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
             {folderTree.length === 0 ? (
-              <p className="px-2.5 py-1.5 text-xs text-ink-muted/80">
+              <p className="px-3 py-1 text-xs text-[#777777]">
                 {t('documents:folders.empty')}
               </p>
             ) : (
@@ -384,9 +402,9 @@ export function Sidebar({
 
         {/* Tags list */}
         {showLabels && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between px-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#777777]">
                 {t('documents:tags.sectionTitle')}
               </span>
               <button
@@ -394,14 +412,14 @@ export function Sidebar({
                 onClick={onOpenTagManager}
                 aria-label={t('documents:actions.manageTags')}
                 title={t('documents:actions.manageTags')}
-                className="rounded-md p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                className="rounded-md p-1 text-[#8C8C8C] transition-colors hover:bg-[#292929] hover:text-white"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
             {sortedTags.length === 0 ? (
-              <p className="px-2.5 py-1.5 text-xs text-ink-muted/80">
+              <p className="px-3 py-1 text-xs text-[#777777]">
                 {t('documents:tags.empty')}
               </p>
             ) : (
@@ -414,14 +432,10 @@ export function Sidebar({
                       key={tag.id}
                       to={`/documents?tag=${encodeURIComponent(tag.id)}`}
                       onClick={onCloseMobile}
-                      style={{
-                        borderColor: isActive ? tagColor : `${tagColor}4D`,
-                        backgroundColor: isActive
-                          ? `${tagColor}2B`
-                          : `${tagColor}14`,
-                      }}
-                      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                        isActive ? 'text-ink' : 'text-ink/85 hover:text-ink'
+                      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'border-[#777777] bg-[#292929] text-white'
+                          : 'border-[#2E2E2E] bg-[#1F1F1F] text-[#D4D4D4] hover:border-[#4A4A4A] hover:text-white'
                       }`}
                     >
                       <span
@@ -440,13 +454,13 @@ export function Sidebar({
 
         {/* Compact icon shortcuts when collapsed on desktop */}
         {!showLabels && (
-          <div className="space-y-1 border-t border-border pt-3">
+          <div className="space-y-1 border-t border-[#292929] pt-3">
             <button
               type="button"
               onClick={() => onCreateFolder(null)}
               title={t('documents:actions.newFolder')}
               aria-label={t('documents:actions.newFolder')}
-              className="flex w-full items-center justify-center rounded-lg p-2 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+              className="flex w-full items-center justify-center rounded-full p-2 text-[#9A9A9A] transition-colors hover:bg-[#292929] hover:text-white"
             >
               <FolderPlus className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -455,7 +469,7 @@ export function Sidebar({
               onClick={onOpenTagManager}
               title={t('documents:actions.manageTags')}
               aria-label={t('documents:actions.manageTags')}
-              className="flex w-full items-center justify-center rounded-lg p-2 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+              className="flex w-full items-center justify-center rounded-full p-2 text-[#9A9A9A] transition-colors hover:bg-[#292929] hover:text-white"
             >
               <TagIcon className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -463,24 +477,52 @@ export function Sidebar({
         )}
       </nav>
 
-      {/* Footer: Settings + User */}
-      <div className="shrink-0 space-y-1 border-t border-border p-2.5">
+      {/* Subtle celestial footer ornament */}
+      {showLabels && (
+        <div
+          className="pointer-events-none relative h-10 shrink-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 256 40"
+            fill="none"
+            className="h-full w-full"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0 36C48 18 96 28 148 16C192 6 226 14 256 6V40H0V36Z"
+              fill="#222222"
+              fillOpacity="0.65"
+            />
+            <path
+              d="M178 14L180 19L185 21L180 23L178 28L176 23L171 21L176 19L178 14Z"
+              fill="#BDBDBD"
+              fillOpacity="0.7"
+            />
+            <circle cx="212" cy="14" r="1.4" fill="#777777" />
+            <circle cx="42" cy="24" r="1.2" fill="#777777" />
+          </svg>
+        </div>
+      )}
+
+      {/* Footer: Settings + User profile */}
+      <div className="shrink-0 space-y-1.5 border-t border-[#292929] p-3">
         <Link
           to="/settings"
           onClick={onCloseMobile}
           title={showLabels ? undefined : t('common:nav.settings')}
           aria-label={showLabels ? undefined : t('common:nav.settings')}
-          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-            showLabels ? '' : 'justify-center'
+          className={`flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+            showLabels ? '' : 'justify-center px-0'
           } ${
             location.pathname === '/settings'
-              ? 'bg-accent-soft text-ink'
-              : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
+              ? 'bg-[#292929] text-white'
+              : 'text-[#BDBDBD] hover:bg-[#222222] hover:text-white'
           }`}
         >
           <Settings
             className={`h-4 w-4 shrink-0 ${
-              location.pathname === '/settings' ? 'text-accent' : 'text-ink-muted'
+              location.pathname === '/settings' ? 'text-white' : 'text-[#9A9A9A]'
             }`}
             aria-hidden="true"
           />
@@ -489,10 +531,27 @@ export function Sidebar({
           )}
         </Link>
 
-        {showLabels && displayUsername && (
-          <div className="truncate px-2.5 py-1 font-mono text-xs text-ink-muted">
-            @{displayUsername}
-          </div>
+        {displayUsername && (
+          <Link
+            to="/settings"
+            onClick={onCloseMobile}
+            title={`@${displayUsername}`}
+            className={`flex items-center gap-2.5 rounded-full px-2 py-1.5 transition-colors hover:bg-[#222222] ${
+              showLabels ? '' : 'justify-center px-0'
+            }`}
+          >
+            <UserAvatar
+              avatarPath={profileAvatarPath}
+              username={displayUsername}
+              size="sm"
+              surface="dark"
+            />
+            {showLabels && (
+              <span className="min-w-0 flex-1 truncate font-mono text-xs text-[#E5E5E5]">
+                @{displayUsername}
+              </span>
+            )}
+          </Link>
         )}
       </div>
     </div>
@@ -502,22 +561,22 @@ export function Sidebar({
     <>
       {/* Desktop persistent sidebar */}
       <aside
-        className={`lk-no-print hidden shrink-0 border-r border-border transition-[width] duration-200 lg:block ${
+        className={`lk-no-print hidden shrink-0 border-r border-[#292929] transition-[width] duration-200 lg:block ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
+        <div className="sticky top-0 h-screen h-dvh">{sidebarContent}</div>
       </aside>
 
       {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div className="lk-no-print fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-ink/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-border bg-surface shadow-2xl">
+          <aside className="relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl">
             {sidebarContent}
           </aside>
         </div>

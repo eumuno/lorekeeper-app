@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import JSZip from 'jszip';
 import i18n, { getActiveLanguage } from '../i18n';
 import type { SupportedLanguage } from '../i18n/languages';

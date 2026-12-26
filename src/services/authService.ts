@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import type { User } from '@supabase/supabase-js';
 import { supabase, setSessionPersistenceMode } from '../lib/supabase';
 import {
@@ -127,6 +129,21 @@ export async function updateProfileLanguage(
     created_at: data.created_at,
     updated_at: data.updated_at,
   };
+}
+
+export async function updateProfileAvatarPath(
+  avatarPath: string | null
+): Promise<void> {
+  const client = requireSupabase();
+  const { error } = await client.auth.updateUser({
+    data: {
+      avatar_path: avatarPath,
+    },
+  });
+
+  if (error) {
+    throw new AuthServiceError(mapToErrorCode(error, 'profile_update'));
+  }
 }
 
 export async function signUpWithUsername(params: {

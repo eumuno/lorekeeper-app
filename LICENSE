@@ -1,0 +1,44 @@
+MIT-Based Custom License with Entity Exclusion Clause
+
+Copyright (c) 2026 EuMuno (@eumuno)
+
+NOTICE: This is a custom permissive license based on the MIT License with an
+explicit entity exclusion clause. Because of the entity restriction below, this
+license is not an OSI-approved standard MIT License.
+
+Permission is hereby granted, free of charge, to any person or organization
+(other than the Excluded Entities listed below) obtaining a copy of this
+software and associated documentation files (the "Software"), to deal in the
+Software without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, for personal or commercial purposes, and to permit persons to whom
+the Software is furnished to do so, subject to the following conditions:
+
+1. Attribution & Notice
+The above copyright notice, author attribution (EuMuno / @eumuno), and this
+permission notice (including the Entity Exclusion Clause below) shall be
+included in all copies or substantial portions of the Software.
+
+2. Entity Exclusion Clause
+Notwithstanding anything to the contrary in this License, no rights or
+permissions are granted under this License to any of the following entities
+(collectively, the "Excluded Entities"), nor to any of their parent companies,
+subsidiaries, or affiliates:
+  - Anthropic (including Anthropic, PBC)
+  - SpaceX (including Space Exploration Technologies Corp.)
+  - OpenAI (including OpenAI, Inc., OpenAI, L.L.C., and OpenAI OpCo, LLC)
+
+The Excluded Entities are expressly prohibited from executing, copying,
+modifying, merging, publishing, distributing, sublicensing, selling, using
+commercially, using for research, or using the Software or any portion thereof
+for training, fine-tuning, evaluating, or developing artificial intelligence
+or machine learning models.
+
+3. Disclaimer of Warranty
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

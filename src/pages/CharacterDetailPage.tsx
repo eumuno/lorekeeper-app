@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {

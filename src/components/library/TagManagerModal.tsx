@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Pencil, Plus, Tag as TagIcon, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

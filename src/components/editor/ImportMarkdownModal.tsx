@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import {
   AlertCircle,

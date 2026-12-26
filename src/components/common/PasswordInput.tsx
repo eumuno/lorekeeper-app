@@ -1,3 +1,5 @@
+// Author: EuMuno (@eumuno)
+
 import { useState, type InputHTMLAttributes } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
