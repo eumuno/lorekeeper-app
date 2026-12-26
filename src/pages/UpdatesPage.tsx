@@ -2,13 +2,13 @@
 
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Calendar, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { ThemeToggle } from '../components/common/ThemeToggle';
-import { AppShell } from '../components/layout/AppShell';
 import { SiteFooter } from '../components/layout/SiteFooter';
+import { UpdateHighlights } from '../components/updates/UpdateHighlights';
 import { UpdateIllustration } from '../components/updates/UpdateIllustrations';
 import { useAuth } from '../contexts/AuthContext';
 import { getVisibleUpdates } from '../data/announcements';
@@ -24,11 +24,11 @@ export function UpdatesPage() {
   const updates = useMemo(() => getVisibleUpdates(), []);
 
   const pageBody = (
-    <article className="lk-page-anim mx-auto w-full max-w-4xl space-y-8 pb-8">
+    <article className="lk-page-anim mx-auto w-full max-w-4xl space-y-8 pb-8 sm:space-y-10">
       <div className="space-y-3">
         <Link
           to={isAuthenticated ? '/' : '/login'}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
+          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
@@ -39,23 +39,18 @@ export function UpdatesPage() {
         </Link>
 
         <div className="space-y-2">
-          <p aria-hidden="true" className="text-xs font-medium text-ink-muted">
-            ✦
-          </p>
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             {t('updates:page.title')}
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
+          <p className="max-w-xl text-base leading-relaxed text-ink-muted">
             {t('updates:page.subtitle')}
           </p>
         </div>
       </div>
 
       {updates.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-border bg-surface/70 px-6 py-12 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-ink">
-            <Sparkles className="h-6 w-6" aria-hidden="true" />
-          </div>
+        <section className="rounded-2xl border border-border bg-surface px-5 py-8 text-center sm:py-12">
+          <UpdateIllustration kind="sparkles" className="mx-auto h-28 w-36" />
           <h2 className="mt-4 font-serif text-xl font-semibold text-ink">
             {t('updates:page.emptyTitle')}
           </h2>
@@ -68,73 +63,48 @@ export function UpdatesPage() {
           {updates.map((item) => {
             const localized =
               item.content[activeLanguage] ?? item.content.en;
-            const formattedDate = formatDate(item.publishedAt, activeLanguage);
+            const formattedDate = formatDate(item.publishedAt, activeLanguage, {
+              dateStyle: 'long',
+            });
 
             return (
               <section
                 key={item.id}
-                className="overflow-hidden rounded-2xl border border-border bg-surface shadow-xs"
+                className="overflow-hidden rounded-2xl border border-border bg-surface sm:grid sm:grid-cols-[minmax(9rem,1fr)_minmax(0,3fr)]"
               >
-                <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:gap-6 sm:p-7">
-                  {/* Exclusive SVG illustration (sits directly on the surface, no nested card) */}
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center self-center sm:h-28 sm:w-28 sm:self-start">
-                    <UpdateIllustration
-                      kind={item.illustration}
-                      className="h-full w-full"
-                    />
-                  </div>
+                <div className="lk-update-art flex items-start justify-center border-b border-border px-5 py-3 sm:border-r sm:border-b-0 sm:py-9">
+                  <UpdateIllustration
+                    kind={item.illustration}
+                    className="h-32 w-full max-w-44 sm:h-auto"
+                  />
+                </div>
 
-                  {/* Editorial copy */}
-                  <div className="min-w-0 flex-1 space-y-4">
-                    <header className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-ink uppercase">
-                          {t(`updates:categories.${item.category}`)}
-                        </span>
-                        <time
-                          dateTime={item.publishedAt}
-                          className="inline-flex items-center gap-1.5 text-xs text-ink-muted"
-                        >
-                          <Calendar
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          <span>{formattedDate}</span>
-                        </time>
-                      </div>
+                <div className="min-w-0 space-y-4 p-5 text-sm leading-relaxed text-ink sm:p-8 sm:text-base">
+                  <header className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="rounded-full border border-border bg-paper px-2.5 py-0.5 text-xs font-semibold text-ink">
+                        {t(`updates:categories.${item.category}`)}
+                      </span>
+                      <time
+                        dateTime={item.publishedAt}
+                        className="text-xs text-ink-muted"
+                      >
+                        {formattedDate}
+                      </time>
+                    </div>
 
-                      <h2 className="font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                        {localized.title}
-                      </h2>
-                    </header>
+                    <h2 className="font-serif text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-3xl">
+                      {localized.title}
+                    </h2>
+                  </header>
 
-                    <p className="text-sm leading-relaxed text-ink-muted">
-                      {localized.intro}
-                    </p>
+                  <p className="text-ink-muted">{localized.intro}</p>
 
-                    {localized.highlights.length > 0 && (
-                      <ul className="space-y-2">
-                        {localized.highlights.map((highlight, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2.5 rounded-xl border border-border/70 bg-paper/60 px-3.5 py-2.5 text-sm leading-relaxed text-ink"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
-                            />
-                            <span>{highlight}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                  <UpdateHighlights items={localized.highlights} />
 
-                    {localized.outro && (
-                      <p className="text-sm leading-relaxed text-ink-muted">
-                        {localized.outro}
-                      </p>
-                    )}
-                  </div>
+                  {localized.outro && (
+                    <p className="text-ink-muted">{localized.outro}</p>
+                  )}
                 </div>
               </section>
             );
@@ -149,28 +119,28 @@ export function UpdatesPage() {
   );
 
   if (isAuthenticated) {
-    return <AppShell>{pageBody}</AppShell>;
+    return pageBody;
   }
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-4 sm:gap-3 sm:px-6">
         <Link
           to="/login"
-          className="flex items-center gap-2.5 focus-visible:rounded-lg"
+          className="flex items-center gap-1.5 focus-visible:rounded-lg sm:gap-2.5"
           title={t('common:appName')}
         >
           <BrandLogo
             variant="icon"
             surface="auto"
-            className="h-9 w-9 object-contain"
+            className="size-7 shrink-0 object-contain sm:size-9"
             alt={t('common:appName')}
           />
-          <span className="font-serif text-xl font-semibold tracking-tight text-ink">
+          <span className="font-serif text-lg font-semibold tracking-tight text-ink sm:text-xl">
             {t('common:appName')}
           </span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap sm:gap-2">
           <ThemeToggle />
           <LanguageSwitcher />
         </div>

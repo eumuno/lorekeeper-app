@@ -34,7 +34,6 @@ import { CharacterImageUploader } from '../components/characters/CharacterImageU
 import { CharacterPrintSheet } from '../components/characters/CharacterPrintSheet';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
-import { AppShell } from '../components/layout/AppShell';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useToast } from '../contexts/ToastContext';
@@ -990,20 +989,20 @@ export function CharacterDetailPage() {
 
   if (loading) {
     return (
-      <AppShell>
+      <>
         <div className="flex min-h-[50vh] items-center justify-center">
           <div className="flex items-center gap-2.5 text-sm text-ink-muted">
             <Loader2 className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
             <span>{t('common:loading')}</span>
           </div>
         </div>
-      </AppShell>
+      </>
     );
   }
 
   if (errorCode) {
     return (
-      <AppShell>
+      <>
         <div className="mx-auto max-w-xl space-y-4 py-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-danger">
             <AlertCircle className="h-6 w-6" aria-hidden="true" />
@@ -1019,12 +1018,12 @@ export function CharacterDetailPage() {
             <span>{t('characters:actions.backToList')}</span>
           </Link>
         </div>
-      </AppShell>
+      </>
     );
   }
 
   return (
-    <AppShell>
+    <>
       <div className="lk-no-print mx-auto max-w-4xl space-y-6 pb-10">
         {/* Top Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1800,6 +1799,6 @@ export function CharacterDetailPage() {
         }}
         onClose={() => setUnsavedConfirmAction(null)}
       />
-    </AppShell>
+    </>
   );
 }

@@ -7,7 +7,6 @@ import { BrandLogo } from '../components/common/BrandLogo';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
-import { AppShell } from '../components/layout/AppShell';
 import { SiteFooter } from '../components/layout/SiteFooter';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -137,7 +136,7 @@ export function GuidePage() {
   );
 
   if (isAuthenticated) {
-    return <AppShell>{pageBody}</AppShell>;
+    return pageBody;
   }
 
   return (

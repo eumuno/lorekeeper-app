@@ -7,15 +7,15 @@
   "modal": {
     "dontShowAgain": "Don't show again",
     "ok": "OK",
-    "seeAllUpdates": "See all recent updates"
+    "seeAllUpdates": "Read more from the dev"
   },
   "page": {
     "title": "What's New",
-    "subtitle": "What has changed around here lately: new features, tweaks, and bug fixes.",
+    "subtitle": "A few notes from me about what's new and what I've fixed in Lorekeeper.",
     "backToApp": "Back to dashboard",
     "backToSignIn": "Back to sign in",
-    "emptyTitle": "All quiet around here",
-    "emptyBody": "No updates in the last 60 days. Check back soon!",
-    "retentionNote": "Showing updates from the last 60 days."
+    "emptyTitle": "Quiet around here",
+    "emptyBody": "I haven't posted an update in the last 60 days. When I have news, I'll leave a note here.",
+    "retentionNote": "Updates stay here for 60 days."
   }
 }

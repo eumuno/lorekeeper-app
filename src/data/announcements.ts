@@ -47,32 +47,32 @@ export const DEV_ANNOUNCEMENTS: readonly DevAnnouncement[] = [
     illustration: 'd20',
     content: {
       en: {
-        title: 'Rolled a D20 and shipped a new update',
+        title: 'I rolled a 20 for this one',
         intro:
-          'Every time I touch the code to add something or fix a bug, I roll a mental D20 hoping it does not break three other things along the way. Looks like it landed well this time! Here is what is new in Lorekeeper:',
+          'Whenever I fix one thing in Lorekeeper, I roll an imaginary d20 and hope I haven’t broken three others. This time I got to spend a little extra time on character sheets.',
         highlights: [
-          'Character sheets now autosave as you type, support Ctrl+S (or Cmd+S), and no longer lose your work when you switch browser tabs.',
-          'You can now export any character sheet as a PDF, and full .zip backups include your character reference images too.',
-          'Long text fields on character sheets now have a fixed height with internal scrolling instead of awkward resize handles.',
-          'Markdown task lists are now interactive, so you can check items off straight from the preview.',
-          'There is now a Markdown Guide in the footer, along with smoother transitions for theme switching, menus, modals, and buttons.',
+          'Once a sheet is in your library, it saves as you type and keeps your edits when you switch tabs. Ctrl+S and Cmd+S work there, too.',
+          'You can save a character sheet as a PDF. Library ZIP backups now include your reference images, too.',
+          'Long fields on a character sheet stay the same size. Scroll inside the field to read or edit the rest.',
+          'You can check off Markdown tasks right in the document preview.',
+          'The Markdown guide is in the footer. I also smoothed out the animations for theme changes, menus, dialogs, and buttons.',
         ],
         outro:
-          'If you still spot a bug hiding somewhere, let me know through the Contact page and I will roll again.',
+          'If you spot a bug I missed, send me a note from the Contact page.',
       },
       'pt-BR': {
-        title: 'Rolei um D20 e saiu atualização nova',
+        title: 'Dessa vez tirei 20',
         intro:
-          'Toda vez que eu mexo no código pra adicionar algo ou arrumar um bug, eu rolo um D20 mental torcendo pra não quebrar outras três coisas no caminho. Dessa vez deu bom! Olha o que entrou no Lorekeeper:',
+          'Quando mexo no Lorekeeper, rolo um d20 imaginário e torço pra consertar uma coisa sem quebrar outras três. Dessa vez deu pra cuidar de uns detalhes nas fichas de personagem.',
         highlights: [
-          'As fichas de personagem agora salvam sozinhas enquanto você escreve, aceitam Ctrl+S (ou Cmd+S) e não perdem mais nada se você trocar de aba.',
-          'Agora dá pra baixar qualquer ficha de personagem em PDF, e o backup em .zip passou a incluir as imagens de referência dos personagens.',
-          'Os campos de texto longo da ficha agora têm tamanho fixo e rolagem interna, sem aquela alça de redimensionar bagunçando o layout.',
-          'As listas de tarefas em Markdown ficaram interativas: você pode marcar e desmarcar direto na visualização.',
-          'Entrou um Guia de Markdown no rodapé e as transições do tema, menus, modais e botões ficaram mais suaves.',
+          'Depois que a ficha entra na biblioteca, ela salva enquanto você escreve e mantém as alterações quando você troca de aba. Ctrl+S e Cmd+S também funcionam nela.',
+          'Dá pra salvar a ficha em PDF. As imagens de referência agora vão junto no ZIP da biblioteca.',
+          'Os campos longos da ficha ficam no mesmo tamanho. Role dentro do campo pra ler ou editar o resto.',
+          'Dá pra marcar e desmarcar tarefas em Markdown direto na visualização do documento.',
+          'O guia de Markdown tá no rodapé. Também deixei mais suaves as animações da troca de tema, dos menus, dos avisos e dos botões.',
         ],
         outro:
-          'Se achar algum bug perdido por aí, pode me avisar pela página de Contato que eu pego o dado de novo.',
+          'Se achar algum bug que passou batido, me avisa pela página de Contato.',
       },
     },
   },

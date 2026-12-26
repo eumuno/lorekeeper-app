@@ -28,7 +28,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { ImportMarkdownModal } from '../components/editor/ImportMarkdownModal';
-import { AppShell } from '../components/layout/AppShell';
 import {
   DocumentTagsModal,
   MoveDocumentModal,
@@ -516,7 +515,7 @@ export function DocumentsPage() {
   }
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-6">
         {/* Page Header */}
         <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -1399,6 +1398,6 @@ export function DocumentsPage() {
         onConfirm={handleConfirmEmptyTrash}
         onClose={() => setEmptyTrashConfirmOpen(false)}
       />
-    </AppShell>
+    </>
   );
 }

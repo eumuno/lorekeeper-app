@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -10,6 +10,8 @@ import { ToastProvider } from './contexts/ToastContext';
 import { isSupabaseConfigured } from './lib/supabase';
 import { AuthLayout } from './components/auth/AuthLayout';
 import { RecoveryCodeDisplay } from './components/auth/RecoveryCodeDisplay';
+import { AppPage } from './components/layout/AppPage';
+import { AppShell } from './components/layout/AppShell';
 import { CharacterDetailPage } from './pages/CharacterDetailPage';
 import { CharactersPage } from './pages/CharactersPage';
 import { ContactPage } from './pages/ContactPage';
@@ -65,6 +67,7 @@ function AppRoutes() {
 
   const canAccessApp = Boolean(session) && !isSigningUp;
   const fallbackAuthRoute = isSigningUp ? '/signup' : '/login';
+  const authRedirect = <Navigate to={fallbackAuthRoute} replace />;
 
   return (
     <Routes>
@@ -80,85 +83,35 @@ function AppRoutes() {
         path="/recover"
         element={canAccessApp ? <Navigate to="/" replace /> : <RecoverAccountPage />}
       />
-      <Route path="/guide" element={<GuidePage />} />
-      <Route path="/updates" element={<UpdatesPage />} />
-      <Route path="/contact" element={<ContactPage />} />
-      <Route path="/terms" element={<LegalPage kind="terms" />} />
-      <Route path="/privacy" element={<LegalPage kind="privacy" />} />
-      <Route
-        path="/accessibility"
-        element={<LegalPage kind="accessibility" />}
-      />
-      <Route
-        path="/"
-        element={
-          canAccessApp ? (
-            <DashboardPage />
-          ) : (
-            <Navigate to={fallbackAuthRoute} replace />
-          )
-        }
-      />
-      <Route
-        path="/documents"
-        element={
-          canAccessApp ? (
-            <DocumentsPage />
-          ) : (
-            <Navigate to={fallbackAuthRoute} replace />
-          )
-        }
-      />
-      <Route
-        path="/documents/:id"
-        element={
-          canAccessApp ? (
-            <DocumentEditorPage />
-          ) : (
-            <Navigate to={fallbackAuthRoute} replace />
-          )
-        }
-      />
-      <Route
-        path="/characters"
-        element={
-          canAccessApp ? (
-            <CharactersPage />
-          ) : (
-            <Navigate to={fallbackAuthRoute} replace />
-          )
-        }
-      />
-      <Route
-        path="/characters/new"
-        element={
-          canAccessApp ? (
-            <CharacterDetailPage />
-          ) : (
-            <Navigate to={fallbackAuthRoute} replace />
-          )
-        }
-      />
-      <Route
-        path="/characters/:id"
-        element={
-          canAccessApp ? (
-            <CharacterDetailPage />
-          ) : (
-            <Navigate to={fallbackAuthRoute} replace />
-          )
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          canAccessApp ? (
-            <SettingsPage />
-          ) : (
-            <Navigate to={fallbackAuthRoute} replace />
-          )
-        }
-      />
+      <Route element={canAccessApp ? <AppShell key={session?.user.id} /> : <Outlet />}>
+        <Route
+          element={canAccessApp ? (
+            <AppPage><Outlet /></AppPage>
+          ) : <Outlet />}
+        >
+          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/updates" element={<UpdatesPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/terms" element={<LegalPage kind="terms" />} />
+          <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+          <Route
+            path="/accessibility"
+            element={<LegalPage kind="accessibility" />}
+          />
+          <Route element={canAccessApp ? <Outlet /> : authRedirect}>
+            <Route index element={<DashboardPage />} />
+            <Route path="/documents" element={<DocumentsPage />} />
+            <Route path="/characters" element={<CharactersPage />} />
+            <Route path="/characters/new" element={<CharacterDetailPage />} />
+            <Route path="/characters/:id" element={<CharacterDetailPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
+        </Route>
+        <Route
+          path="/documents/:id"
+          element={canAccessApp ? <DocumentEditorPage /> : authRedirect}
+        />
+      </Route>
       <Route
         path="*"
         element={

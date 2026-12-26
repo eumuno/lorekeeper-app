@@ -1,46 +1,46 @@
 {
-  "backToApp": "Back to Dashboard",
-  "backToSignIn": "Back to Sign in",
+  "backToApp": "Back to dashboard",
+  "backToSignIn": "Back to sign in",
   "lastUpdated": "Last updated: {{date}}",
-  "contactPrompt": "Questions or feedback? Write to us at",
+  "contactPrompt": "Questions or feedback? Email",
   "terms": {
     "title": "Terms & Conditions",
-    "subtitle": "Clear, plain-language terms for using Lorekeeper.",
+    "subtitle": "What you agree to when you use Lorekeeper.",
     "sections": {
-      "serviceTitle": "1. Independent Free Project",
-      "serviceBody": "Lorekeeper is an independent, free personal workspace for creative writing, worldbuilding, and character management created by EuMuno (@eumuno). It is provided as-is without commercial guarantees or service-level agreements.",
-      "ownershipTitle": "2. Your Content Belongs to You",
-      "ownershipBody": "You retain 100% ownership and all intellectual property rights over every document, character sheet, note, and image you create or upload to Lorekeeper. We never claim rights over your work, never publish it, and never use it to train AI models.",
-      "recoveryTitle": "3. Recovery Code & Backups",
-      "recoveryBody": "Because Lorekeeper does not collect your email address or phone number, your one-time recovery code is the only way to reset your password if you forget it. You are responsible for keeping your recovery code safe and for periodically exporting ZIP backups of your library from Settings.",
-      "conductTitle": "4. Acceptable Use",
-      "conductBody": "Do not use Lorekeeper to store unlawful material, attempt to bypass security controls, or disrupt the underlying infrastructure. Accounts that abuse the platform may be restricted to protect service stability."
+      "serviceTitle": "1. A free, independent project",
+      "serviceBody": "EuMuno (@eumuno) created Lorekeeper for writing, building worlds, and keeping track of characters. It's a free, independent project offered as it is, without commercial guarantees or a service-level agreement.",
+      "ownershipTitle": "2. Your work belongs to you",
+      "ownershipBody": "You keep full ownership and all intellectual property rights to the documents, sheets, notes, and images you create or upload here. Lorekeeper never claims rights to your work, publishes it, or uses it to train AI models.",
+      "recoveryTitle": "3. Recovery code and backups",
+      "recoveryBody": "Lorekeeper doesn't collect your email address or phone number. If you forget your password, the one-time recovery code from account setup is the only way to reset it. Keep that code safe and download ZIP backups of your library regularly in Settings.",
+      "conductTitle": "4. Using Lorekeeper responsibly",
+      "conductBody": "Keep illegal material off Lorekeeper. Respect its security controls and infrastructure. Accounts that abuse the service may be restricted to keep it running."
     }
   },
   "privacy": {
     "title": "Privacy Policy",
-    "subtitle": "Built from the ground up for quiet, private writing, with zero tracking.",
+    "subtitle": "What Lorekeeper stores and how it keeps your library private.",
     "sections": {
-      "noPersonalDataTitle": "1. Minimal Data Collection",
-      "noPersonalDataBody": "Lorekeeper does not ask for or collect your email address, phone number, legal name, or physical address. Accounts are identified solely by the username you choose, paired with a securely hashed password and a hashed one-time recovery code.",
-      "isolationTitle": "2. Strict User Isolation",
-      "isolationBody": "Your documents, folders, tags, version snapshots, character sheets, and uploaded images are stored in Supabase under strict Row Level Security (RLS) policies and a private Storage bucket. Every database row and media file is isolated to your authenticated account and served only via short-lived authenticated requests.",
-      "localStorageTitle": "3. Local Storage Usage",
-      "localStorageBody": "Lorekeeper uses your browser's localStorage strictly for essential functionality: your chosen color theme, interface language, high-contrast and text-size preferences, sidebar state, and temporary local document drafts to protect your writing against accidental reloads.",
-      "noTrackingTitle": "4. No Ads, Analytics, or Third-Party Trackers",
-      "noTrackingBody": "Lorekeeper displays no advertisements and loads no third-party marketing pixels, behavioral trackers, or cross-site cookies. Your creative work stays private."
+      "noPersonalDataTitle": "1. Data used for your account",
+      "noPersonalDataBody": "Lorekeeper doesn't ask for or collect your email address, phone number, legal name, or street address. We identify your account by the username you choose. Your password and one-time recovery code are stored as hashes.",
+      "isolationTitle": "2. Your library is private",
+      "isolationBody": "Supabase stores your documents, folders, tags, version history, character sheets, and uploaded images. Access is limited to your account through row-level security policies (RLS) and private file storage. These requests require a signed-in session and are short-lived.",
+      "localStorageTitle": "3. What stays in your browser",
+      "localStorageBody": "Lorekeeper uses your browser’s local storage (localStorage) to remember your theme, language, contrast, text size, and sidebar settings, and to keep temporary drafts if you reload a page by accident.",
+      "noTrackingTitle": "4. Ads and tracking",
+      "noTrackingBody": "Your library stays private. Lorekeeper doesn't show ads or use marketing pixels, behavioral trackers, or third-party cookies."
     }
   },
   "accessibility": {
     "title": "Accessibility Statement",
-    "subtitle": "Our ongoing commitment to making Lorekeeper comfortable and usable for everyone.",
+    "subtitle": "Tools for reading, writing, and moving around Lorekeeper comfortably.",
     "sections": {
-      "commitmentTitle": "1. Commitment to Inclusion",
-      "commitmentBody": "Lorekeeper is designed to support keyboard navigation, clear heading hierarchy, visible focus indicators, descriptive ARIA labels, and legible typography in both English and Brazilian Portuguese.",
-      "controlsTitle": "2. Built-in Visual Preferences",
-      "controlsBody": "You can switch freely between Dark Mode and Light Mode at any time. Inside Settings, you can also enable High Contrast Mode (reinforcing text, border, button, and focus-ring contrast) and choose from four global text-size scales (Small, Default, Large, and Extra large), all persisted locally across visits.",
-      "feedbackTitle": "3. Report an Accessibility Barrier",
-      "feedbackBody": "Accessibility is an ongoing process. If you encounter any difficulty navigating Lorekeeper with a keyboard, screen reader, magnification tool, or specific device, please reach out so we can improve it."
+      "commitmentTitle": "1. Keyboard navigation and readability",
+      "commitmentBody": "Lorekeeper is designed for keyboard navigation, with clear heading levels, visible focus, descriptive labels for assistive technology, and readable type in English and Brazilian Portuguese.",
+      "controlsTitle": "2. Theme, contrast, and text size",
+      "controlsBody": "Switch between light and dark themes any time. In Settings, you can turn on high contrast for clearer text, borders, buttons, and keyboard focus. You can also pick from four text sizes: Small, Default, Large, and Extra large. Your browser remembers these choices.",
+      "feedbackTitle": "3. Tell us about a barrier",
+      "feedbackBody": "If something is hard to use with a keyboard, screen reader, magnifier, or on a particular device, please tell me where you got stuck so I can look into it."
     }
   }
 }

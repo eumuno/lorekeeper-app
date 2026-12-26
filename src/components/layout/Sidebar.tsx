@@ -272,13 +272,11 @@ export function Sidebar({
   const { render: renderMobileDrawer, closing: mobileDrawerClosing } =
     useExitTransition(mobileOpen, 190);
 
-  const showLabels = renderMobileDrawer || !collapsed;
-
-  const sidebarContent = (
+  const renderSidebarContent = (showLabels: boolean, isMobile = false) => (
     <div className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
       {/* Brand header */}
       <div className="relative shrink-0 px-4 pt-5 pb-3">
-        {mobileOpen && (
+        {isMobile && mobileOpen && (
           <button
             type="button"
             onClick={onCloseMobile}
@@ -339,6 +337,7 @@ export function Sidebar({
                 <Link
                   to={item.to}
                   onClick={onCloseMobile}
+                  aria-current={item.active ? 'page' : undefined}
                   title={showLabels ? undefined : item.label}
                   aria-label={showLabels ? undefined : item.label}
                   className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-[0.95rem] font-medium transition-colors ${
@@ -356,7 +355,7 @@ export function Sidebar({
                     aria-hidden="true"
                   />
                   {showLabels && (
-                    <span className="lk-label-anim truncate">{item.label}</span>
+                    <span className="truncate">{item.label}</span>
                   )}
                 </Link>
               </li>
@@ -572,7 +571,7 @@ export function Sidebar({
         }`}
       >
         <div className="sticky top-0 h-screen h-dvh overflow-hidden">
-          {sidebarContent}
+          {renderSidebarContent(!collapsed)}
         </div>
       </aside>
 
@@ -589,7 +588,7 @@ export function Sidebar({
             data-closing={mobileDrawerClosing || undefined}
             className="lk-drawer-anim relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl"
           >
-            {sidebarContent}
+            {renderSidebarContent(true, true)}
           </aside>
         </div>
       )}

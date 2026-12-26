@@ -1,22 +1,22 @@
 {
-  "backToApp": "Back to Dashboard",
-  "backToSignIn": "Back to Sign in",
-  "title": "Contact us",
-  "subtitle": "Questions, ideas, bugs or just a friendly hello? We would love to hear from you.",
+  "backToApp": "Back to dashboard",
+  "backToSignIn": "Back to sign in",
+  "title": "Get in touch",
+  "subtitle": "Found a bug, have an idea, or just want to say hi? Drop me a line.",
   "email": {
-    "title": "Write to us",
-    "body": "The best way to reach out is by email. Tell us what happened, what you were trying to do and, if you can, which page you were on. We read every message and reply as soon as we can.",
+    "title": "Send me an email",
+    "body": "Tell me what you were trying to do, what happened, and which page you were on. I read every message and reply when I can.",
     "action": "Send an email"
   },
   "tips": {
-    "title": "Helpful things to include",
-    "body": "For bug reports, mention your browser and device. Please never send your password or recovery code by email: we will never ask for them."
+    "title": "If you're reporting a bug",
+    "body": "It helps to know your browser and device. Keep your password and recovery code to yourself. I'll never ask for either."
   },
   "support": {
-    "title": "Support the dev and discover more",
-    "body": "Lorekeeper is a free, independent project made with care by EuMuno. If you enjoy it, you can find other projects and social networks on GitHub, or leave a small tip on Ko-fi. Every bit helps keep the stories flowing. Thank you!",
-    "github": "Visit GitHub profile",
-    "kofi": "Tip on Ko-fi",
+    "title": "Other projects and Ko-fi",
+    "body": "I'm EuMuno, and I make Lorekeeper as a free, independent project. My other projects are on GitHub, and if you'd like to support this one, you can leave a tip on Ko-fi. Thanks for using Lorekeeper!",
+    "github": "Find me on GitHub",
+    "kofi": "Leave a tip on Ko-fi",
     "external": "(opens in a new tab)"
   }
 }

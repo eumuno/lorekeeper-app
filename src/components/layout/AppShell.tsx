@@ -1,7 +1,13 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  Outlet,
+  useLocation,
+  useMatch,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   AlertTriangle,
   FilePlus2,
@@ -30,23 +36,10 @@ import { FolderModal } from '../library/FolderModal';
 import { QuickCharacterModal } from '../library/QuickCharacterModal';
 import { TagManagerModal } from '../library/TagManagerModal';
 import { Sidebar } from './Sidebar';
-import { SiteFooter } from './SiteFooter';
 
 const SIDEBAR_STORAGE_KEY = 'lorekeeper_sidebar_collapsed';
 
-interface AppShellProps {
-  children: ReactNode;
-  wide?: boolean;
-  fullBleed?: boolean;
-  defaultSidebarCollapsed?: boolean;
-}
-
-export function AppShell({
-  children,
-  wide = false,
-  fullBleed = false,
-  defaultSidebarCollapsed = false,
-}: AppShellProps) {
+export function AppShell() {
   const { t } = useTranslation(['common', 'documents', 'errors']);
   const {
     user,
@@ -60,17 +53,17 @@ export function AppShell({
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const isDocumentEditor = Boolean(useMatch('/documents/:id'));
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
-    if (defaultSidebarCollapsed) {
-      return true;
-    }
+  const [librarySidebarCollapsed, setLibrarySidebarCollapsed] = useState(() => {
     try {
       return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
     } catch {
       return false;
     }
   });
+  const [editorSidebarCollapsed, setEditorSidebarCollapsed] = useState(true);
+  const sidebarCollapsed = isDocumentEditor ? editorSidebarCollapsed : librarySidebarCollapsed;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -82,7 +75,16 @@ export function AppShell({
 
   useEffect(() => {
     setSearchValue(urlQuery);
-  }, [urlQuery]);
+  }, [location.pathname, urlQuery]);
+
+  useEffect(() => {
+    if (!isDocumentEditor) setEditorSidebarCollapsed(true);
+  }, [isDocumentEditor]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setMobileSearchOpen(false);
+  }, [location.pathname]);
 
   // Modal states managed at shell level
   const [folderModalState, setFolderModalState] = useState<{
@@ -97,17 +99,18 @@ export function AppShell({
   const [characterModalOpen, setCharacterModalOpen] = useState(false);
 
   function toggleSidebarCollapse() {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      if (!defaultSidebarCollapsed) {
-        try {
-          window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-        } catch {
-          // Ignore storage errors
-        }
-      }
-      return next;
-    });
+    if (isDocumentEditor) {
+      setEditorSidebarCollapsed((collapsed) => !collapsed);
+      return;
+    }
+
+    const next = !librarySidebarCollapsed;
+    setLibrarySidebarCollapsed(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   function handleGlobalSearch(event: FormEvent) {
@@ -423,19 +426,7 @@ export function AppShell({
           </div>
         )}
 
-        <main
-          className={`mx-auto w-full flex-1 print:max-w-none print:p-0 ${
-            fullBleed
-              ? 'flex min-h-0 max-w-none flex-col px-0 py-0 sm:px-3 sm:py-2.5'
-              : wide
-                ? 'max-w-[1440px] px-3 py-4 sm:px-6 sm:py-8'
-                : 'max-w-6xl px-3 py-4 sm:px-6 sm:py-8'
-          }`}
-        >
-          {children}
-        </main>
-
-        {!fullBleed && <SiteFooter />}
+        <Outlet />
       </div>
 
       {/* Shell-level modals */}

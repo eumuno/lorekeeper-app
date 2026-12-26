@@ -1,13 +1,13 @@
 {
   "title": "Characters",
-  "subtitle": "Organize character profiles, backstories, relationships, and reference portraits.",
+  "subtitle": "Keep your cast, their stories, and their reference images in one place.",
   "unnamed": "Unnamed character",
   "noUniverse": "No universe",
   "count_one": "{{count}} character",
   "count_other": "{{count}} characters",
   "actions": {
     "newCharacter": "New character",
-    "createFirst": "Create your first character",
+    "createFirst": "Create a character",
     "view": "View sheet",
     "edit": "Edit sheet",
     "save": "Save changes",
@@ -19,7 +19,7 @@
     "favorite": "Add to favorites",
     "unfavorite": "Remove from favorites",
     "backToList": "Back to characters",
-    "addCustomField": "Add custom field",
+    "addCustomField": "Add field",
     "removeCustomField": "Remove field"
   },
   "filters": {
@@ -50,30 +50,30 @@
   },
   "empty": {
     "title": "No characters yet",
-    "description": "Start building your cast with flexible character sheets. Every field is optional, so you can fill them in as your story grows.",
+    "description": "Start with whatever you know about your character. Every field is optional.",
     "filteredTitle": "No matching characters",
-    "filteredDescription": "Try adjusting your search query or clearing the active filters."
+    "filteredDescription": "Try a different search or clear your filters."
   },
   "sections": {
-    "identity": "Identity & Basics",
-    "identityHint": "Core details to identify your character at a glance.",
+    "identity": "The basics",
+    "identityHint": "A name, an age, a world they call home.",
     "portrait": "Reference Image",
-    "portraitHint": "Stored privately in your account. Only you can view it.",
+    "portraitHint": "Only you can see the image in your account.",
     "organization": "Organization",
-    "organizationHint": "Group this character with a folder and custom tags.",
+    "organizationHint": "Pick a folder and add tags to make this sheet easier to find.",
     "appearancePersonality": "Appearance & Personality",
     "storyAbilities": "Backstory & Abilities",
     "connections": "Relationships & Family",
     "psychology": "Likes, Dislikes, Fears & Goals",
     "extras": "Trivia & Additional Notes",
     "markdownNotes": "Freeform Markdown Notes",
-    "markdownNotesHint": "Supports full Markdown and safe inline HTML such as <u>, <mark>, and <details>.",
+    "markdownNotesHint": "Use Markdown or safe HTML tags such as <u>, <mark>, and <details>.",
     "customFields": "Custom Fields",
-    "customFieldsHint": "Add your own attributes (for example, Occupation, Magic Affinity, or Theme Song)."
+    "customFieldsHint": "Add details that matter to this character, like a job, a knack for magic, or a theme song."
   },
   "fields": {
     "full_name": "Full name",
-    "nicknames": "Nicknames / Aliases",
+    "nicknames": "Nicknames",
     "age": "Age",
     "birth_date": "Date of birth",
     "pronouns": "Pronouns",
@@ -109,19 +109,19 @@
     "nationality": "e.g. Valenorian",
     "species": "e.g. Human, Elf, Android",
     "universe": "e.g. Chronicles of Ash",
-    "appearance": "Height, eyes, hair, clothing style, distinguishing marks...",
-    "personality": "Core traits, habits, strengths, flaws...",
-    "backstory": "Key life events, turning points, origins...",
+    "appearance": "How would you spot them in a crowd?",
+    "personality": "Habits, quirks, virtues, flaws…",
+    "backstory": "Where did they come from? What changed their life?",
     "abilities": "Powers, talents, combat skills, weaknesses...",
     "relationships": "Allies, rivals, romantic interests, mentors...",
     "family": "Parents, siblings, lineage, found family...",
     "likes": "Favorite foods, hobbies, places, ideals...",
-    "dislikes": "Pet peeves, enemies, intolerances...",
+    "dislikes": "Pet peeves, things they avoid…",
     "fears": "Deepest fears, phobias, vulnerabilities...",
     "goals": "Short-term plans and long-term ambitions...",
     "trivia": "Fun facts, quotes, voice claims, symbolism...",
     "additional_notes": "Any extra details or reminders...",
-    "markdown_notes": "Write scenes, timelines, tables, or formatted lore notes in Markdown..."
+    "markdown_notes": "Scenes, timelines, stray ideas…"
   },
   "image": {
     "upload": "Upload image",
@@ -139,12 +139,12 @@
     "removeConfirmAction": "Remove image"
   },
   "detail": {
-    "newTitle": "New Character Sheet",
-    "newSubtitle": "All fields are optional; fill in as much or as little as you want.",
-    "emptySheetHint": "This character sheet has no details filled in yet. Switch to Edit mode to start adding information.",
-    "emptyMarkdownNotes": "No freeform Markdown notes yet.",
+    "newTitle": "New character sheet",
+    "newSubtitle": "Fill in what you like. Every field is optional.",
+    "emptySheetHint": "This sheet is blank. Choose Edit to add the first details.",
+    "emptyMarkdownNotes": "No notes yet.",
     "unsavedTitle": "Discard unsaved changes?",
-    "unsavedDescription": "You have unsaved edits on this character sheet. Are you sure you want to leave?",
+    "unsavedDescription": "Some changes on this sheet haven't been saved. Leave anyway?",
     "unsavedConfirm": "Discard changes",
     "updatedAt": "Updated {{time}}",
     "createdAt": "Created {{date}}",
@@ -157,20 +157,20 @@
   },
   "draft": {
     "bannerTitle": "Unsaved local draft found",
-    "bannerDescription": "A newer local copy from {{time}} was recovered from this browser.",
+    "bannerDescription": "This browser has a newer draft from {{time}}.",
     "restoreButton": "Restore draft",
     "discardButton": "Discard draft",
-    "restoredToast": "Local draft restored. Save to sync with the cloud.",
+    "restoredToast": "Draft restored. Save to add it to your library.",
     "discardedToast": "Local draft discarded.",
-    "localHint": "New sheets stay backed up locally in this browser until you save them."
+    "localHint": "This browser keeps a draft of your new sheet until you save it."
   },
   "pdf": {
     "defaultFilename": "character-sheet"
   },
   "toasts": {
     "created": "Character created.",
-    "saved": "Character changes saved.",
-    "duplicated": "Character duplicated.",
+    "saved": "Sheet saved.",
+    "duplicated": "Sheet copied.",
     "deleted": "\"{{name}}\" was deleted.",
     "favorited": "Added to favorites.",
     "unfavorited": "Removed from favorites."

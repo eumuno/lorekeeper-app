@@ -21,7 +21,6 @@ import {
   DashboardHeroArtwork,
   DocumentCardThumbnail,
 } from '../components/dashboard/EditorialIllustrations';
-import { AppShell } from '../components/layout/AppShell';
 import { QuickCharacterModal } from '../components/library/QuickCharacterModal';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
@@ -184,7 +183,7 @@ export function DashboardPage() {
     (summary?.favoriteCharacters.length ?? 0) > 0;
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-7 sm:space-y-9">
         {/* Editorial Hero Banner */}
         <section className="lk-dark-panel relative flex flex-col gap-5 overflow-hidden rounded-3xl border border-[#2E2E2E] bg-[#151515] p-5 text-ink sm:p-8 md:min-h-[17rem] md:justify-center">
@@ -659,6 +658,6 @@ export function DashboardPage() {
         onClose={() => setCharacterModalOpen(false)}
         onCreated={(created) => navigate(`/characters/${created.id}`)}
       />
-    </AppShell>
+    </>
   );
 }

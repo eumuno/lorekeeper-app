@@ -21,7 +21,7 @@
     "link": "Inserir link",
     "image": "Inserir imagem",
     "table": "Inserir tabela",
-    "inlineCode": "Código inline",
+    "inlineCode": "Código em linha",
     "codeBlock": "Bloco de código",
     "horizontalRule": "Separador horizontal",
     "placeholders": {
@@ -49,9 +49,9 @@
     "unsaved": "Alterações não salvas",
     "saving": "Salvando…",
     "saved": "Salvo",
-    "error": "Erro ao salvar",
+    "error": "Não deu pra salvar",
     "retry": "Tentar novamente",
-    "offline": "Sem conexão, salvo localmente"
+    "offline": "Sem conexão · rascunho salvo neste aparelho"
   },
   "actions": {
     "save": "Salvar",
@@ -62,26 +62,26 @@
     "export": "Exportar"
   },
   "draft": {
-    "bannerTitle": "Rascunho local não salvo encontrado",
-    "bannerDescription": "Uma cópia local mais recente de {{time}} foi recuperada deste navegador.",
+    "bannerTitle": "Tem um rascunho mais recente aqui",
+    "bannerDescription": "Este navegador tem um rascunho mais recente, de {{time}}.",
     "restoreButton": "Restaurar rascunho",
     "discardButton": "Descartar rascunho",
-    "restoredToast": "Rascunho local restaurado. Salve para sincronizar com a nuvem.",
+    "restoredToast": "Rascunho restaurado. Salve pra guardar na biblioteca.",
     "discardedToast": "Rascunho local descartado."
   },
   "leaveDialog": {
     "title": "Alterações não salvas",
-    "description": "Você tem alterações não salvas neste documento. Deseja sair sem salvar?",
+    "description": "Ainda tem alterações por salvar. Quer sair mesmo assim?",
     "confirm": "Sair sem salvar",
     "cancel": "Continuar editando"
   },
   "preview": {
-    "empty": "Nada para visualizar ainda. Comece a escrever no modo Código para ver seu documento formatado aqui.",
+    "empty": "Escreva no modo Código pra ver o texto formatado aqui.",
     "ariaLabel": "Visualização do Markdown renderizado"
   },
   "codemirror": {
     "ariaLabel": "Editor de código Markdown",
-    "placeholder": "Comece sua história, capítulo ou anotações de worldbuilding em Markdown…",
+    "placeholder": "Comece a escrever em Markdown…",
     "phrases": {
       "Find": "Buscar",
       "Replace": "Substituir",
@@ -113,23 +113,23 @@
   },
   "versions": {
     "title": "Histórico de versões",
-    "subtitle": "Instantâneos são salvos periodicamente durante a edição e sempre que você salva manualmente.",
+    "subtitle": "O Lorekeeper guarda versões enquanto você escreve e sempre que você salva manualmente.",
     "createSnapshot": "Salvar versão",
-    "snapshotSavedToast": "Versão salva no histórico.",
+    "snapshotSavedToast": "Versão guardada no histórico.",
     "emptyTitle": "Nenhuma versão salva ainda",
     "emptyDescription": "As versões aparecerão aqui conforme você edita e salva este documento.",
     "loading": "Carregando histórico de versões…",
     "count_one": "{{count}} versão salva",
     "count_other": "{{count}} versões salvas",
     "previewTitle": "Prévia da versão",
-    "selectHint": "Selecione uma versão para inspecionar o conteúdo antes de restaurar.",
+    "selectHint": "Escolha uma versão pra ler antes de restaurar.",
     "restoreButton": "Restaurar esta versão",
     "restoreConfirmTitle": "Restaurar versão anterior?",
-    "restoreConfirmDescription": "Isso substituirá o conteúdo atual do documento pela versão de {{time}}. Uma cópia do conteúdo atual será salva antes.",
+    "restoreConfirmDescription": "A versão de {{time}} vai substituir o texto. Antes disso, uma cópia do texto atual fica no histórico.",
     "restoreConfirmAction": "Restaurar versão",
     "restoredToast": "Versão anterior restaurada.",
     "untitledVersion": "Documento sem título",
     "loadError": "Não foi possível carregar o histórico de versões.",
-    "saveError": "Não foi possível salvar um instantâneo da versão."
+    "saveError": "Não consegui guardar esta versão."
   }
 }

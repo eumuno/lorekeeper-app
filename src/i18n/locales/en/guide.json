@@ -1,20 +1,20 @@
 {
   "intro": {
-    "title": "Hey there, storyteller! ✨",
-    "body": "Quick question before you dive in: do you already know how Markdown formatting works (bold, headings, lists and friends)? If not, no worries, we made a cozy little guide just for you!",
-    "no": "No, give me my screen!",
-    "yes": "Yes, please"
+    "title": "A quick hello from the dev",
+    "body": "If Markdown is new to you, I put together a few examples of headings, bold text, and lists. Want to take a look?",
+    "no": "Maybe later",
+    "yes": "Show me the guide"
   },
   "page": {
-    "title": "Markdown & Formatting Guide",
-    "subtitle": "Everything you can use to format your documents in Lorekeeper: Markdown shortcuts and the safe HTML we accept. Each example shows what you type and what you get.",
-    "backToApp": "Back to Dashboard",
-    "backToSignIn": "Back to Sign in",
+    "title": "Markdown guide",
+    "subtitle": "See what to type and how it looks in a Lorekeeper document, from Markdown basics to a few HTML extras.",
+    "backToApp": "Back to dashboard",
+    "backToSignIn": "Back to sign in",
     "youType": "You type",
-    "youGet": "You get",
+    "youGet": "How it looks",
     "noPreview": "Preview not shown here, but it works in your documents.",
     "toc": "On this page",
-    "footerTip": "Tip: the editor toolbar has buttons for most of these. You can always come back here from the footer."
+    "footerTip": "The editor toolbar has shortcuts for most of these examples. You'll find this guide in the footer whenever you need it."
   },
   "sections": {
     "headings": {
@@ -24,7 +24,7 @@
     },
     "emphasis": {
       "title": "Bold, italic and strikethrough",
-      "description": "Wrap text with asterisks or underscores. Strikethrough uses two tildes.",
+      "description": "Put asterisks or underscores around the text. Use two tildes on each side for strikethrough.",
       "example": "**Bold text** or __bold text__\n\n*Italic text* or _italic text_\n\n***Bold and italic***\n\n~~Crossed out~~"
     },
     "paragraphs": {
@@ -39,7 +39,7 @@
     },
     "tasks": {
       "title": "Task lists",
-      "description": "Checkboxes for to-dos. Use [ ] for pending and [x] for done. In the preview they are read-only.",
+      "description": "Write [ ] for a task to do and [x] for a finished one. In the document editor, you can also check tasks off in the preview.",
       "example": "- [x] Outline the plot\n- [x] Name the heroes\n- [ ] Write chapter one\n- [ ] Draw the map"
     },
     "links": {
@@ -78,9 +78,9 @@
       "example": "\\*Not italic\\*\n\n\\# Not a heading\n\n1\\. Not a list"
     },
     "htmlInline": {
-      "title": "Inline HTML: underline, highlight, sup, sub and more",
-      "description": "Markdown has no underline or highlight, so you can mix in these safe HTML tags: u, mark, sup, sub, kbd, small, abbr, b, i, s, del, br.",
-      "example": "<u>Underlined</u>\n\n<mark>Highlighted text</mark>\n\nE = mc<sup>2</sup> and H<sub>2</sub>O\n\nPress <kbd>Ctrl</kbd> + <kbd>S</kbd>\n\n<small>Small print</small>\n\n<abbr title=\"Role-Playing Game\">RPG</abbr>"
+      "title": "Inline HTML for the little details",
+      "description": "Add a little formatting with u, mark, sup, sub, kbd, small, abbr, b, i, s, del or br.",
+      "example": "<u>Underlined</u>\n\n<mark>Highlighted text</mark>\n\nPress <kbd>Ctrl</kbd> + <kbd>S</kbd> to save, H<sub>2</sub>O for the sea, and E = mc<sup>2</sup> for the nerds.\n\n<small>Small print</small>\n\n<abbr title=\"Role-Playing Game\">RPG</abbr>"
     },
     "htmlDetails": {
       "title": "Collapsible sections",

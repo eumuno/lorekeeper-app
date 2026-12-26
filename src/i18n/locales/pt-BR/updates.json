@@ -7,15 +7,15 @@
   "modal": {
     "dontShowAgain": "Não mostrar novamente",
     "ok": "OK",
-    "seeAllUpdates": "Ver todas as novidades"
+    "seeAllUpdates": "Mais avisos da dev"
   },
   "page": {
     "title": "Novidades",
-    "subtitle": "O que mudou por aqui nos últimos tempos: novidades, ajustes e bugs corrigidos.",
+    "subtitle": "Escrevo aqui quando tem alguma novidade ou algo que consegui consertar no Lorekeeper.",
     "backToApp": "Voltar ao painel",
     "backToSignIn": "Voltar ao login",
-    "emptyTitle": "Tudo calmo por aqui",
-    "emptyBody": "Nenhuma novidade nos últimos 60 dias. Volte em breve!",
-    "retentionNote": "Exibindo novidades publicadas nos últimos 60 dias."
+    "emptyTitle": "Por aqui, tá tudo quieto",
+    "emptyBody": "Faz pelo menos 60 dias que não posto por aqui. Quando tiver novidade, deixo um recado nesta página.",
+    "retentionNote": "Os avisos ficam nesta página por 60 dias."
   }
 }

@@ -39,7 +39,7 @@ import {
 } from '../components/editor/MarkdownCodeEditor';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
 import { VersionHistoryModal } from '../components/editor/VersionHistoryModal';
-import { AppShell } from '../components/layout/AppShell';
+import { AppPage } from '../components/layout/AppPage';
 import { DocumentTagsModal } from '../components/library/DocumentActionModals';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
@@ -724,7 +724,7 @@ export function DocumentEditorPage() {
 
   if (loading) {
     return (
-      <AppShell fullBleed defaultSidebarCollapsed>
+      <AppPage fullBleed>
         <div className="flex min-h-[45vh] items-center justify-center">
           <div className="flex items-center gap-2.5 text-sm text-ink-muted">
             <Loader2
@@ -734,13 +734,13 @@ export function DocumentEditorPage() {
             <span>{t('common:loading')}</span>
           </div>
         </div>
-      </AppShell>
+      </AppPage>
     );
   }
 
   if (notFound || !doc) {
     return (
-      <AppShell>
+      <AppPage>
         <div className="mx-auto max-w-lg rounded-2xl border border-border bg-surface p-8 text-center shadow-xs">
           <AlertCircle
             className="mx-auto h-9 w-9 text-ink-muted"
@@ -760,7 +760,7 @@ export function DocumentEditorPage() {
             <span>{t('documents:editor.backToLibrary')}</span>
           </Link>
         </div>
-      </AppShell>
+      </AppPage>
     );
   }
 
@@ -772,7 +772,7 @@ export function DocumentEditorPage() {
   const displayTitle = title.trim() || t('documents:untitled');
 
   return (
-    <AppShell fullBleed defaultSidebarCollapsed>
+    <AppPage fullBleed>
       {/* Interactive Editor UI (hidden when printing PDF) */}
       <div className="lk-no-print flex h-[calc(100dvh-3.5rem)] min-h-0 w-full flex-col gap-1.5 sm:h-[calc(100dvh-4rem-1.25rem)] sm:gap-2.5">
         {/* Top bar of editor */}
@@ -1321,6 +1321,6 @@ export function DocumentEditorPage() {
         }}
         onClose={() => setLeaveTargetUrl(null)}
       />
-    </AppShell>
+    </AppPage>
   );
 }

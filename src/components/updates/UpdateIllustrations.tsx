@@ -8,390 +8,113 @@ interface UpdateIllustrationProps {
   className?: string;
 }
 
-/**
- * Editorial monochrome SVG illustrations designed to sit directly on the
- * surface (no inner box/card). Gradients strictly fade the same `currentColor`
- * via opacity so they blend smoothly in light, dark, and high-contrast themes.
- */
-export function UpdateIllustration({
-  kind,
-  className = '',
-}: UpdateIllustrationProps) {
-  const uid = useId().replace(/:/g, '');
+function Star({ x, y, size }: { x: number; y: number; size: number }) {
+  return (
+    <path
+      d="M0-6C.65-2 2-.65 6 0C2 .65.65 2 0 6C-.65 2-2 .65-6 0C-2-.65-.65-2 0-6Z"
+      transform={`translate(${x} ${y}) scale(${size / 6})`}
+      fill="currentColor"
+      stroke="none"
+      opacity=".7"
+    />
+  );
+}
 
-  if (kind === 'd20') {
-    const auraId = `lk-d20-aura-${uid}`;
-    const topFacetId = `lk-d20-top-${uid}`;
-    const rightFacetId = `lk-d20-right-${uid}`;
-    const centerFacetId = `lk-d20-center-${uid}`;
-    const bottomFacetId = `lk-d20-bottom-${uid}`;
-    const fadeStrokeId = `lk-d20-stroke-${uid}`;
-
-    return (
-      <svg
-        viewBox="0 0 128 128"
-        fill="none"
-        aria-hidden="true"
-        className={`text-ink ${className}`}
-      >
-        <defs>
-          {/* Soft radial halo fading into transparency */}
-          <radialGradient id={auraId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.12" />
-            <stop offset="65%" stopColor="currentColor" stopOpacity="0.04" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </radialGradient>
-          {/* Facet opacity gradients (single color fading cleanly) */}
-          <linearGradient id={topFacetId} x1="20%" y1="0%" x2="80%" y2="100%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id={rightFacetId} x1="100%" y1="15%" x2="10%" y2="85%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.03" />
-          </linearGradient>
-          <linearGradient id={centerFacetId} x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.01" />
-          </linearGradient>
-          <linearGradient id={bottomFacetId} x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.04" />
-          </linearGradient>
-          <linearGradient id={fadeStrokeId} x1="15%" y1="10%" x2="85%" y2="95%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.92" />
-            <stop offset="70%" stopColor="currentColor" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.32" />
-          </linearGradient>
-        </defs>
-
-        {/* Subtle editorial halo */}
-        <circle cx="64" cy="64" r="54" fill={`url(#${auraId})`} />
-
-        {/* Subtle tilted D20 icosahedron with accurate geometry */}
-        <g transform="rotate(-7 64 64)">
-          {/* Outer regular hexagon vertices:
-              Top (64,14), TopRight (107.3,39), BottomRight (107.3,89),
-              Bottom (64,114), BottomLeft (20.7,89), TopLeft (20.7,39)
-              Inner equilateral triangle:
-              Top (64,34), BottomRight (90,79), BottomLeft (38,79) */}
-
-          {/* Soft 3D shading on selected facets */}
-          <polygon
-            points="64,14 20.7,39 64,34"
-            fill={`url(#${topFacetId})`}
-          />
-          <polygon
-            points="64,14 107.3,39 64,34"
-            fill={`url(#${rightFacetId})`}
-          />
-          <polygon
-            points="107.3,39 107.3,89 90,79"
-            fill={`url(#${rightFacetId})`}
-          />
-          <polygon
-            points="90,79 107.3,89 64,114"
-            fill={`url(#${bottomFacetId})`}
-          />
-          <polygon
-            points="38,79 90,79 64,114"
-            fill={`url(#${bottomFacetId})`}
-          />
-          <polygon
-            points="64,34 90,79 38,79"
-            fill={`url(#${centerFacetId})`}
-          />
-
-          {/* Outer contour with gentle fade toward the bottom-right */}
-          <polygon
-            points="64,14 107.3,39 107.3,89 64,114 20.7,89 20.7,39"
-            stroke={`url(#${fadeStrokeId})`}
-            strokeWidth="1.65"
-            strokeLinejoin="round"
-          />
-
-          {/* Inner facet lines */}
-          <g
-            stroke="currentColor"
-            strokeWidth="1.1"
-            strokeOpacity="0.45"
-            strokeLinejoin="round"
-          >
-            <polygon points="64,34 90,79 38,79" fill="none" strokeOpacity="0.65" />
-            <line x1="64" y1="14" x2="64" y2="34" />
-            <line x1="20.7" y1="39" x2="64" y2="34" />
-            <line x1="107.3" y1="39" x2="64" y2="34" />
-            <line x1="20.7" y1="39" x2="38" y2="79" />
-            <line x1="107.3" y1="39" x2="90" y2="79" />
-            <line x1="20.7" y1="89" x2="38" y2="79" />
-            <line x1="107.3" y1="89" x2="90" y2="79" />
-            <line x1="64" y1="114" x2="38" y2="79" />
-            <line x1="64" y1="114" x2="90" y2="79" />
-          </g>
-
-          {/* Natural 20 */}
-          <text
-            x="64"
-            y="69"
-            textAnchor="middle"
-            fill="currentColor"
-            fillOpacity="0.92"
-            fontFamily="var(--font-serif)"
-            fontSize="19"
-            fontWeight="600"
-            letterSpacing="-0.03em"
-          >
-            20
-          </text>
-        </g>
-
-        {/* Minimal celestial accents */}
-        <path
-          d="M17 24 C17.6 28 19 29.4 23 30 C19 30.6 17.6 32 17 36 C16.4 32 15 30.6 11 30 C15 29.4 16.4 28 17 24 Z"
-          fill="currentColor"
-          fillOpacity="0.55"
-        />
-        <path
-          d="M111 20 C111.4 22.8 112.2 23.6 115 24 C112.2 24.4 111.4 25.2 111 28 C110.6 25.2 109.8 24.4 107 24 C109.8 23.6 110.6 22.8 111 20 Z"
-          fill="currentColor"
-          fillOpacity="0.4"
-        />
-        <circle cx="110" cy="96" r="1.8" fill="currentColor" fillOpacity="0.32" />
-      </svg>
-    );
-  }
-
-  if (kind === 'sparkles') {
-    const auraId = `lk-sp-aura-${uid}`;
-    const moonId = `lk-sp-moon-${uid}`;
-    const starId = `lk-sp-star-${uid}`;
-
-    return (
-      <svg
-        viewBox="0 0 128 128"
-        fill="none"
-        aria-hidden="true"
-        className={`text-ink ${className}`}
-      >
-        <defs>
-          <radialGradient id={auraId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id={moonId} x1="20%" y1="10%" x2="80%" y2="90%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id={starId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.04" />
-          </linearGradient>
-        </defs>
-
-        <circle cx="64" cy="64" r="52" fill={`url(#${auraId})`} />
-
-        {/* Delicate crescent moon */}
-        <path
-          d="M57 22 C37 25 22 42 22 63 C22 86 41 104 64 104 C79 104 92 96 99 84 C91 88 82 90 73 88 C53 84 40 65 44 45 C46 35 51 27 57 22 Z"
-          fill={`url(#${moonId})`}
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeOpacity="0.72"
-          strokeLinejoin="round"
-        />
-
-        {/* Hero four-point star */}
-        <path
-          d="M84 26 C85.5 43 90 48 107 49.5 C90 51 85.5 56 84 73 C82.5 56 78 51 61 49.5 C78 48 82.5 43 84 26 Z"
-          fill={`url(#${starId})`}
-          stroke="currentColor"
-          strokeWidth="1.45"
-          strokeOpacity="0.85"
-          strokeLinejoin="round"
-        />
-
-        {/* Secondary stars */}
-        <path
-          d="M104 72 C104.6 76 106 77.4 110 78 C106 78.6 104.6 80 104 84 C103.4 80 102 78.6 98 78 C102 77.4 103.4 76 104 72 Z"
-          fill="currentColor"
-          fillOpacity="0.5"
-        />
-        <circle cx="66" cy="24" r="1.8" fill="currentColor" fillOpacity="0.4" />
-        <circle cx="32" cy="98" r="1.6" fill="currentColor" fillOpacity="0.3" />
-      </svg>
-    );
-  }
-
-  if (kind === 'cat-quill') {
-    const auraId = `lk-cq-aura-${uid}`;
-    const featherId = `lk-cq-feather-${uid}`;
-    const inkId = `lk-cq-ink-${uid}`;
-
-    return (
-      <svg
-        viewBox="0 0 128 128"
-        fill="none"
-        aria-hidden="true"
-        className={`text-ink ${className}`}
-      >
-        <defs>
-          <radialGradient id={auraId} cx="52%" cy="54%" r="50%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.11" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id={featherId} x1="88%" y1="10%" x2="20%" y2="85%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
-          </linearGradient>
-          <linearGradient id={inkId} x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.05" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.22" />
-          </linearGradient>
-        </defs>
-
-        <circle cx="64" cy="64" r="52" fill={`url(#${auraId})`} />
-
-        {/* Flowing literary quill */}
-        <path
-          d="M104 18 C82 21 62 36 52 62 C49 69 48 77 46 86 C57 81 69 73 80 62 C94 49 102 34 104 18 Z"
-          fill={`url(#${featherId})`}
-          stroke="currentColor"
-          strokeWidth="1.55"
-          strokeOpacity="0.82"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M101 21 C80 40 60 64 42 96"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeOpacity="0.85"
-          strokeLinecap="round"
-        />
-        <path
-          d="M84 36 L92 31 M73 49 L82 45 M62 63 L70 60"
-          stroke="currentColor"
-          strokeWidth="1"
-          strokeOpacity="0.4"
-          strokeLinecap="round"
-        />
-
-        {/* Minimalist cat silhouette curled near the nib */}
-        <path
-          d="M27 80 L30 71 L36 77 L46 77 L52 71 L55 80 C59 85 59 95 54 101 C50 105 45 107 41 107 C36 107 31 105 28 101 C23 95 23 85 27 80 Z"
-          fill={`url(#${inkId})`}
-          stroke="currentColor"
-          strokeWidth="1.55"
-          strokeOpacity="0.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M35 89 Q37 87 39 89 M43 89 Q45 87 47 89"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          strokeOpacity="0.75"
-        />
-        {/* Flourish line */}
-        <path
-          d="M55 104 C69 106 83 102 96 95"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeOpacity="0.35"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  // Default: 'potion'
-  const auraId = `lk-po-aura-${uid}`;
-  const liquidId = `lk-po-liquid-${uid}`;
-  const glassId = `lk-po-glass-${uid}`;
+export function UpdateIllustration({ kind, className = '' }: UpdateIllustrationProps) {
+  const id = useId();
+  const haloId = `lk-art-halo-${id}`;
+  const washId = `lk-art-wash-${id}`;
+  const shadeId = `lk-art-shade-${id}`;
+  const wash = `url(#${washId})`;
+  const shade = `url(#${shadeId})`;
 
   return (
     <svg
-      viewBox="0 0 128 128"
+      viewBox="0 0 160 136"
       fill="none"
       aria-hidden="true"
-      className={`text-ink ${className}`}
+      focusable="false"
+      className={`lk-update-illustration text-ink ${className}`}
     >
       <defs>
-        <radialGradient id={auraId} cx="50%" cy="56%" r="50%">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+        <radialGradient id={haloId}>
+          <stop stopColor="currentColor" stopOpacity=".14" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={liquidId} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0.04" />
+        <linearGradient id={washId} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="currentColor" stopOpacity=".16" />
+          <stop offset="1" stopColor="currentColor" stopOpacity=".02" />
         </linearGradient>
-        <linearGradient id={glassId} x1="20%" y1="0%" x2="80%" y2="100%">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+        <linearGradient id={shadeId} x1="1" y1="1" x2="0" y2="0">
+          <stop stopColor="currentColor" stopOpacity=".31" />
+          <stop offset="1" stopColor="currentColor" stopOpacity=".07" />
         </linearGradient>
       </defs>
 
-      <circle cx="64" cy="64" r="52" fill={`url(#${auraId})`} />
+      <ellipse cx="80" cy="68" rx="69" ry="63" fill={`url(#${haloId})`} />
+      <g className="lk-update-orbit" stroke="currentColor" strokeWidth=".7" opacity=".24">
+        <circle cx="80" cy="68" r="59" strokeDasharray="1 4" />
+        <path d="M12 68h8m120 0h8M80 2v5m0 122v5" />
+      </g>
 
-      {/* Cork & collar */}
-      <rect
-        x="55"
-        y="18"
-        width="18"
-        height="11"
-        rx="2.5"
-        fill="currentColor"
-        fillOpacity="0.15"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeOpacity="0.8"
-      />
-      <rect
-        x="50"
-        y="29"
-        width="28"
-        height="5"
-        rx="2.5"
-        fill="currentColor"
-        fillOpacity="0.08"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeOpacity="0.75"
-      />
+      <g stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        {kind === 'd20' && (
+          <>
+            {/* Face-on projection of a regular icosahedron. The inner
+                circumradius is the outer radius divided by the golden ratio. */}
+            <path d="M80 17 123.3 42 123.3 92 80 117 36.7 92 36.7 42Z" fill={wash} stroke="none" />
+            <path d="M80 17 123.3 42 80 36.1ZM123.3 42 123.3 92 106.76 82.45ZM80 36.1 123.3 42 106.76 82.45ZM106.76 82.45 123.3 92 80 117ZM53.24 82.45 106.76 82.45 80 117ZM53.24 82.45 80 117 36.7 92Z" fill={shade} stroke="none" />
+            <path d="M80 17 123.3 42 123.3 92 80 117 36.7 92 36.7 42Z" />
+            <path d="M80 36.1 106.76 82.45H53.24ZM80 36.1V17M36.7 42 80 36.1 123.3 42 106.76 82.45 123.3 92M106.76 82.45 80 117 53.24 82.45 36.7 92M53.24 82.45 36.7 42" strokeWidth="1.2" />
+            <text x="80" y="68" textAnchor="middle" dominantBaseline="central" fill="currentColor" stroke="none" fontFamily="var(--font-serif)" fontSize="24" fontWeight="600">20</text>
+            <Star x={24} y={35} size={6} />
+            <Star x={132} y={22} size={5} />
+            <Star x={136} y={103} size={4} />
+          </>
+        )}
 
-      {/* Round alchemy flask */}
-      <path
-        d="M55 34 V46 C40 50 30 63 30 78 C30 96 45 109 64 109 C83 109 98 96 98 78 C98 63 88 50 73 46 V34 Z"
-        fill={`url(#${glassId})`}
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeOpacity="0.82"
-        strokeLinejoin="round"
-      />
+        {kind === 'sparkles' && (
+          <>
+            <path d="M72 26a43 43 0 1 0 45 65A39 39 0 0 1 72 26Z" fill={wash} />
+            <path d="M46 57a35 35 0 0 0 39 51" strokeWidth="1" opacity=".65" />
+            <path d="M72 26a43 43 0 0 0 45 65 39 39 0 0 1-33 20 48 48 0 0 1-12-85Z" fill={shade} stroke="none" opacity=".65" />
+            <path d="M103 25c1.8 16 7 21.2 23 23-16 1.8-21.2 7-23 23-1.8-16-7-21.2-23-23 16-1.8 21.2-7 23-23Z" fill={shade} />
+            <path d="M103 36v24M91 48h24" strokeWidth=".8" opacity=".65" />
+            <Star x={76} y={74} size={5} />
+            <Star x={132} y={71} size={5} />
+            <Star x={31} y={33} size={4} />
+          </>
+        )}
 
-      {/* Liquid wave inside */}
-      <path
-        d="M35 74 C45 68 55 77 65 73 C74 69 84 71 93 75 C94 92 81 105 64 105 C47 105 34 92 35 74 Z"
-        fill={`url(#${liquidId})`}
-      />
+        {kind === 'cat-quill' && (
+          <>
+            <path d="M32 82 35 48q1-3 4-1l15 13a36 36 0 0 1 19 0l15-13q3-2 4 1l3 34c0 15-13 24-32 24S32 97 32 82Z" fill={wash} />
+            <path d="m41 57 9 9-10 7Zm45 0-9 9 10 7Z" fill={shade} strokeWidth="1" />
+            <path d="M44 81q4-4 8 0m23 0q4-4 8 0m-23 5h7l-3.5 3Zm3.5 3q-3 5-7 3m7-3q3 5 7 3M29 86l14 2m-12 7 13-3m40-4 13-2m-13 6 12 3" strokeWidth="1.15" />
+            <path d="M96 91c-5-16 0-36 10-48 8-9 18-14 29-16-2 14-6 24-14 34l-8 2 4 4c-5 7-13 16-21 24Z" fill={shade} />
+            <path d="M89 109c10-26 23-50 40-73M104 77l-2-13m10 1 12-8m-7-2v-9" strokeWidth="1.1" />
+            <Star x={30} y={34} size={5} />
+            <Star x={86} y={29} size={4} />
+            <Star x={127} y={93} size={5} />
+          </>
+        )}
 
-      {/* Specular glass arc + bubbles */}
-      <path
-        d="M42 66 C39 71 38 77 39 83"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeOpacity="0.35"
-        strokeLinecap="round"
-      />
-      <circle cx="55" cy="86" r="3" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.55" />
-      <circle cx="72" cy="82" r="2" fill="currentColor" fillOpacity="0.4" />
-      <circle cx="64" cy="58" r="1.7" fill="currentColor" fillOpacity="0.35" />
-
-      {/* Sparkle */}
-      <path
-        d="M98 28 C98.5 31.4 99.6 32.5 103 33 C99.6 33.5 98.5 34.6 98 38 C97.5 34.6 96.4 33.5 93 33 C96.4 32.5 97.5 31.4 98 28 Z"
-        fill="currentColor"
-        fillOpacity="0.48"
-      />
+        {kind === 'potion' && (
+          <>
+            <path d="M67 47v13c0 4-4 6-10 10-11 7-17 15-17 26 0 13 10 19 40 19s40-6 40-19c0-11-6-19-17-26-6-4-10-6-10-10V47Z" fill={wash} />
+            <path d="M42 87c12-9 22-8 38-2 15 5 26 5 37-1a28 28 0 0 1 3 12c0 13-10 19-40 19s-40-6-40-19c0-3 .7-6 2-9Z" fill={shade} />
+            <path d="M58 78c-5 4-8 8-9 13m4 12c4 3 9 4 15 5" strokeWidth="1" opacity=".75" />
+            <path d="m70 40-2-12q12-3 24 0l-2 12" fill={shade} />
+            <rect x="63" y="39" width="34" height="9" rx="3" fill="var(--color-surface)" />
+            <path d="m80 90 8 8-8 8-8-8Z" fill={wash} strokeWidth="1.2" />
+            <circle cx="89" cy="72" r="2.5" strokeWidth="1" />
+            <circle cx="77" cy="64" r="1.5" fill="currentColor" stroke="none" />
+            <Star x={43} y={57} size={6} />
+            <Star x={114} y={42} size={5} />
+            <Star x={129} y={67} size={4} />
+          </>
+        )}
+      </g>
     </svg>
   );
 }

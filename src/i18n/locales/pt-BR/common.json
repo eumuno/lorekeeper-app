@@ -1,13 +1,13 @@
 {
   "appName": "Lorekeeper",
-  "appTagline": "Seu refúgio pessoal para personagens, histórias e universos.",
-  "pageTitle": "Lorekeeper | Biblioteca Pessoal de Escrita e Worldbuilding",
+  "appTagline": "Um lugar pras suas histórias, seus personagens e os mundos onde eles vivem.",
+  "pageTitle": "Lorekeeper · Uma biblioteca pras suas histórias",
   "loading": "Carregando...",
   "language": {
     "label": "Idioma",
     "switcherAriaLabel": "Alterar idioma da interface",
     "current": "Idioma atual: {{language}}",
-    "syncWarning": "O idioma foi alterado localmente, mas não foi possível sincronizar com o seu perfil."
+    "syncWarning": "O idioma mudou neste aparelho. Não consegui salvar a preferência no seu perfil."
   },
   "theme": {
     "label": "Tema",
@@ -33,7 +33,7 @@
     "collapseSidebar": "Recolher barra lateral"
   },
   "search": {
-    "globalPlaceholder": "Buscar na biblioteca...",
+    "globalPlaceholder": "Buscar na biblioteca…",
     "globalAriaLabel": "Buscar documentos na sua biblioteca",
     "clearAriaLabel": "Limpar busca global",
     "openSearch": "Abrir busca",
@@ -47,13 +47,13 @@
     "greetingMorning": "Bom dia, {{username}}",
     "greetingAfternoon": "Boa tarde, {{username}}",
     "greetingEvening": "Boa noite, {{username}}",
-    "subtitle": "Sua biblioteca pessoal está pronta. A autenticação, a persistência de sessão e as preferências de idioma estão ativas.",
-    "accountCardTitle": "Conta e Sessão",
+    "subtitle": "Sua biblioteca está pronta pra quando bater vontade de escrever.",
+    "accountCardTitle": "Sua conta",
     "usernameLabel": "Nome de usuário",
     "languageLabel": "Idioma do perfil",
-    "memberSince": "Membro desde {{date}}",
-    "manageSettings": "Configurações da conta e senha",
-    "statusActive": "Conectado ao Supabase"
+    "memberSince": "Por aqui desde {{date}}",
+    "manageSettings": "Configurações da conta",
+    "statusActive": "Sessão ativa"
   },
   "configMissing": {
     "title": "Configuração do Supabase necessária",
@@ -79,7 +79,7 @@
   },
   "footer": {
     "copyright": "© {{years}} EuMuno",
-    "navAriaLabel": "Links institucionais e de suporte",
+    "navAriaLabel": "Informações e ajuda",
     "terms": "Termos e Condições",
     "privacy": "Política de Privacidade",
     "accessibility": "Acessibilidade",

@@ -23,7 +23,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CharacterAvatar } from '../components/characters/CharacterAvatar';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
-import { AppShell } from '../components/layout/AppShell';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useToast } from '../contexts/ToastContext';
@@ -320,7 +319,7 @@ export function CharactersPage() {
   }
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -897,6 +896,6 @@ export function CharactersPage() {
         onConfirm={() => void handleConfirmDelete()}
         onClose={() => setDeletingTarget(null)}
       />
-    </AppShell>
+    </>
   );
 }

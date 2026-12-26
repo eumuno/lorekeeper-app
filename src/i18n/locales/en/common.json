@@ -1,13 +1,13 @@
 {
   "appName": "Lorekeeper",
-  "appTagline": "Your personal sanctuary for characters, lore, and worlds.",
-  "pageTitle": "Lorekeeper | Personal Lore & Writing Library",
+  "appTagline": "A place for your stories, characters, and all the worlds they live in.",
+  "pageTitle": "Lorekeeper · A library for your stories",
   "loading": "Loading...",
   "language": {
     "label": "Language",
     "switcherAriaLabel": "Change interface language",
     "current": "Current language: {{language}}",
-    "syncWarning": "Language changed locally, but could not be synced to your profile."
+    "syncWarning": "The language changed here. I couldn't sync it with your profile."
   },
   "theme": {
     "label": "Theme",
@@ -33,7 +33,7 @@
     "collapseSidebar": "Collapse sidebar"
   },
   "search": {
-    "globalPlaceholder": "Search library...",
+    "globalPlaceholder": "Search your library…",
     "globalAriaLabel": "Search documents in your library",
     "clearAriaLabel": "Clear global search",
     "openSearch": "Open search",
@@ -47,13 +47,13 @@
     "greetingMorning": "Good morning, {{username}}",
     "greetingAfternoon": "Good afternoon, {{username}}",
     "greetingEvening": "Good evening, {{username}}",
-    "subtitle": "Your personal library is ready. Account authentication, session persistence, and language preferences are active.",
-    "accountCardTitle": "Account & Session",
+    "subtitle": "Your library is ready whenever you want to write.",
+    "accountCardTitle": "Your account",
     "usernameLabel": "Username",
     "languageLabel": "Profile language",
-    "memberSince": "Member since {{date}}",
-    "manageSettings": "Account settings & password",
-    "statusActive": "Connected to Supabase"
+    "memberSince": "Here since {{date}}",
+    "manageSettings": "Account settings",
+    "statusActive": "Signed in"
   },
   "configMissing": {
     "title": "Supabase configuration required",
@@ -79,7 +79,7 @@
   },
   "footer": {
     "copyright": "© {{years}} EuMuno",
-    "navAriaLabel": "Legal and support links",
+    "navAriaLabel": "Site information and help",
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
     "accessibility": "Accessibility",
