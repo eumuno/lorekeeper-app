@@ -57,6 +57,12 @@
     "includesDocuments": "All documents (.md) preserving raw Markdown & inline HTML",
     "includesCharacters": "All character sheets in JSON and readable Markdown, plus their reference images",
     "includesMetadata": "Folder hierarchy, tags, and relationships (metadata.json)",
-    "lastExported": "Last exported: {{time}}"
+    "scopeNote": "Includes active data saved on the server (documents, folders, tags, character sheets, and images). Items in the trash and older version history are not included.",
+    "partialTitle": "Partial backup completed",
+    "partialDescription_one": "Your ZIP was downloaded, but {{count}} character image couldn't be fetched. Details are listed in metadata.json and README.md.",
+    "partialDescription_other": "Your ZIP was downloaded, but {{count}} character images couldn't be fetched. Details are listed in metadata.json and README.md.",
+    "lastExported": "Last exported: {{time}}",
+    "lastExportedPartial_one": "Last exported (partial, {{count}} image omitted): {{time}}",
+    "lastExportedPartial_other": "Last exported (partial, {{count}} images omitted): {{time}}"
   }
 }

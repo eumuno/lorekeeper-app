@@ -1348,7 +1348,7 @@ export function DocumentsPage() {
         allowReplaceCurrent={false}
         onClose={() => setImportModalOpen(false)}
         onImport={async ({ title, content }) => {
-          if (!userId) return;
+          if (!userId) return false;
           try {
             const created = await createDocument(userId, {
               title,
@@ -1360,11 +1360,13 @@ export function DocumentsPage() {
             navigate(`/documents/${created.id}`, {
               state: { startInEditMode: true },
             });
+            return true;
           } catch (error) {
             showToast(
               t(`errors:${mapToErrorCode(error, 'document_save')}`),
               'error'
             );
+            return false;
           }
         }}
       />

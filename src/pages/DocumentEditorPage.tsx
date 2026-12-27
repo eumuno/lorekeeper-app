@@ -56,6 +56,7 @@ import {
 import { saveDocumentVersionSnapshot } from '../services/documentVersionService';
 import { buildFolderTree, flattenFolderTree } from '../services/folderService';
 import { setDocumentTags } from '../services/tagService';
+import type { AppErrorCode } from '../types/auth';
 import {
   TAG_COLOR_SWATCHES,
   type DocumentVersion,
@@ -90,8 +91,41 @@ interface EditorNavigationState {
   startInEditMode?: boolean;
 }
 
+interface DocumentSaveOptions {
+  manual?: boolean;
+  forceSnapshot?: boolean;
+  silentErrorToast?: boolean;
+}
+
+interface DocumentSaveResult {
+  ok: boolean;
+  errorCode?: AppErrorCode;
+}
+
+interface DocumentPrintSnapshot {
+  title: string;
+  html: string;
+  tagNames: string[];
+  exportedAt: string;
+}
+
 const AUTOSAVE_DEBOUNCE_MS = 1000;
+const LOCAL_DRAFT_DEBOUNCE_MS = 450;
 const AUTO_SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
+const PRINT_CLEANUP_FALLBACK_MS = 30_000;
+
+function waitForFrames(count: number): Promise<void> {
+  return new Promise((resolve) => {
+    const step = (remaining: number) => {
+      if (remaining <= 0) {
+        resolve();
+        return;
+      }
+      window.requestAnimationFrame(() => step(remaining - 1));
+    };
+    step(count);
+  });
+}
 
 export function DocumentEditorPage() {
   const { id } = useParams<{ id: string }>();
@@ -138,28 +172,49 @@ export function DocumentEditorPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [leaveTargetUrl, setLeaveTargetUrl] = useState<string | null>(null);
+  const [operationLocked, setOperationLocked] = useState(false);
+  const [printSnapshot, setPrintSnapshot] =
+    useState<DocumentPrintSnapshot | null>(null);
 
   const editorRef = useRef<MarkdownCodeEditorHandle | null>(null);
   const saveSeqRef = useRef(0);
+  const inFlightSaveRef = useRef<Promise<DocumentSaveResult> | null>(null);
+  const queuedSaveRef = useRef<DocumentSaveOptions | null>(null);
+  const queuedResolversRef = useRef<Array<(result: DocumentSaveResult) => void>>(
+    []
+  );
   const autosaveTimerRef = useRef<number | null>(null);
+  const localDraftTimerRef = useRef<number | null>(null);
   const lastSnapshotAtRef = useRef<number>(0);
 
   const latestValuesRef = useRef({ title, content, folderId });
-  useEffect(() => {
-    latestValuesRef.current = { title, content, folderId };
-  }, [title, content, folderId]);
+  latestValuesRef.current = { title, content, folderId };
 
   const docRef = useRef(doc);
-  useEffect(() => {
-    docRef.current = doc;
-  }, [doc]);
+  docRef.current = doc;
+
+  const isOnlineRef = useRef(isOnline);
+  isOnlineRef.current = isOnline;
 
   const tRef = useRef(t);
+  tRef.current = t;
+
   const showToastRef = useRef(showToast);
-  useEffect(() => {
-    tRef.current = t;
-    showToastRef.current = showToast;
-  }, [t, showToast]);
+  showToastRef.current = showToast;
+
+  const clearAutosaveTimer = useCallback(() => {
+    if (autosaveTimerRef.current !== null) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+  }, []);
+
+  const clearLocalDraftTimer = useCallback(() => {
+    if (localDraftTimerRef.current !== null) {
+      window.clearTimeout(localDraftTimerRef.current);
+      localDraftTimerRef.current = null;
+    }
+  }, []);
 
   // Watch desktop breakpoint cleanly
   useEffect(() => {
@@ -256,11 +311,17 @@ export function DocumentEditorPage() {
     if (!userId || !id) return;
     let active = true;
     editorRef.current?.closeSearch();
-    if (autosaveTimerRef.current !== null) {
-      window.clearTimeout(autosaveTimerRef.current);
-      autosaveTimerRef.current = null;
-    }
+    clearAutosaveTimer();
+    clearLocalDraftTimer();
     saveSeqRef.current += 1;
+    queuedSaveRef.current = null;
+    const staleResolvers = queuedResolversRef.current;
+    queuedResolversRef.current = [];
+    for (const resolve of staleResolvers) {
+      resolve({ ok: false });
+    }
+    setPrintSnapshot(null);
+    setOperationLocked(false);
     setLoading(true);
     setNotFound(false);
     setRecoverableDraft(null);
@@ -308,7 +369,7 @@ export function DocumentEditorPage() {
     return () => {
       active = false;
     };
-  }, [userId, id]);
+  }, [userId, id, clearAutosaveTimer, clearLocalDraftTimer]);
 
   const isDirty = useMemo(() => {
     if (!doc) return false;
@@ -321,24 +382,103 @@ export function DocumentEditorPage() {
 
   const isTrashed = Boolean(doc?.deleted_at);
 
-  // Persist temporary local draft whenever there are unsaved changes
-  useEffect(() => {
-    if (!userId || !doc || isTrashed) return;
-    if (isDirty) {
-      saveLocalDraft(userId, {
-        documentId: doc.id,
-        title,
-        content,
-        folderId,
-      });
-    }
-  }, [userId, doc, isTrashed, isDirty, title, content, folderId]);
+  // Debounced local draft safety net with immediate flush on hide/unload/unmount
+  const flushLocalDraft = useCallback(() => {
+    const currentDoc = docRef.current;
+    if (!userId || !currentDoc || currentDoc.deleted_at) return;
+    const latest = latestValuesRef.current;
+    const dirty =
+      latest.title !== currentDoc.title ||
+      latest.content !== currentDoc.content ||
+      latest.folderId !== currentDoc.folder_id;
+    if (!dirty) return;
 
-  // Core save function with race-condition protection (monotonic saveSeqRef)
+    saveLocalDraft(userId, {
+      documentId: currentDoc.id,
+      title: latest.title,
+      content: latest.content,
+      folderId: latest.folderId,
+    });
+  }, [userId]);
+
+  const flushLocalDraftRef = useRef(flushLocalDraft);
+  flushLocalDraftRef.current = flushLocalDraft;
+
+  useEffect(() => {
+    if (!userId || !doc || isTrashed || loading || !isDirty) return;
+    clearLocalDraftTimer();
+    localDraftTimerRef.current = window.setTimeout(() => {
+      localDraftTimerRef.current = null;
+      flushLocalDraft();
+    }, LOCAL_DRAFT_DEBOUNCE_MS);
+    return clearLocalDraftTimer;
+  }, [
+    userId,
+    doc,
+    isTrashed,
+    loading,
+    isDirty,
+    title,
+    content,
+    folderId,
+    clearLocalDraftTimer,
+    flushLocalDraft,
+  ]);
+
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.visibilityState !== 'hidden') return;
+      clearLocalDraftTimer();
+      flushLocalDraftRef.current();
+    }
+    function handlePageHide() {
+      clearLocalDraftTimer();
+      flushLocalDraftRef.current();
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [clearLocalDraftTimer]);
+
+  useEffect(() => {
+    return () => {
+      clearLocalDraftTimer();
+      flushLocalDraftRef.current();
+    };
+  }, [clearLocalDraftTimer]);
+
+  // Serialized save queue: only one write in flight at a time, always using latest refs
+  const performSaveRef = useRef<
+    (options?: DocumentSaveOptions) => Promise<DocumentSaveResult>
+  >(async () => ({ ok: false }));
+
   const performSave = useCallback(
-    async (options: { manual?: boolean; forceSnapshot?: boolean } = {}) => {
+    async (
+      options: DocumentSaveOptions = {}
+    ): Promise<DocumentSaveResult> => {
       const currentDoc = docRef.current;
-      if (!userId || !currentDoc || currentDoc.deleted_at) return;
+      if (!userId || !currentDoc || currentDoc.deleted_at) {
+        return { ok: false };
+      }
+
+      if (inFlightSaveRef.current) {
+        const queued = queuedSaveRef.current;
+        queuedSaveRef.current = {
+          manual: Boolean(queued?.manual || options.manual),
+          forceSnapshot: Boolean(queued?.forceSnapshot || options.forceSnapshot),
+          silentErrorToast: queued
+            ? Boolean(queued.silentErrorToast && options.silentErrorToast)
+            : Boolean(options.silentErrorToast),
+        };
+        return new Promise<DocumentSaveResult>((resolve) => {
+          queuedResolversRef.current.push(resolve);
+        });
+      }
+
+      clearAutosaveTimer();
 
       const payload = {
         title: latestValuesRef.current.title,
@@ -353,84 +493,118 @@ export function DocumentEditorPage() {
 
       if (!hasChanges && !options.forceSnapshot) {
         setSaveState('saved');
-        return;
-      }
-
-      if (autosaveTimerRef.current !== null) {
-        window.clearTimeout(autosaveTimerRef.current);
-        autosaveTimerRef.current = null;
+        return { ok: true };
       }
 
       const seq = ++saveSeqRef.current;
       setSaveState('saving');
 
-      try {
-        const updated = await updateDocument(userId, currentDoc.id, payload);
+      const run = (async (): Promise<DocumentSaveResult> => {
+        try {
+          const updated = await updateDocument(userId, currentDoc.id, payload);
 
-        // Always update stored server baseline if this response is still the latest
-        if (seq !== saveSeqRef.current) {
-          return;
+          if (seq !== saveSeqRef.current) {
+            return { ok: false };
+          }
+
+          docRef.current = docRef.current
+            ? { ...docRef.current, ...updated }
+            : null;
+          setDoc((prev) => (prev ? { ...prev, ...updated } : null));
+
+          // Only mark fully saved if user has not typed newer edits while in flight
+          const latest = latestValuesRef.current;
+          const stillMatches =
+            latest.title === payload.title &&
+            latest.content === payload.content &&
+            latest.folderId === payload.folder_id;
+
+          if (stillMatches) {
+            setSaveState('saved');
+            clearLocalDraft(userId, currentDoc.id);
+          } else {
+            setSaveState('unsaved');
+            if (!queuedSaveRef.current && isOnlineRef.current) {
+              queuedSaveRef.current = { manual: false };
+            }
+          }
+
+          bumpDataVersion();
+
+          // Create version snapshot on manual save or periodically during autosave
+          const now = Date.now();
+          const shouldSnapshot =
+            Boolean(options.manual) ||
+            Boolean(options.forceSnapshot) ||
+            now - lastSnapshotAtRef.current >= AUTO_SNAPSHOT_INTERVAL_MS;
+
+          if (shouldSnapshot) {
+            lastSnapshotAtRef.current = now;
+            void saveDocumentVersionSnapshot(
+              userId,
+              currentDoc.id,
+              payload.title,
+              payload.content
+            ).catch(() => {
+              // Snapshot failures should never interrupt primary document saving
+            });
+          }
+
+          if (options.manual) {
+            showToastRef.current(tRef.current('documents:toasts.saved'));
+          }
+
+          return { ok: true };
+        } catch (error) {
+          const code = mapToErrorCode(error, 'document_save');
+          if (seq === saveSeqRef.current) {
+            setSaveState('error');
+          }
+          if (options.manual && !options.silentErrorToast) {
+            showToastRef.current(tRef.current(`errors:${code}`), 'error');
+          }
+          return { ok: false, errorCode: code };
+        } finally {
+          inFlightSaveRef.current = null;
+          const queued = queuedSaveRef.current;
+          const resolvers = queuedResolversRef.current;
+          queuedSaveRef.current = null;
+          queuedResolversRef.current = [];
+
+          if (queued) {
+            if (seq === saveSeqRef.current) {
+              void performSaveRef.current(queued).then((nextResult) => {
+                for (const resolve of resolvers) {
+                  resolve(nextResult);
+                }
+              });
+            } else {
+              for (const resolve of resolvers) {
+                resolve({ ok: false });
+              }
+            }
+          }
         }
+      })();
 
-        setDoc((prev) => (prev ? { ...prev, ...updated } : null));
-
-        // Only mark fully saved if user has not typed newer edits while in flight
-        const latest = latestValuesRef.current;
-        const stillMatches =
-          latest.title === payload.title &&
-          latest.content === payload.content &&
-          latest.folderId === payload.folder_id;
-
-        if (stillMatches) {
-          setSaveState('saved');
-          clearLocalDraft(userId, currentDoc.id);
-        } else {
-          setSaveState('unsaved');
-        }
-
-        bumpDataVersion();
-
-        // Create version snapshot on manual save or periodically during autosave
-        const now = Date.now();
-        const shouldSnapshot =
-          Boolean(options.manual) ||
-          Boolean(options.forceSnapshot) ||
-          now - lastSnapshotAtRef.current >= AUTO_SNAPSHOT_INTERVAL_MS;
-
-        if (shouldSnapshot) {
-          lastSnapshotAtRef.current = now;
-          void saveDocumentVersionSnapshot(
-            userId,
-            currentDoc.id,
-            payload.title,
-            payload.content
-          ).catch(() => {
-            // Snapshot failures should never interrupt primary document saving
-          });
-        }
-
-        if (options.manual) {
-          showToastRef.current(tRef.current('documents:toasts.saved'));
-        }
-      } catch (error) {
-        if (seq !== saveSeqRef.current) {
-          return;
-        }
-        setSaveState('error');
-        if (options.manual) {
-          showToastRef.current(
-            tRef.current(`errors:${mapToErrorCode(error, 'document_save')}`),
-            'error'
-          );
-        }
-      }
+      inFlightSaveRef.current = run;
+      return run;
     },
-    [userId, bumpDataVersion]
+    [userId, bumpDataVersion, clearAutosaveTimer]
   );
+
+  performSaveRef.current = performSave;
+
+  const waitForPendingSaves = useCallback(async () => {
+    clearAutosaveTimer();
+    while (inFlightSaveRef.current) {
+      await inFlightSaveRef.current;
+    }
+  }, [clearAutosaveTimer]);
 
   // Debounced autosave (~1s after typing stops)
   useEffect(() => {
-    if (!doc || isTrashed || loading) return;
+    if (!doc || isTrashed || loading || operationLocked) return;
 
     if (!isDirty) {
       if (saveState === 'unsaved') {
@@ -447,35 +621,40 @@ export function DocumentEditorPage() {
       return;
     }
 
-    if (autosaveTimerRef.current !== null) {
-      window.clearTimeout(autosaveTimerRef.current);
-    }
+    clearAutosaveTimer();
 
     autosaveTimerRef.current = window.setTimeout(() => {
       autosaveTimerRef.current = null;
-      void performSave({ manual: false });
+      void performSaveRef.current({ manual: false });
     }, AUTOSAVE_DEBOUNCE_MS);
 
-    return () => {
-      if (autosaveTimerRef.current !== null) {
-        window.clearTimeout(autosaveTimerRef.current);
-        autosaveTimerRef.current = null;
-      }
-    };
+    return clearAutosaveTimer;
     // Intentionally excludes saveState so saving transitions don't re-trigger debounce
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, content, folderId, isDirty, isTrashed, loading, isOnline, performSave]);
+  }, [
+    title,
+    content,
+    folderId,
+    isDirty,
+    isTrashed,
+    loading,
+    operationLocked,
+    isOnline,
+    clearAutosaveTimer,
+  ]);
 
-  // Warn browser before closing tab with unsaved changes
+  // Warn browser before closing tab with unsaved changes (and flush local draft)
   useEffect(() => {
     if (!isDirty) return;
     function handleBeforeUnload(event: BeforeUnloadEvent) {
+      clearLocalDraftTimer();
+      flushLocalDraftRef.current();
       event.preventDefault();
       event.returnValue = '';
     }
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty]);
+  }, [isDirty, clearLocalDraftTimer]);
 
   // Global keyboard shortcut Ctrl+S / Cmd+S (works even outside CodeMirror focus)
   useEffect(() => {
@@ -524,64 +703,132 @@ export function DocumentEditorPage() {
     showToast(t('editor:draft.discardedToast'));
   }
 
-  async function handleRestoreVersion(version: DocumentVersion) {
-    if (!userId || !doc || isTrashed) return;
-    // Save safety snapshot of current state before restoring
-    await saveDocumentVersionSnapshot(userId, doc.id, title, content).catch(
-      () => undefined
-    );
-    setTitle(version.title);
-    setContent(version.content);
-    latestValuesRef.current = {
-      title: version.title,
-      content: version.content,
-      folderId,
-    };
-    await performSave({ manual: false, forceSnapshot: true });
-    showToast(t('editor:versions.restoredToast'));
+  async function handleRestoreVersion(
+    version: DocumentVersion
+  ): Promise<boolean> {
+    if (!userId || !docRef.current || isTrashed) return false;
+    setOperationLocked(true);
+    try {
+      await waitForPendingSaves();
+
+      const activeDoc = docRef.current;
+      if (!activeDoc || activeDoc.deleted_at) return false;
+
+      const before = latestValuesRef.current;
+      try {
+        await saveDocumentVersionSnapshot(
+          userId,
+          activeDoc.id,
+          before.title,
+          before.content
+        );
+      } catch {
+        showToast(t('editor:versions.restoreSnapshotError'), 'error');
+        return false;
+      }
+
+      latestValuesRef.current = {
+        title: version.title,
+        content: version.content,
+        folderId: before.folderId,
+      };
+      setTitle(version.title);
+      setContent(version.content);
+
+      const saveResult = await performSave({
+        manual: false,
+        forceSnapshot: true,
+        silentErrorToast: true,
+      });
+
+      if (!saveResult.ok) {
+        flushLocalDraft();
+        showToast(t('editor:versions.restoreCloudSaveError'), 'error');
+        return false;
+      }
+
+      showToast(t('editor:versions.restoredToast'));
+      return true;
+    } finally {
+      setOperationLocked(false);
+    }
   }
 
   async function handleImportMarkdown(payload: {
     destination: ImportDestination;
     title: string;
     content: string;
-  }) {
-    if (!userId || !doc) return;
+  }): Promise<boolean> {
+    if (!userId || !docRef.current) return false;
     if (payload.destination === 'new') {
       try {
         const created = await createDocument(userId, {
           title: payload.title,
           content: payload.content,
-          folderId,
+          folderId: latestValuesRef.current.folderId,
         });
         bumpDataVersion();
         showToast(t('export:import.createdToast'));
         navigate(`/documents/${created.id}`, {
           state: { startInEditMode: true },
         });
+        return true;
       } catch (error) {
         showToast(
           t(`errors:${mapToErrorCode(error, 'document_save')}`),
           'error'
         );
+        return false;
       }
-      return;
     }
 
-    // Replace current document (save safety snapshot first)
-    await saveDocumentVersionSnapshot(userId, doc.id, title, content).catch(
-      () => undefined
-    );
-    setTitle(payload.title);
-    setContent(payload.content);
-    latestValuesRef.current = {
-      title: payload.title,
-      content: payload.content,
-      folderId,
-    };
-    await performSave({ manual: false, forceSnapshot: true });
-    setPreferredMode('SPLIT');
-    showToast(t('export:import.replacedToast'));
+    // Replace current document (wait for pending saves and take safety snapshot first)
+    setOperationLocked(true);
+    try {
+      await waitForPendingSaves();
+
+      const activeDoc = docRef.current;
+      if (!activeDoc || activeDoc.deleted_at) return false;
+
+      const before = latestValuesRef.current;
+      try {
+        await saveDocumentVersionSnapshot(
+          userId,
+          activeDoc.id,
+          before.title,
+          before.content
+        );
+      } catch {
+        showToast(t('export:import.replaceSnapshotError'), 'error');
+        return false;
+      }
+
+      latestValuesRef.current = {
+        title: payload.title,
+        content: payload.content,
+        folderId: before.folderId,
+      };
+      setTitle(payload.title);
+      setContent(payload.content);
+
+      const saveResult = await performSave({
+        manual: false,
+        forceSnapshot: true,
+        silentErrorToast: true,
+      });
+
+      if (!saveResult.ok) {
+        flushLocalDraft();
+        showToast(t('export:import.replaceCloudSaveError'), 'error');
+        return false;
+      }
+
+      setPreferredMode('SPLIT');
+      showToast(t('export:import.replacedToast'));
+      return true;
+    } finally {
+      setOperationLocked(false);
+    }
   }
 
   function handleExportMarkdown() {
@@ -598,12 +845,54 @@ export function DocumentEditorPage() {
   }
 
   function handleExportPdf() {
-    try {
-      printDocumentAsPdf(title, t('export:markdown.defaultFilename'));
-    } catch {
-      showToast(t('export:pdf.exportFailed'), 'error');
-    }
+    const activeDoc = docRef.current;
+    if (!activeDoc) return;
+    const latest = latestValuesRef.current;
+    const currentTagNames = activeDoc.tag_ids
+      .map((tagId) => tagMap.get(tagId)?.name)
+      .filter((name): name is string => Boolean(name));
+
+    setPrintSnapshot({
+      title: latest.title.trim() || t('documents:untitled'),
+      html: renderSafeMarkdown(latest.content),
+      tagNames: currentTagNames,
+      exportedAt: new Date().toISOString(),
+    });
   }
+
+  useEffect(() => {
+    if (!printSnapshot) return;
+    let cancelled = false;
+    let fallbackTimer: number | null = null;
+
+    function cleanup() {
+      window.removeEventListener('afterprint', cleanup);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      setPrintSnapshot(null);
+    }
+
+    void (async () => {
+      await waitForFrames(2);
+      if (cancelled) return;
+      window.addEventListener('afterprint', cleanup);
+      fallbackTimer = window.setTimeout(cleanup, PRINT_CLEANUP_FALLBACK_MS);
+      try {
+        printDocumentAsPdf(
+          printSnapshot.title,
+          tRef.current('export:markdown.defaultFilename')
+        );
+      } catch {
+        showToastRef.current(tRef.current('export:pdf.exportFailed'), 'error');
+        cleanup();
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('afterprint', cleanup);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+    };
+  }, [printSnapshot]);
 
   async function handleToggleFavorite() {
     if (!user || !doc) return;
@@ -717,8 +1006,6 @@ export function DocumentEditorPage() {
       setLeaveTargetUrl(backUrl);
     }
   }
-
-  const printHtml = useMemo(() => renderSafeMarkdown(content), [content]);
 
   if (loading) {
     return (
@@ -996,7 +1283,7 @@ export function DocumentEditorPage() {
           {/* Title input */}
           <input
             type="text"
-            disabled={isTrashed}
+            disabled={isTrashed || operationLocked}
             maxLength={DOCUMENT_TITLE_MAX_LENGTH}
             value={title}
             onChange={(event) => setTitle(limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH))}
@@ -1158,7 +1445,7 @@ export function DocumentEditorPage() {
                 value={content}
                 onChange={setContent}
                 onManualSave={handleManualSave}
-                readOnly={isTrashed}
+                readOnly={isTrashed || operationLocked}
                 className="h-full min-h-0"
               />
             </div>
@@ -1197,30 +1484,35 @@ export function DocumentEditorPage() {
         </article>
       </div>
 
-      {/* Dedicated Print / PDF Export Sheet (uses latest live content, including unsaved edits) */}
-      <section className="lk-print-sheet" lang={activeLanguage}>
-        <header className="lk-print-header">
-          <h1 className="lk-print-title">{displayTitle}</h1>
-          <div className="lk-print-meta">
-            <span>
-              {t('export:pdf.updatedAt', {
-                date: formatDateTime(new Date().toISOString(), activeLanguage),
-              })}
-            </span>
-            {docTags.length > 0 && (
-              <span>· {docTags.map((tag) => tag.name).join(', ')}</span>
-            )}
-          </div>
-        </header>
-        <div
-          className="lk-markdown-preview"
-          dangerouslySetInnerHTML={{ __html: printHtml }}
-        />
-        <footer className="lk-print-footer">
-          <span>{t('export:pdf.exportedFrom')}</span>
-          <span>{displayTitle}</span>
-        </footer>
-      </section>
+      {/* On-demand Print / PDF Export Sheet (mounted only while printing) */}
+      {printSnapshot && (
+        <section className="lk-print-sheet" lang={activeLanguage}>
+          <header className="lk-print-header">
+            <h1 className="lk-print-title">{printSnapshot.title}</h1>
+            <div className="lk-print-meta">
+              <span>
+                {t('export:pdf.updatedAt', {
+                  date: formatDateTime(
+                    printSnapshot.exportedAt,
+                    activeLanguage
+                  ),
+                })}
+              </span>
+              {printSnapshot.tagNames.length > 0 && (
+                <span>· {printSnapshot.tagNames.join(', ')}</span>
+              )}
+            </div>
+          </header>
+          <div
+            className="lk-markdown-preview"
+            dangerouslySetInnerHTML={{ __html: printSnapshot.html }}
+          />
+          <footer className="lk-print-footer">
+            <span>{t('export:pdf.exportedFrom')}</span>
+            <span>{printSnapshot.title}</span>
+          </footer>
+        </section>
+      )}
 
       {/* Modals */}
       <DocumentTagsModal

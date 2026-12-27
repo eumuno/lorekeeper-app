@@ -29,12 +29,15 @@
     "overwriteConfirmAction": "Substituir documento",
     "createdToast": "Arquivo Markdown importado como novo documento.",
     "replacedToast": "Documento atual substituído pelo Markdown importado.",
+    "replaceSnapshotError": "Não consegui salvar uma cópia de segurança do texto atual, então o documento não foi substituído. Confira sua conexão e tente de novo.",
+    "replaceCloudSaveError": "O texto importado foi aplicado no editor, mas ainda não pôde ser salvo na nuvem. Tente novamente antes de fechar.",
     "errors": {
       "invalidType": "Selecione um arquivo .md ou .markdown válido.",
       "emptyFile": "O arquivo está vazio. Escolha um que tenha texto em Markdown.",
       "tooLarge": "Este arquivo é muito grande (máximo de 5 MB).",
       "readFailed": "Não foi possível ler este arquivo. Verifique se é um arquivo de texto UTF-8 válido.",
-      "binaryFile": "Este arquivo não parece ser texto Markdown UTF-8 simples."
+      "binaryFile": "Este arquivo não parece ser texto Markdown UTF-8 simples.",
+      "invalidEncoding": "Este arquivo não está em UTF-8 válido. Salve o arquivo com codificação UTF-8 e tente importar de novo."
     }
   },
   "markdown": {
@@ -53,21 +56,30 @@
     "exporting": "Preparando backup...",
     "progressFetching": "Carregando dados da biblioteca...",
     "progressDocuments": "Reunindo seus documentos…",
+    "progressImages": "Baixando imagens dos personagens…",
+    "progressImagesCount": "Baixando imagens ({{completed}} de {{total}})…",
     "progressCharacters": "Reunindo suas fichas…",
     "progressCompressing": "Gerando arquivo ZIP...",
     "successToast": "Backup baixado com {{documents}} documentos e {{characters}} personagens.",
+    "partialToast_one": "Backup parcial baixado: {{count}} imagem de personagem ficou de fora.",
+    "partialToast_other": "Backup parcial baixado: {{count}} imagens de personagens ficaram de fora.",
     "emptyLibrary": "Sua biblioteca está vazia. O ZIP inclui o catálogo da biblioteca.",
     "readmeTitle": "Backup da Biblioteca Lorekeeper",
     "readmeIntro": "Guarde este ZIP para ter uma cópia da sua biblioteca do Lorekeeper.",
     "readmeExportedAt": "Exportado em",
     "readmeAccount": "Conta",
     "readmeFormatVersion": "Versão do formato de backup",
+    "readmeScopeTitle": "O que este backup cobre",
+    "readmeScopeNote": "Este arquivo reúne os dados ativos salvos no servidor: documentos, pastas, tags, fichas e imagens de referência dos personagens. Itens na lixeira, rascunhos locais não salvos e o histórico antigo de versões não entram no ZIP.",
     "readmeStructureTitle": "Estrutura do Backup",
     "readmeStructureDocs": "documents/: Todos os documentos em formato .md preservando o Markdown bruto e HTML inline, organizados conforme a estrutura de pastas.",
     "readmeStructureCharsJson": "characters/json/: Arquivos JSON estruturados de todas as fichas de personagens (chaves técnicas independentes de idioma).",
     "readmeStructureCharsMd": "characters/markdown/: Fichas de personagens em Markdown legível.",
     "readmeStructureCharsImages": "characters/images/: Imagens de referência privadas dos personagens que possuem imagem anexada.",
     "readmeStructureMetadata": "metadata.json: Catálogo independente de idioma contendo pastas, tags, documentos, personagens e vínculos para reorganização ou restauração futura.",
+    "readmePartialTitle": "Imagens omitidas (Backup parcial)",
+    "readmePartialIntro_one": "{{count}} imagem de personagem não pôde ser baixada durante a exportação e ficou fora deste arquivo:",
+    "readmePartialIntro_other": "{{count}} imagens de personagens não puderam ser baixadas durante a exportação e ficaram fora deste arquivo:",
     "readmePrivacyNote": "Nota de privacidade: As imagens de referência dos personagens são baixadas pela sua sessão autenticada e incluídas localmente em characters/images/. Elas nunca são expostas publicamente."
   }
 }

@@ -57,6 +57,12 @@
     "includesDocuments": "Todos os documentos (.md) preservando Markdown bruto e HTML inline",
     "includesCharacters": "Todas as fichas de personagens em JSON, em Markdown legível e suas imagens de referência",
     "includesMetadata": "Hierarquia de pastas, tags e vínculos (metadata.json)",
-    "lastExported": "Último backup: {{time}}"
+    "scopeNote": "Reúne os dados ativos salvos no servidor (documentos, pastas, tags, fichas e imagens). Itens na lixeira e o histórico de versões não entram no backup.",
+    "partialTitle": "Backup parcial concluído",
+    "partialDescription_one": "O arquivo ZIP foi baixado, mas {{count}} imagem de personagem ficou de fora. A lista completa está em metadata.json e no README.md.",
+    "partialDescription_other": "O arquivo ZIP foi baixado, mas {{count}} imagens de personagens ficaram de fora. A lista completa está em metadata.json e no README.md.",
+    "lastExported": "Último backup: {{time}}",
+    "lastExportedPartial_one": "Último backup (parcial, {{count}} imagem omitida): {{time}}",
+    "lastExportedPartial_other": "Último backup (parcial, {{count}} imagens omitidas): {{time}}"
   }
 }

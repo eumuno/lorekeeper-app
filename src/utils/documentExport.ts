@@ -7,6 +7,7 @@ export type MarkdownImportErrorCode =
   | 'emptyFile'
   | 'tooLarge'
   | 'binaryFile'
+  | 'invalidEncoding'
   | 'readFailed';
 
 export interface ParsedMarkdownFile {
@@ -18,10 +19,23 @@ export interface ParsedMarkdownFile {
 
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024; // 5 MB
 const MARKDOWN_EXT_PATTERN = /\.(?:md|markdown)$/i;
+const WINDOWS_RESERVED_NAME_PATTERN =
+  /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
+function guardWindowsReservedName(name: string): string {
+  const firstDot = name.indexOf('.');
+  const stem = (firstDot === -1 ? name : name.slice(0, firstDot)).trim();
+  const rest = firstDot === -1 ? '' : name.slice(firstDot);
+  if (WINDOWS_RESERVED_NAME_PATTERN.test(stem)) {
+    return `${stem}-file${rest}`.slice(0, 120);
+  }
+  return name;
+}
 
 /**
  * Sanitizes a document title into a safe cross-platform filename while
- * preserving accents and Unicode letters whenever possible.
+ * preserving accents and Unicode letters whenever possible and avoiding
+ * Windows reserved device names (e.g. CON, PRN, AUX, NUL, COM1-9, LPT1-9).
  */
 export function sanitizeFilename(rawTitle: string, fallback: string): string {
   const cleaned = rawTitle
@@ -33,7 +47,7 @@ export function sanitizeFilename(rawTitle: string, fallback: string): string {
     .trim()
     .slice(0, 120);
 
-  return cleaned || fallback;
+  return guardWindowsReservedName(cleaned || fallback);
 }
 
 /**
@@ -143,10 +157,10 @@ export async function readMarkdownFile(file: File): Promise<ParsedMarkdownFile> 
 
   let decoded: string;
   try {
-    const decoder = new TextDecoder('utf-8', { fatal: false });
+    const decoder = new TextDecoder('utf-8', { fatal: true });
     decoded = decoder.decode(bytes);
   } catch {
-    throw new MarkdownImportError('readFailed');
+    throw new MarkdownImportError('invalidEncoding');
   }
 
   // Strip optional UTF-8 BOM only; preserve all Markdown and inline HTML verbatim

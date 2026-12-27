@@ -130,6 +130,8 @@
     "restoredToast": "Previous version restored.",
     "untitledVersion": "Untitled document",
     "loadError": "Could not load version history.",
-    "saveError": "Couldn't save this version."
+    "saveError": "Couldn't save this version.",
+    "restoreSnapshotError": "Couldn't save a safety copy of your current text, so the version wasn't restored. Check your connection and try again.",
+    "restoreCloudSaveError": "The version was loaded into the editor, but couldn't be saved to the cloud yet. Keep this window open or try again."
   }
 }

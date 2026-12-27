@@ -130,6 +130,8 @@
     "restoredToast": "Versão anterior restaurada.",
     "untitledVersion": "Documento sem título",
     "loadError": "Não foi possível carregar o histórico de versões.",
-    "saveError": "Não consegui guardar esta versão."
+    "saveError": "Não consegui guardar esta versão.",
+    "restoreSnapshotError": "Não consegui salvar uma cópia de segurança do texto atual, então a versão não foi restaurada. Confira sua conexão e tente de novo.",
+    "restoreCloudSaveError": "A versão foi aplicada no editor, mas ainda não pôde ser salva na nuvem. Tente novamente antes de fechar."
   }
 }
