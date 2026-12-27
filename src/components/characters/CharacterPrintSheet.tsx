@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../contexts/AuthContext';
 import type { SupportedLanguage } from '../../i18n/languages';
 import { getSignedCharacterAvatarUrl } from '../../services/storageService';
 import {
@@ -45,6 +46,7 @@ export function CharacterPrintSheet({
   language,
 }: CharacterPrintSheetProps) {
   const { t } = useTranslation(['characters', 'export']);
+  const { user } = useAuth();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,13 +55,13 @@ export function CharacterPrintSheet({
       return;
     }
     let cancelled = false;
-    void getSignedCharacterAvatarUrl(avatarPath).then((url) => {
+    void getSignedCharacterAvatarUrl(avatarPath, user?.id).then((url) => {
       if (!cancelled) setSignedUrl(url);
     });
     return () => {
       cancelled = true;
     };
-  }, [avatarPath, localPreviewUrl]);
+  }, [avatarPath, localPreviewUrl, user?.id]);
 
   const imageUrl = localPreviewUrl || signedUrl;
   const displayName = draft.full_name.trim() || t('characters:unnamed');

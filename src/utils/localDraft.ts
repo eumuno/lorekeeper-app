@@ -9,9 +9,52 @@ export interface LocalDocumentDraft {
 }
 
 const DRAFT_PREFIX = 'lorekeeper_draft_v1';
+const CHARACTER_DRAFT_PREFIX = 'lorekeeper_character_draft_v1';
 
 function getDraftKey(userId: string, documentId: string): string {
   return `${DRAFT_PREFIX}:${userId}:${documentId}`;
+}
+
+function getUserDraftKeys(userId: string): string[] {
+  const keys: string[] = [];
+  const docPrefix = `${DRAFT_PREFIX}:${userId}:`;
+  const charPrefix = `${CHARACTER_DRAFT_PREFIX}:${userId}:`;
+
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && (key.startsWith(docPrefix) || key.startsWith(charPrefix))) {
+        keys.push(key);
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  return keys;
+}
+
+/**
+ * Returns how many local drafts (documents and character sheets) are saved
+ * in localStorage for the given user.
+ */
+export function countUserLocalDrafts(userId: string): number {
+  return getUserDraftKeys(userId).length;
+}
+
+/**
+ * Removes all local drafts (documents and character sheets) saved in
+ * localStorage for the given user.
+ */
+export function clearAllUserLocalDrafts(userId: string): void {
+  const keys = getUserDraftKeys(userId);
+  try {
+    for (const key of keys) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function saveLocalDraft(

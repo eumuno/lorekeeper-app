@@ -23,13 +23,17 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
 import { useToast } from '../../contexts/ToastContext';
-import { clearSignedUrlCache } from '../../services/storageService';
 import { createDocument } from '../../services/documentService';
 import type { Folder } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
+import {
+  clearAllUserLocalDrafts,
+  countUserLocalDrafts,
+} from '../../utils/localDraft';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { MarkdownGuidePrompt } from '../common/MarkdownGuidePrompt';
+import { SignOutDraftsDialog } from '../common/SignOutDraftsDialog';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { WhatsNewModal } from '../updates/WhatsNewModal';
 import { FolderModal } from '../library/FolderModal';
@@ -67,6 +71,7 @@ export function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutDraftCount, setSignOutDraftCount] = useState<number | null>(null);
   const [creatingDoc, setCreatingDoc] = useState(false);
 
   const isDocumentsPage = location.pathname === '/documents';
@@ -180,15 +185,30 @@ export function AppShell() {
     }
   }
 
-  async function handleSignOut() {
+  async function performSignOut(clearDrafts: boolean) {
     setSigningOut(true);
     try {
-      clearSignedUrlCache();
+      if (clearDrafts && user) {
+        clearAllUserLocalDrafts(user.id);
+      }
+      setSignOutDraftCount(null);
       await signOut();
       navigate('/login', { replace: true });
     } finally {
       setSigningOut(false);
     }
+  }
+
+  function handleSignOutClick() {
+    if (signingOut) return;
+    if (user) {
+      const draftCount = countUserLocalDrafts(user.id);
+      if (draftCount > 0) {
+        setSignOutDraftCount(draftCount);
+        return;
+      }
+    }
+    void performSignOut(false);
   }
 
   return (
@@ -350,7 +370,7 @@ export function AppShell() {
               <button
                 type="button"
                 disabled={signingOut}
-                onClick={() => void handleSignOut()}
+                onClick={handleSignOutClick}
                 aria-label={t('common:nav.signOut')}
                 title={t('common:nav.signOut')}
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
@@ -440,6 +460,15 @@ export function AppShell() {
         onClose={() =>
           setFolderModalState((prev) => ({ ...prev, open: false }))
         }
+      />
+
+      <SignOutDraftsDialog
+        open={signOutDraftCount !== null}
+        draftCount={signOutDraftCount ?? 0}
+        busy={signingOut}
+        onKeepAndSignOut={() => performSignOut(false)}
+        onClearAndSignOut={() => performSignOut(true)}
+        onClose={() => setSignOutDraftCount(null)}
       />
 
       <ConfirmDialog

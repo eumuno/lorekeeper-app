@@ -32,9 +32,16 @@
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Recolher barra lateral"
   },
+  "signOutDrafts": {
+    "title": "Rascunhos locais neste aparelho",
+    "description_one": "Você tem {{count}} rascunho local salvo neste navegador. Em um aparelho compartilhado, você pode apagar os rascunhos locais ao sair.",
+    "description_other": "Você tem {{count}} rascunhos locais salvos neste navegador. Em um aparelho compartilhado, você pode apagar os rascunhos locais ao sair.",
+    "keepAndSignOut": "Manter rascunhos e sair",
+    "clearAndSignOut": "Apagar rascunhos e sair"
+  },
   "search": {
-    "globalPlaceholder": "Buscar na biblioteca…",
-    "globalAriaLabel": "Buscar documentos na sua biblioteca",
+    "globalPlaceholder": "Buscar documentos…",
+    "globalAriaLabel": "Buscar documentos…",
     "clearAriaLabel": "Limpar busca global",
     "openSearch": "Abrir busca",
     "closeSearch": "Fechar busca"

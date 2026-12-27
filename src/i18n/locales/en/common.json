@@ -32,9 +32,16 @@
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar"
   },
+  "signOutDrafts": {
+    "title": "Local drafts on this device",
+    "description_one": "You have {{count}} local draft saved in this browser. On a shared device, you can clear local drafts as you sign out.",
+    "description_other": "You have {{count}} local drafts saved in this browser. On a shared device, you can clear local drafts as you sign out.",
+    "keepAndSignOut": "Keep drafts & sign out",
+    "clearAndSignOut": "Clear drafts & sign out"
+  },
   "search": {
-    "globalPlaceholder": "Search your library…",
-    "globalAriaLabel": "Search documents in your library",
+    "globalPlaceholder": "Search documents…",
+    "globalAriaLabel": "Search documents…",
     "clearAriaLabel": "Clear global search",
     "openSearch": "Open search",
     "closeSearch": "Close search"

@@ -543,7 +543,7 @@ export function DocumentsPage() {
                 disabled={tabCounts.trash === 0 || emptyTrashBusy}
                 type="button"
                 onClick={() => setEmptyTrashConfirmOpen(true)}
-                className="inline-flex items-center gap-2 rounded-lg bg-danger px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:px-4 sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-lg bg-danger px-3.5 py-2 text-xs font-medium text-danger-fg transition-opacity hover:opacity-90 disabled:opacity-50 sm:px-4 sm:text-sm"
               >
                 <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{t('documents:actions.emptyTrash')}</span>

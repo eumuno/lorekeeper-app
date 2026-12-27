@@ -26,7 +26,7 @@
       "isolationTitle": "2. Sua biblioteca é privada",
       "isolationBody": "O Supabase guarda seus documentos, pastas, tags, histórico de versões, fichas e imagens enviadas. O acesso fica restrito à sua conta por regras de segurança por registro (RLS) e armazenamento privado de arquivos. Os pedidos de acesso exigem login e duram pouco tempo.",
       "localStorageTitle": "3. O que fica no seu navegador",
-      "localStorageBody": "O Lorekeeper usa o armazenamento do navegador (localStorage) pra lembrar seu tema, idioma, contraste, tamanho do texto e estado da barra lateral. Também guarda rascunhos temporários pra proteger sua escrita se você recarregar a página sem querer.",
+      "localStorageBody": "O Lorekeeper usa o armazenamento do navegador (localStorage) pra lembrar seu tema, idioma, contraste, tamanho do texto e estado da barra lateral, além de guardar rascunhos temporários de documentos e fichas caso você recarregue a página sem querer. Ao entrar, sua sessão também permanece ativa neste navegador (“lembrar este dispositivo”) até você sair. Se estiver em um aparelho compartilhado ou público, lembre-se de sair ao terminar e escolher apagar os rascunhos locais pra não deixar nada salvo.",
       "noTrackingTitle": "4. Anúncios e rastreamento",
       "noTrackingBody": "Sua biblioteca continua privada. O Lorekeeper não exibe anúncios nem usa pixels de marketing, rastreadores de comportamento ou cookies de terceiros."
     }

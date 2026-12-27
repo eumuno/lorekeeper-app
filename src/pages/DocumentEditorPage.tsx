@@ -808,7 +808,7 @@ export function DocumentEditorPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteDialogOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-danger px-3.5 py-1.5 text-xs font-medium text-white hover:opacity-90 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-danger px-3.5 py-1.5 text-xs font-medium text-danger-fg hover:opacity-90 sm:text-sm"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                   <span>{t('documents:actions.deletePermanently')}</span>
@@ -1002,7 +1002,7 @@ export function DocumentEditorPage() {
             onChange={(event) => setTitle(limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH))}
             placeholder={t('documents:editor.titlePlaceholder')}
             aria-label={t('documents:editor.titleAriaLabel')}
-            className="w-full shrink-0 border-none bg-transparent font-serif text-lg font-semibold tracking-tight text-ink placeholder:text-ink-muted/50 focus:outline-none disabled:opacity-70 sm:text-2xl"
+            className="w-full shrink-0 rounded-lg border-none bg-transparent px-1.5 -mx-1.5 font-serif text-lg font-semibold tracking-tight text-ink placeholder:text-ink-muted/50 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-70 sm:text-2xl"
           />
 
           {/* Metadata & View Mode Switcher Row */}
