@@ -20,7 +20,20 @@ export type BackupProgressStage =
   | 'fetching'
   | 'documents'
   | 'characters'
+  | 'images'
   | 'compressing';
+
+export interface BackupProgress {
+  stage: BackupProgressStage;
+  completed?: number;
+  total?: number;
+}
+
+export interface FailedBackupImage {
+  characterId: string;
+  characterName: string;
+  storagePath: string;
+}
 
 export interface BackupExportResult {
   fileName: string;
@@ -29,9 +42,13 @@ export interface BackupExportResult {
   folderCount: number;
   tagCount: number;
   imageCount: number;
+  failedImages: FailedBackupImage[];
+  isPartial: boolean;
 }
 
-const BACKUP_FORMAT_VERSION = '1.1';
+const BACKUP_FORMAT_VERSION = '1.2';
+const PAGE_SIZE = 500;
+const AVATAR_DOWNLOAD_CONCURRENCY = 4;
 
 const MIME_TO_EXT: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -57,6 +74,52 @@ function requireSupabase() {
     throw new AuthServiceError('supabase_not_configured');
   }
   return supabase;
+}
+
+async function fetchAllPages<T>(
+  fetchPage: (
+    from: number,
+    to: number
+  ) => PromiseLike<{ data: T[] | null; error: unknown }>
+): Promise<T[]> {
+  const allRows: T[] = [];
+  let from = 0;
+
+  while (true) {
+    const to = from + PAGE_SIZE - 1;
+    const { data, error } = await fetchPage(from, to);
+    if (error) {
+      throw new AuthServiceError(mapToErrorCode(error, 'backup_export'));
+    }
+    const page = (data ?? []) as T[];
+    allRows.push(...page);
+    if (page.length < PAGE_SIZE) {
+      break;
+    }
+    from += PAGE_SIZE;
+  }
+
+  return allRows;
+}
+
+async function runWithConcurrency<T>(
+  items: T[],
+  limit: number,
+  worker: (item: T, index: number) => Promise<void>
+): Promise<void> {
+  if (items.length === 0) return;
+  let nextIndex = 0;
+  const workerCount = Math.min(limit, items.length);
+
+  async function runWorker() {
+    while (nextIndex < items.length) {
+      const currentIndex = nextIndex;
+      nextIndex += 1;
+      await worker(items[currentIndex], currentIndex);
+    }
+  }
+
+  await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
 }
 
 function buildFolderPathSegments(
@@ -186,12 +249,13 @@ function renderCharacterMarkdown(
 function buildBackupReadme(
   username: string,
   exportedAtIso: string,
-  language: SupportedLanguage
+  language: SupportedLanguage,
+  failedImages: FailedBackupImage[]
 ): string {
   const t = i18n.getFixedT(language, 'export');
   const formattedDate = formatDateTime(exportedAtIso, language);
 
-  return [
+  const lines = [
     `# ${t('backup.readmeTitle')}`,
     '',
     t('backup.readmeIntro'),
@@ -199,6 +263,10 @@ function buildBackupReadme(
     `- **${t('backup.readmeExportedAt')}:** ${formattedDate} (${exportedAtIso})`,
     `- **${t('backup.readmeAccount')}:** @${username || 'lorekeeper'}`,
     `- **${t('backup.readmeFormatVersion')}:** ${BACKUP_FORMAT_VERSION}`,
+    '',
+    `## ${t('backup.readmeScopeTitle')}`,
+    '',
+    t('backup.readmeScopeNote'),
     '',
     `## ${t('backup.readmeStructureTitle')}`,
     '',
@@ -208,9 +276,25 @@ function buildBackupReadme(
     `- \`${t('backup.readmeStructureCharsImages')}\``,
     `- \`${t('backup.readmeStructureMetadata')}\``,
     '',
-    `> ${t('backup.readmePrivacyNote')}`,
-    '',
-  ].join('\n');
+  ];
+
+  if (failedImages.length > 0) {
+    lines.push(`## ${t('backup.readmePartialTitle')}`);
+    lines.push('');
+    lines.push(
+      t('backup.readmePartialIntro', { count: failedImages.length })
+    );
+    lines.push('');
+    for (const item of failedImages) {
+      lines.push(`- ${item.characterName} (\`${item.storagePath}\`)`);
+    }
+    lines.push('');
+  }
+
+  lines.push(`> ${t('backup.readmePrivacyNote')}`);
+  lines.push('');
+
+  return lines.join('\n');
 }
 
 function triggerBlobDownload(blob: Blob, fileName: string): void {
@@ -231,79 +315,80 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
 export async function exportFullLibraryBackup(
   userId: string,
   username: string,
-  onProgress?: (stage: BackupProgressStage) => void
+  onProgress?: (progress: BackupProgress) => void
 ): Promise<BackupExportResult> {
   const client = requireSupabase();
   const activeLanguage = getActiveLanguage();
   const exportedAtIso = new Date().toISOString();
 
-  onProgress?.('fetching');
+  onProgress?.({ stage: 'fetching' });
 
   const [
-    foldersRes,
-    tagsRes,
-    documentsRes,
-    docTagsRes,
-    charactersRes,
-    charTagsRes,
+    folders,
+    tags,
+    documents,
+    documentTags,
+    characters,
+    characterTags,
   ] = await Promise.all([
-    client
-      .from('folders')
-      .select('*')
-      .eq('user_id', userId)
-      .is('deleted_at', null)
-      .order('sort_order', { ascending: true }),
-    client
-      .from('tags')
-      .select('*')
-      .eq('user_id', userId)
-      .order('name', { ascending: true }),
-    client
-      .from('documents')
-      .select('*')
-      .eq('user_id', userId)
-      .is('deleted_at', null)
-      .order('updated_at', { ascending: false }),
-    client
-      .from('document_tags')
-      .select('document_id, tag_id')
-      .eq('user_id', userId),
-    client
-      .from('characters')
-      .select('*')
-      .eq('user_id', userId)
-      .is('deleted_at', null)
-      .order('updated_at', { ascending: false }),
-    client
-      .from('character_tags')
-      .select('character_id, tag_id')
-      .eq('user_id', userId),
+    fetchAllPages<Folder>((from, to) =>
+      client
+        .from('folders')
+        .select('*')
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllPages<Tag>((from, to) =>
+      client
+        .from('tags')
+        .select('*')
+        .eq('user_id', userId)
+        .order('name', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllPages<DocumentRecord>((from, to) =>
+      client
+        .from('documents')
+        .select('*')
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .order('updated_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllPages<{ document_id: string; tag_id: string }>((from, to) =>
+      client
+        .from('document_tags')
+        .select('document_id, tag_id')
+        .eq('user_id', userId)
+        .order('document_id', { ascending: true })
+        .order('tag_id', { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllPages<CharacterRecord>((from, to) =>
+      client
+        .from('characters')
+        .select('*')
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .order('updated_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllPages<{ character_id: string; tag_id: string }>((from, to) =>
+      client
+        .from('character_tags')
+        .select('character_id, tag_id')
+        .eq('user_id', userId)
+        .order('character_id', { ascending: true })
+        .order('tag_id', { ascending: true })
+        .range(from, to)
+    ),
   ]);
-
-  const firstError =
-    foldersRes.error ||
-    tagsRes.error ||
-    documentsRes.error ||
-    docTagsRes.error ||
-    charactersRes.error ||
-    charTagsRes.error;
-
-  if (firstError) {
-    throw new AuthServiceError(mapToErrorCode(firstError, 'backup_export'));
-  }
-
-  const folders = (foldersRes.data ?? []) as Folder[];
-  const tags = (tagsRes.data ?? []) as Tag[];
-  const documents = (documentsRes.data ?? []) as DocumentRecord[];
-  const documentTags = (docTagsRes.data ?? []) as Array<{
-    document_id: string;
-    tag_id: string;
-  }>;
-  const characters = (charactersRes.data ?? []) as CharacterRecord[];
-  const characterTags = (charTagsRes.data ?? []) as Array<{
-    character_id: string;
-    tag_id: string;
-  }>;
 
   const folderMap = new Map(folders.map((folder) => [folder.id, folder]));
   const tagMap = new Map(tags.map((tag) => [tag.id, tag]));
@@ -326,7 +411,7 @@ export async function exportFullLibraryBackup(
   const usedPaths = new Set<string>();
 
   // 1. Package documents (.md preserving raw Markdown & inline HTML)
-  onProgress?.('documents');
+  onProgress?.({ stage: 'documents' });
   const documentMetadata = documents.map((doc) => {
     const folderSegments = buildFolderPathSegments(doc.folder_id, folderMap);
     const baseName = sanitizeFilename(doc.title, 'untitled-document');
@@ -351,47 +436,86 @@ export async function exportFullLibraryBackup(
     };
   });
 
-  // 2. Package character sheets (JSON + readable Markdown + private reference images)
-  onProgress?.('characters');
+  // 2. Download private character reference images with bounded concurrency
+  const preparedCharacters = characters.map((char) => {
+    const baseName = sanitizeFilename(char.full_name, 'unnamed-character');
+    const jsonPath = allocateUniquePath(
+      usedPaths,
+      `characters/json/${baseName}.json`
+    );
+    const markdownPath = allocateUniquePath(
+      usedPaths,
+      `characters/markdown/${baseName}.md`
+    );
+    return { char, baseName, jsonPath, markdownPath };
+  });
+
+  const charactersWithImages = preparedCharacters.filter((entry) =>
+    Boolean(entry.char.avatar_path)
+  );
+  const downloadedImagePaths = new Map<string, string>();
+  const failedImages: FailedBackupImage[] = [];
   let imageCount = 0;
 
-  const characterMetadata = await Promise.all(
-    characters.map(async (char) => {
-      const baseName = sanitizeFilename(char.full_name, 'unnamed-character');
-      const jsonPath = allocateUniquePath(
-        usedPaths,
-        `characters/json/${baseName}.json`
-      );
-      const markdownPath = allocateUniquePath(
-        usedPaths,
-        `characters/markdown/${baseName}.md`
-      );
+  if (charactersWithImages.length > 0) {
+    let completedDownloads = 0;
+    onProgress?.({
+      stage: 'images',
+      completed: 0,
+      total: charactersWithImages.length,
+    });
 
-      let imagePath: string | null = null;
-      if (char.avatar_path) {
+    await runWithConcurrency(
+      charactersWithImages,
+      AVATAR_DOWNLOAD_CONCURRENCY,
+      async ({ char, baseName }) => {
+        const storagePath = char.avatar_path!;
         try {
           const { data: blob, error: downloadError } = await client.storage
             .from(MEDIA_BUCKET)
-            .download(char.avatar_path);
+            .download(storagePath);
 
           if (downloadError || !blob) {
             logDevError('backup:downloadCharacterImage', downloadError);
+            failedImages.push({
+              characterId: char.id,
+              characterName: char.full_name.trim() || 'unnamed-character',
+              storagePath,
+            });
           } else {
-            const ext = resolveImageExtension(char.avatar_path, blob.type);
+            const ext = resolveImageExtension(storagePath, blob.type);
             const allocatedImagePath = allocateUniquePath(
               usedPaths,
               `characters/images/${baseName}.${ext}`
             );
             zip.file(allocatedImagePath, blob);
-            imagePath = allocatedImagePath;
+            downloadedImagePaths.set(char.id, allocatedImagePath);
             imageCount += 1;
           }
         } catch (downloadErr) {
-          // Never fail the entire backup if a single image cannot be downloaded
           logDevError('backup:downloadCharacterImage', downloadErr);
+          failedImages.push({
+            characterId: char.id,
+            characterName: char.full_name.trim() || 'unnamed-character',
+            storagePath,
+          });
+        } finally {
+          completedDownloads += 1;
+          onProgress?.({
+            stage: 'images',
+            completed: completedDownloads,
+            total: charactersWithImages.length,
+          });
         }
       }
+    );
+  }
 
+  // 3. Package character sheets (JSON + readable Markdown)
+  onProgress?.({ stage: 'characters' });
+  const characterMetadata = preparedCharacters.map(
+    ({ char, jsonPath, markdownPath }) => {
+      const imagePath = downloadedImagePaths.get(char.id) ?? null;
       const tagIds = charTagMap.get(char.id) ?? [];
       const tagNames = tagIds
         .map((id) => tagMap.get(id)?.name)
@@ -453,14 +577,22 @@ export async function exportFullLibraryBackup(
         jsonPath,
         markdownPath,
       };
-    })
+    }
   );
 
-  // 3. Language-independent metadata.json
+  // 4. Language-independent metadata.json
+  const isPartial = failedImages.length > 0;
+  const warnings = isPartial
+    ? [
+        `${failedImages.length} character image(s) could not be downloaded and were omitted from this archive.`,
+      ]
+    : [];
+
   const metadata = {
     application: 'Lorekeeper',
     formatVersion: BACKUP_FORMAT_VERSION,
     exportedAt: exportedAtIso,
+    status: isPartial ? 'partial' : 'complete',
     account: {
       username,
     },
@@ -470,7 +602,10 @@ export async function exportFullLibraryBackup(
       documents: documents.length,
       characters: characters.length,
       characterImages: imageCount,
+      failedCharacterImages: failedImages.length,
     },
+    warnings,
+    failedImages,
     folders: folders.map((f) => ({
       id: f.id,
       parentId: f.parent_id,
@@ -500,14 +635,14 @@ export async function exportFullLibraryBackup(
 
   zip.file('metadata.json', JSON.stringify(metadata, null, 2));
 
-  // 4. README.md in the active UI language
+  // 5. README.md in the active UI language
   zip.file(
     'README.md',
-    buildBackupReadme(username, exportedAtIso, activeLanguage)
+    buildBackupReadme(username, exportedAtIso, activeLanguage, failedImages)
   );
 
-  // 5. Generate and trigger download
-  onProgress?.('compressing');
+  // 6. Generate and trigger download
+  onProgress?.({ stage: 'compressing' });
   const blob = await zip.generateAsync({
     type: 'blob',
     compression: 'DEFLATE',
@@ -526,5 +661,7 @@ export async function exportFullLibraryBackup(
     folderCount: folders.length,
     tagCount: tags.length,
     imageCount,
+    failedImages,
+    isPartial,
   };
 }

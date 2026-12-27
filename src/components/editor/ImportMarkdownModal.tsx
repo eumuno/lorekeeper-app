@@ -31,7 +31,7 @@ interface ImportMarkdownModalProps {
     destination: ImportDestination;
     title: string;
     content: string;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
 }
 
 export function ImportMarkdownModal({
@@ -44,6 +44,7 @@ export function ImportMarkdownModal({
   const { t } = useTranslation(['export', 'documents', 'common']);
   const { render, closing } = useExitTransition(open);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const readRequestSeqRef = useRef(0);
 
   const [parsed, setParsed] = useState<ParsedMarkdownFile | null>(null);
   const [title, setTitle] = useState('');
@@ -54,6 +55,7 @@ export function ImportMarkdownModal({
   const [confirmOverwriteOpen, setConfirmOverwriteOpen] = useState(false);
 
   useEffect(() => {
+    readRequestSeqRef.current += 1;
     if (!open) return;
     setParsed(null);
     setTitle('');
@@ -79,12 +81,15 @@ export function ImportMarkdownModal({
 
   async function handleFileSelected(file: File | null | undefined) {
     if (!file) return;
+    const requestId = ++readRequestSeqRef.current;
     setErrorCode(null);
     try {
       const result = await readMarkdownFile(file);
+      if (requestId !== readRequestSeqRef.current) return;
       setParsed(result);
       setTitle(result.suggestedTitle);
     } catch (error) {
+      if (requestId !== readRequestSeqRef.current) return;
       setParsed(null);
       if (error instanceof MarkdownImportError) {
         setErrorCode(error.code);
@@ -118,13 +123,15 @@ export function ImportMarkdownModal({
     if (!parsed || submitting) return;
     setSubmitting(true);
     try {
-      await onImport({
+      const ok = await onImport({
         destination,
         title: title.trim() || parsed.suggestedTitle,
         content: parsed.content,
       });
       setConfirmOverwriteOpen(false);
-      onClose();
+      if (ok) {
+        onClose();
+      }
     } finally {
       setSubmitting(false);
     }

@@ -35,7 +35,7 @@ interface VersionHistoryModalProps {
   currentContent: string;
   readOnly?: boolean;
   onClose: () => void;
-  onRestoreVersion: (version: DocumentVersion) => Promise<void>;
+  onRestoreVersion: (version: DocumentVersion) => Promise<boolean>;
 }
 
 export function VersionHistoryModal({
@@ -120,9 +120,11 @@ export function VersionHistoryModal({
     if (!confirmVersion || restoring) return;
     setRestoring(true);
     try {
-      await onRestoreVersion(confirmVersion);
+      const ok = await onRestoreVersion(confirmVersion);
       setConfirmVersion(null);
-      onClose();
+      if (ok) {
+        onClose();
+      }
     } finally {
       setRestoring(false);
     }
@@ -170,7 +172,7 @@ export function VersionHistoryModal({
               {!readOnly && (
                 <button
                   type="button"
-                  disabled={creatingSnapshot}
+                  disabled={creatingSnapshot || restoring}
                   onClick={() => void handleCreateSnapshot()}
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-paper px-3 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-50"
                 >
@@ -184,9 +186,10 @@ export function VersionHistoryModal({
               )}
               <button
                 type="button"
+                disabled={restoring}
                 onClick={onClose}
                 aria-label={t('common:actions.close')}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink disabled:opacity-50"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -275,10 +278,15 @@ export function VersionHistoryModal({
                       {!readOnly && (
                         <button
                           type="button"
+                          disabled={restoring}
                           onClick={() => setConfirmVersion(selectedVersion)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
                         >
-                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          {restoring ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
                           <span>{t('editor:versions.restoreButton')}</span>
                         </button>
                       )}

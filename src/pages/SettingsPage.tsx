@@ -4,6 +4,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   Accessibility,
   AlertCircle,
+  AlertTriangle,
   Archive,
   Camera,
   CheckCircle2,
@@ -30,7 +31,7 @@ import { SUPPORTED_LANGUAGES } from '../i18n/languages';
 import { changePassword } from '../services/authService';
 import {
   exportFullLibraryBackup,
-  type BackupProgressStage,
+  type BackupProgress,
 } from '../services/backupService';
 import {
   deleteCharacterAvatar,
@@ -75,9 +76,17 @@ export function SettingsPage() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const [backupStage, setBackupStage] = useState<BackupProgressStage | null>(null);
-  const [backupErrorCode, setBackupErrorCode] = useState<AppErrorCode | null>(null);
-  const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
+  const [backupProgress, setBackupProgress] = useState<BackupProgress | null>(
+    null
+  );
+  const [backupErrorCode, setBackupErrorCode] = useState<AppErrorCode | null>(
+    null
+  );
+  const [lastBackup, setLastBackup] = useState<{
+    exportedAt: string;
+    isPartial: boolean;
+    failedImageCount: number;
+  } | null>(null);
 
   async function handleAvatarFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -118,17 +127,29 @@ export function SettingsPage() {
   }
 
   async function handleExportBackup() {
-    if (!user || backupStage) return;
+    if (!user || backupProgress) return;
     setBackupErrorCode(null);
-    setBackupStage('fetching');
+    setBackupProgress({ stage: 'fetching' });
     try {
       const result = await exportFullLibraryBackup(
         user.id,
         displayUsername,
-        (stage) => setBackupStage(stage)
+        (progress) => setBackupProgress(progress)
       );
-      setLastBackupAt(new Date().toISOString());
-      if (result.documentCount === 0 && result.characterCount === 0) {
+      setLastBackup({
+        exportedAt: new Date().toISOString(),
+        isPartial: result.isPartial,
+        failedImageCount: result.failedImages.length,
+      });
+
+      if (result.isPartial) {
+        showToast(
+          t('export:backup.partialToast', {
+            count: result.failedImages.length,
+          }),
+          'info'
+        );
+      } else if (result.documentCount === 0 && result.characterCount === 0) {
         showToast(t('export:backup.emptyLibrary'));
       } else {
         showToast(
@@ -143,16 +164,29 @@ export function SettingsPage() {
       setBackupErrorCode(code);
       showToast(t(`errors:${code}`), 'error');
     } finally {
-      setBackupStage(null);
+      setBackupProgress(null);
     }
   }
 
-  function getBackupStageLabel(stage: BackupProgressStage | null): string {
-    switch (stage) {
+  function getBackupStageLabel(progress: BackupProgress | null): string {
+    if (!progress) return t('export:backup.button');
+    switch (progress.stage) {
       case 'fetching':
         return t('export:backup.progressFetching');
       case 'documents':
         return t('export:backup.progressDocuments');
+      case 'images':
+        if (
+          typeof progress.completed === 'number' &&
+          typeof progress.total === 'number' &&
+          progress.total > 0
+        ) {
+          return t('export:backup.progressImagesCount', {
+            completed: progress.completed,
+            total: progress.total,
+          });
+        }
+        return t('export:backup.progressImages');
       case 'characters':
         return t('export:backup.progressCharacters');
       case 'compressing':
@@ -503,6 +537,9 @@ export function SettingsPage() {
               <li>{t('settings:backup.includesCharacters')}</li>
               <li>{t('settings:backup.includesMetadata')}</li>
             </ul>
+            <p className="mt-3 border-t border-border/70 pt-2.5 leading-relaxed text-ink-muted">
+              {t('settings:backup.scopeNote')}
+            </p>
           </div>
 
           {backupErrorCode && (
@@ -518,26 +555,53 @@ export function SettingsPage() {
             </div>
           )}
 
+          {lastBackup?.isPartial && !backupProgress && !backupErrorCode && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft px-3.5 py-3 text-xs leading-relaxed text-ink sm:text-sm"
+            >
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                aria-hidden="true"
+              />
+              <div className="space-y-0.5">
+                <p className="font-semibold text-ink">
+                  {t('settings:backup.partialTitle')}
+                </p>
+                <p className="text-xs text-ink-muted">
+                  {t('settings:backup.partialDescription', {
+                    count: lastBackup.failedImageCount,
+                  })}
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              disabled={Boolean(backupStage)}
+              disabled={Boolean(backupProgress)}
               onClick={() => void handleExportBackup()}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {backupStage ? (
+              {backupProgress ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
                 <Download className="h-4 w-4" aria-hidden="true" />
               )}
-              <span>{getBackupStageLabel(backupStage)}</span>
+              <span>{getBackupStageLabel(backupProgress)}</span>
             </button>
 
-            {lastBackupAt && !backupStage && (
+            {lastBackup && !backupProgress && (
               <span className="text-xs text-ink-muted">
-                {t('settings:backup.lastExported', {
-                  time: formatDateTime(lastBackupAt, activeLanguage),
-                })}
+                {lastBackup.isPartial
+                  ? t('settings:backup.lastExportedPartial', {
+                      time: formatDateTime(lastBackup.exportedAt, activeLanguage),
+                      count: lastBackup.failedImageCount,
+                    })
+                  : t('settings:backup.lastExported', {
+                      time: formatDateTime(lastBackup.exportedAt, activeLanguage),
+                    })}
               </span>
             )}
           </div>
