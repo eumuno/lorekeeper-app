@@ -291,7 +291,7 @@ export function Sidebar({
     useExitTransition(mobileOpen, 190);
 
   const renderSidebarContent = (showLabels: boolean, isMobile = false) => (
-    <div className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
+    <div data-scrollbar-surface="dark" className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
       {/* Brand header */}
       <div className="relative shrink-0 px-4 pt-5 pb-3">
         {isMobile && mobileOpen && (
