@@ -24,6 +24,7 @@
   --color-accent-fg: var(--lk-accent-fg);
   --color-danger: var(--lk-danger);
   --color-danger-soft: var(--lk-danger-soft);
+  --color-danger-fg: var(--lk-danger-fg);
   --color-success: var(--lk-success);
   --color-success-soft: var(--lk-success-soft);
   --color-warning: var(--lk-warning);
@@ -43,6 +44,7 @@
   --lk-accent-fg: #F5F3F0;
   --lk-danger: #B43C32;
   --lk-danger-soft: #FCEBE9;
+  --lk-danger-fg: #FFFFFF;
   --lk-success: #2E6F4E;
   --lk-success-soft: #E7F4ED;
   --lk-warning: #8C6214;
@@ -63,6 +65,7 @@
   --lk-accent-fg: #171717;
   --lk-danger: #E57A70;
   --lk-danger-soft: #36201E;
+  --lk-danger-fg: #171717;
   --lk-success: #6BC295;
   --lk-success-soft: #1B2E24;
   --lk-warning: #D8B56C;
@@ -82,6 +85,9 @@
   --lk-accent-hover: #FFFFFF;
   --lk-accent-soft: #292929;
   --lk-accent-fg: #171717;
+  --lk-danger: #E57A70;
+  --lk-danger-soft: #36201E;
+  --lk-danger-fg: #171717;
   /* Tailwind theme colors are resolved at :root, so re-point them here too */
   --color-paper: #171717;
   --color-surface: #1F1F1F;
@@ -93,6 +99,9 @@
   --color-accent-hover: #FFFFFF;
   --color-accent-soft: #292929;
   --color-accent-fg: #171717;
+  --color-danger: #E57A70;
+  --color-danger-soft: #36201E;
+  --color-danger-fg: #171717;
   color: #F2F2F2;
   color-scheme: dark;
 }
@@ -119,6 +128,7 @@ html[data-contrast="high"] {
   --lk-accent-fg: #FFFFFF;
   --lk-danger: #9B1C1C;
   --lk-danger-soft: #FEE2E2;
+  --lk-danger-fg: #FFFFFF;
   --lk-success: #166534;
   --lk-success-soft: #DCFCE7;
   --lk-warning: #713F12;
@@ -138,6 +148,7 @@ html.dark[data-contrast="high"] {
   --lk-accent-fg: #000000;
   --lk-danger: #FF8A80;
   --lk-danger-soft: #3B1212;
+  --lk-danger-fg: #000000;
   --lk-success: #86EFAC;
   --lk-success-soft: #0F2E1A;
   --lk-warning: #FDE047;
@@ -191,9 +202,13 @@ html[data-font-size="xl"] {
   }
 }
 
-/* Ensure primary accent buttons always keep high foreground contrast in dark mode */
+/* Ensure primary accent and destructive buttons always keep high foreground contrast in dark mode */
 .dark .bg-accent.text-white {
   color: var(--lk-accent-fg);
+}
+
+.dark .bg-danger.text-white {
+  color: var(--lk-danger-fg);
 }
 
 html[data-contrast="high"] button,

@@ -52,7 +52,8 @@ export function MarkdownPreview({
       if (
         !(target instanceof HTMLInputElement) ||
         target.type !== 'checkbox' ||
-        !target.classList.contains('lk-task-checkbox')
+        !target.classList.contains('lk-task-checkbox') ||
+        !target.closest('li.lk-task-item')
       ) {
         return;
       }

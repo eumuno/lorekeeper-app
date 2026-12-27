@@ -103,10 +103,10 @@ export function ConfirmDialog({
             type="button"
             disabled={busy}
             onClick={() => void onConfirm()}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors disabled:opacity-60 ${
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
               destructive
-                ? 'bg-danger hover:opacity-90'
-                : 'bg-accent hover:bg-accent-hover'
+                ? 'bg-danger text-danger-fg hover:opacity-90'
+                : 'bg-accent text-accent-fg hover:bg-accent-hover'
             }`}
           >
             {busy ? t('loading') : confirmLabel}

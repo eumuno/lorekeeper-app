@@ -1,6 +1,7 @@
 // Author: EuMuno (@eumuno)
 
 import { useEffect, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
 import { getSignedCharacterAvatarUrl } from '../../services/storageService';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -26,6 +27,7 @@ export function UserAvatar({
   className = '',
 }: UserAvatarProps) {
   const { theme } = useTheme();
+  const { user } = useAuth();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -38,7 +40,7 @@ export function UserAvatar({
       return;
     }
 
-    void getSignedCharacterAvatarUrl(avatarPath).then((url) => {
+    void getSignedCharacterAvatarUrl(avatarPath, user?.id).then((url) => {
       if (active) {
         setSignedUrl(url);
       }
@@ -47,7 +49,7 @@ export function UserAvatar({
     return () => {
       active = false;
     };
-  }, [avatarPath]);
+  }, [avatarPath, user?.id]);
 
   const useDarkFallback =
     surface === 'dark' || (surface === 'auto' && theme === 'dark');

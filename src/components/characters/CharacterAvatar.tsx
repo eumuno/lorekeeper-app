@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../contexts/AuthContext';
 import { getSignedCharacterAvatarUrl } from '../../services/storageService';
 
 type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -29,6 +30,7 @@ export function CharacterAvatar({
   className = '',
 }: CharacterAvatarProps) {
   const { t } = useTranslation('characters');
+  const { user } = useAuth();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -44,7 +46,7 @@ export function CharacterAvatar({
     }
 
     let cancelled = false;
-    void getSignedCharacterAvatarUrl(avatarPath).then((url) => {
+    void getSignedCharacterAvatarUrl(avatarPath, user?.id).then((url) => {
       if (!cancelled) {
         setSignedUrl(url);
         if (!url) {
@@ -56,7 +58,7 @@ export function CharacterAvatar({
     return () => {
       cancelled = true;
     };
-  }, [avatarPath, localPreviewUrl]);
+  }, [avatarPath, localPreviewUrl, user?.id]);
 
   const resolvedUrl = localPreviewUrl || signedUrl;
   const displayName = name.trim() || t('unnamed');

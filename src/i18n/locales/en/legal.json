@@ -26,7 +26,7 @@
       "isolationTitle": "2. Your library is private",
       "isolationBody": "Supabase stores your documents, folders, tags, version history, character sheets, and uploaded images. Access is limited to your account through row-level security policies (RLS) and private file storage. These requests require a signed-in session and are short-lived.",
       "localStorageTitle": "3. What stays in your browser",
-      "localStorageBody": "Lorekeeper uses your browser’s local storage (localStorage) to remember your theme, language, contrast, text size, and sidebar settings, and to keep temporary drafts if you reload a page by accident.",
+      "localStorageBody": "Lorekeeper uses your browser’s local storage (localStorage) to remember your theme, language, contrast, text size, and sidebar settings, and to keep temporary document and character drafts in case you reload a page by accident. When you sign in, your session also stays active in this browser (“remember this device”) until you sign out. If you’re on a shared or public device, always sign out when you finish and choose to clear local drafts so nothing stays behind.",
       "noTrackingTitle": "4. Ads and tracking",
       "noTrackingBody": "Your library stays private. Lorekeeper doesn't show ads or use marketing pixels, behavioral trackers, or third-party cookies."
     }

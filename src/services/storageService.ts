@@ -28,6 +28,26 @@ interface CachedSignedUrl {
 }
 
 const signedUrlCache = new Map<string, CachedSignedUrl>();
+let activeCacheUserId: string | null = null;
+
+function getSignedUrlCacheKey(
+  storagePath: string,
+  userId?: string | null
+): string {
+  const ownerId = userId ?? activeCacheUserId ?? 'anonymous';
+  return `${ownerId}:${storagePath}`;
+}
+
+/**
+ * Tracks the currently authenticated user for signed URL cache partitioning.
+ * Automatically clears cached URLs whenever the user signs out or changes identity.
+ */
+export function setSignedUrlCacheUser(userId: string | null): void {
+  if (activeCacheUserId !== userId) {
+    signedUrlCache.clear();
+    activeCacheUserId = userId;
+  }
+}
 
 function requireSupabase() {
   if (!supabase) {
@@ -94,7 +114,12 @@ export async function deleteCharacterAvatar(
   options: { silent?: boolean } = {}
 ): Promise<void> {
   if (!storagePath) return;
-  signedUrlCache.delete(storagePath);
+  const suffix = `:${storagePath}`;
+  for (const key of Array.from(signedUrlCache.keys())) {
+    if (key === storagePath || key.endsWith(suffix)) {
+      signedUrlCache.delete(key);
+    }
+  }
 
   const client = requireSupabase();
   const { error } = await client.storage
@@ -115,12 +140,14 @@ export async function deleteCharacterAvatar(
  * in `lorekeeper-media`. Never exposes or constructs public bucket URLs.
  */
 export async function getSignedCharacterAvatarUrl(
-  storagePath: string
+  storagePath: string,
+  userId?: string | null
 ): Promise<string | null> {
   if (!storagePath) return null;
 
+  const cacheKey = getSignedUrlCacheKey(storagePath, userId);
   const now = Date.now();
-  const cached = signedUrlCache.get(storagePath);
+  const cached = signedUrlCache.get(cacheKey);
   if (cached && cached.expiresAt > now + SIGNED_URL_CACHE_BUFFER_MS) {
     return cached.url;
   }
@@ -135,7 +162,7 @@ export async function getSignedCharacterAvatarUrl(
     return null;
   }
 
-  signedUrlCache.set(storagePath, {
+  signedUrlCache.set(cacheKey, {
     url: data.signedUrl,
     expiresAt: now + SIGNED_URL_TTL_SECONDS * 1000,
   });
@@ -173,7 +200,7 @@ export async function uploadUserAvatar(
 }
 
 /**
- * Clears cached signed URLs (useful on sign-out).
+ * Clears cached signed URLs (useful on sign-out or identity switch).
  */
 export function clearSignedUrlCache(): void {
   signedUrlCache.clear();

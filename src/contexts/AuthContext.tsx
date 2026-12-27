@@ -26,6 +26,10 @@ import {
   updateProfileAvatarPath,
   updateProfileLanguage,
 } from '../services/authService';
+import {
+  clearSignedUrlCache,
+  setSignedUrlCacheUser,
+} from '../services/storageService';
 import { logDevError, mapToErrorCode } from '../utils/errorMapper';
 
 interface PendingRecovery {
@@ -111,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     void supabase.auth.getSession().then(({ data }) => {
       if (!isMounted) return;
+      setSignedUrlCacheUser(data.session?.user?.id ?? null);
       setSession(data.session);
       setLoading(false);
     });
@@ -120,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSignedUrlCacheUser(nextSession?.user?.id ?? null);
       setSession(nextSession);
       if (!nextSession?.user) {
         setProfile(null);
@@ -155,6 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Load and sync profile whenever the authenticated user changes
   useEffect(() => {
+    setSignedUrlCacheUser(stableUser?.id ?? null);
     if (!stableUser) {
       setProfile(null);
       setAvatarPathOverride(undefined);
@@ -216,6 +223,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    clearSignedUrlCache();
+    setSignedUrlCacheUser(null);
     setIsSigningUp(false);
     setPendingRecovery(null);
     setLanguageSyncWarning(false);
