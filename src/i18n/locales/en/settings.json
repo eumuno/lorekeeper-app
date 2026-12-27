@@ -1,21 +1,21 @@
 {
-  "title": "Account & Preferences",
-  "subtitle": "Customize how Lorekeeper looks and keep your account secure.",
+  "title": "Settings",
+  "subtitle": "Change how Lorekeeper looks, update your account, or download a backup.",
   "appearance": {
     "title": "Appearance & Language",
-    "description": "Choose your preferred reading theme and interface language. Your language preference syncs across devices.",
+    "description": "Choose a theme and a language. Your language choice follows your account across devices.",
     "themeLabel": "Color theme",
     "languageLabel": "Interface language"
   },
   "accessibility": {
     "title": "Accessibility",
-    "description": "Adjust visual contrast and typography size for a more comfortable reading and writing experience.",
-    "highContrastLabel": "High Contrast Mode",
+    "description": "Adjust the contrast and text size if you need them to be easier to read.",
+    "highContrastLabel": "High contrast",
     "highContrastDescription": "Strengthens text, border, button, and keyboard focus contrast in both dark and light themes.",
     "highContrastOn": "Enabled",
     "highContrastOff": "Disabled",
     "fontSizeLabel": "Text size",
-    "fontSizeDescription": "Scales interface and reading typography smoothly across desktop and mobile.",
+    "fontSizeDescription": "Changes the size of text throughout the app, including on your phone.",
     "fontSizes": {
       "sm": "Small",
       "md": "Default",
@@ -25,7 +25,7 @@
   },
   "security": {
     "title": "Change password",
-    "description": "Enter your current password to verify your identity, then choose a new password.",
+    "description": "Enter your current password, then choose a new one.",
     "currentPassword": "Current password",
     "currentPasswordPlaceholder": "Enter your current password",
     "newPassword": "New password",
@@ -34,28 +34,28 @@
     "confirmNewPasswordPlaceholder": "Re-enter your new password",
     "submit": "Update password",
     "submitting": "Updating password...",
-    "success": "Your password has been updated."
+    "success": "Password changed."
   },
   "account": {
     "title": "Account details",
     "usernameLabel": "Username",
     "usernameNote": "Usernames are unique and case-insensitive.",
-    "avatarLabel": "Profile avatar",
-    "avatarHint": "JPG, PNG, or WebP up to 5 MB. Stored privately in your account.",
+    "avatarLabel": "Profile picture",
+    "avatarHint": "JPG, PNG or WebP up to 5 MB. The image is private to your account.",
     "avatarUpload": "Upload photo",
     "avatarChange": "Change photo",
     "avatarUploading": "Uploading...",
     "avatarRemove": "Remove",
     "avatarRemoving": "Removing...",
-    "avatarUpdatedToast": "Profile avatar updated.",
-    "avatarRemovedToast": "Profile avatar removed."
+    "avatarUpdatedToast": "Profile picture updated.",
+    "avatarRemovedToast": "Profile picture removed."
   },
   "backup": {
-    "title": "Library Backup",
-    "description": "Download a complete ZIP backup of your library directly in your browser. Includes all Markdown documents organized by folder, character sheets in JSON and Markdown, language-independent metadata, and a guide.",
+    "title": "Library backup",
+    "description": "Keep a ZIP copy of your library, with documents sorted by folder, character sheets in JSON and Markdown, reference images, a catalog, and a guide.",
     "includesLabel": "Included in the archive:",
     "includesDocuments": "All documents (.md) preserving raw Markdown & inline HTML",
-    "includesCharacters": "All character sheets in both JSON and readable Markdown",
+    "includesCharacters": "All character sheets in JSON and readable Markdown, plus their reference images",
     "includesMetadata": "Folder hierarchy, tags, and relationships (metadata.json)",
     "lastExported": "Last exported: {{time}}"
   }

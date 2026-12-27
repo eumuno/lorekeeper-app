@@ -601,15 +601,10 @@ html[data-contrast="high"] .lk-markdown-preview input.lk-task-checkbox {
 /* Smooth single-row horizontal scroll for mobile editor toolbar */
 .lk-toolbar-scroll {
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.lk-toolbar-scroll::-webkit-scrollbar {
-  display: none;
 }
 
 /* ---------------------------------------------------------------------------
- * CodeMirror 6 Search & Replace Panel — Clean 2-row CSS Grid (Zero Overlap)
+ * CodeMirror 6 Search & Replace Panel: Clean 2-row CSS Grid (Zero Overlap)
  * ------------------------------------------------------------------------- */
 .cm-panel.cm-search {
   display: grid !important;
@@ -1211,5 +1206,698 @@ html[data-contrast="high"] .lk-markdown-preview input.lk-task-checkbox {
     display: flex;
     justify-content: space-between;
     gap: 12pt;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------
+ * Shared scrollbars for the page and nested scroll containers
+ * ------------------------------------------------------------------------- */
+:root {
+  --lk-scrollbar-size: 6px;
+  --lk-scrollbar-opacity: 22%;
+  --lk-scrollbar-hover-opacity: 52%;
+  --lk-scrollbar-active-opacity: 72%;
+}
+
+[data-scrollbar-surface="dark"] {
+  --lk-scrollbar-ink: #F2F2F2;
+}
+
+html[data-contrast="high"] {
+  --lk-scrollbar-size: 10px;
+  --lk-scrollbar-opacity: 100%;
+  --lk-scrollbar-hover-opacity: 100%;
+  --lk-scrollbar-active-opacity: 100%;
+}
+
+/* Keep the browser's native scrollbar when the system forces colors. */
+@media not (forced-colors: active) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: var(--lk-scrollbar-size);
+      height: var(--lk-scrollbar-size);
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: color-mix(in srgb, var(--lk-scrollbar-ink, var(--lk-ink)) var(--lk-scrollbar-opacity), transparent);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in srgb, var(--lk-scrollbar-ink, var(--lk-ink)) var(--lk-scrollbar-hover-opacity), transparent);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+      background-color: color-mix(in srgb, var(--lk-scrollbar-ink, var(--lk-ink)) var(--lk-scrollbar-active-opacity), transparent);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--lk-scrollbar-ink, var(--lk-ink)) var(--lk-scrollbar-opacity), transparent) transparent;
+    }
+  }
+}
+
+/* Long text fields on the character sheet: uniform height, no resize handle */
+.lk-long-textarea {
+  resize: none;
+  height: 9.5rem;
+  overflow-y: auto;
+}
+
+.lk-long-textarea--notes {
+  height: 16rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion: tokens, keyframes and micro-interactions
+ * ------------------------------------------------------------------------- */
+:root {
+  --lk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lk-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes lk-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lk-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lk-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lk-pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@keyframes lk-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes lk-drawer-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes lk-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lk-toast-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(18px) scale(0.97);
+  }
+}
+
+@keyframes lk-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lk-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lk-task-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Modals, drawers, toasts and menus: soft fade + slight zoom/slide */
+.lk-overlay-anim {
+  animation: lk-fade-in 180ms ease-out backwards;
+}
+
+.lk-overlay-anim[data-closing] {
+  animation: lk-fade-out 160ms ease-in forwards;
+  pointer-events: none;
+}
+
+.lk-modal-anim {
+  animation: lk-pop-in 240ms var(--lk-ease-out) backwards;
+}
+
+.lk-modal-anim[data-closing] {
+  animation: lk-pop-out 160ms ease-in forwards;
+}
+
+.lk-drawer-anim {
+  animation: lk-drawer-in 260ms var(--lk-ease-out) backwards;
+}
+
+.lk-drawer-anim[data-closing] {
+  animation: lk-drawer-out 190ms ease-in forwards;
+}
+
+.lk-toast-anim {
+  animation: lk-toast-in 240ms var(--lk-ease-out) backwards;
+}
+
+.lk-toast-anim[data-closing] {
+  animation: lk-toast-out 180ms ease-in forwards;
+}
+
+.lk-menu-anim {
+  transform-origin: top right;
+  animation: lk-menu-in 150ms var(--lk-ease-out) backwards;
+}
+
+.lk-page-anim {
+  animation: lk-page-in 240ms var(--lk-ease-out) backwards;
+}
+
+/* Tactile feedback for buttons and links */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease,
+    transform 120ms var(--lk-ease-out);
+}
+
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+a[href] {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+/* Library and dashboard cards */
+.lk-card {
+  transition:
+    transform 180ms var(--lk-ease-out),
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .lk-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.lk-card:active {
+  transform: translateY(0) scale(0.992);
+}
+
+/* Custom checkbox (same look as task list checkboxes) */
+input.lk-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  border-radius: 0.3rem;
+  border: 1.5px solid var(--lk-ink-muted);
+  background-color: var(--lk-surface);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 160ms var(--lk-ease-spring);
+}
+
+input.lk-checkbox::after {
+  content: "";
+  width: 0.32rem;
+  height: 0.58rem;
+  border-right: 2px solid var(--lk-accent-fg);
+  border-bottom: 2px solid var(--lk-accent-fg);
+  transform: translateY(-0.05rem) rotate(45deg) scale(0);
+  transition: transform 180ms var(--lk-ease-spring);
+}
+
+input.lk-checkbox:checked {
+  background-color: var(--lk-accent);
+  border-color: var(--lk-accent);
+}
+
+input.lk-checkbox:checked::after {
+  transform: translateY(-0.05rem) rotate(45deg) scale(1);
+}
+
+input.lk-checkbox:not(:disabled):hover {
+  border-color: var(--lk-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lk-accent) 16%, transparent);
+}
+
+input.lk-checkbox:not(:disabled):active {
+  transform: scale(0.86);
+}
+
+html[data-contrast="high"] input.lk-checkbox {
+  border-width: 2px;
+  border-color: var(--lk-ink);
+}
+
+/* Task list checkboxes inside rendered Markdown: tactile press and pop on toggle */
+.lk-markdown-preview input.lk-task-checkbox {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 160ms var(--lk-ease-spring);
+}
+
+.lk-markdown-preview input.lk-task-checkbox::after {
+  transition: transform 190ms var(--lk-ease-spring);
+}
+
+.lk-markdown-preview input.lk-task-checkbox:not(:disabled):active {
+  transform: scale(0.86);
+}
+
+.lk-markdown-preview input.lk-task-checkbox.lk-task-pop {
+  animation: lk-task-pop 280ms var(--lk-ease-out);
+}
+
+/* Animated theme switch pill */
+.lk-theme-thumb {
+  transition:
+    transform 320ms var(--lk-ease-out),
+    background-color 280ms ease;
+}
+
+.lk-theme-icon {
+  transition:
+    transform 380ms var(--lk-ease-spring),
+    color 240ms ease;
+}
+
+/*
+ * Smooth color change while the theme flips. The class is only added by the
+ * theme toggle for ~0.45s, so the very first paint never animates (no flash).
+ */
+html.lk-theme-switching,
+html.lk-theme-switching *,
+html.lk-theme-switching *::before,
+html.lk-theme-switching *::after {
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    fill 300ms ease,
+    stroke 300ms ease,
+    box-shadow 300ms ease,
+    text-decoration-color 300ms ease !important;
+}
+
+html.lk-theme-switching .lk-theme-thumb {
+  transition:
+    transform 320ms var(--lk-ease-out),
+    background-color 300ms ease !important;
+}
+
+html.lk-theme-switching .lk-theme-icon {
+  transition:
+    transform 380ms var(--lk-ease-spring),
+    color 300ms ease !important;
+}
+
+.lk-library-results[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--lk-accent);
+  pointer-events: none;
+  animation: var(--animate-pulse);
+}
+
+/* Announcement artwork and its shared backdrop. */
+.lk-update-art {
+  background: radial-gradient(ellipse at center, var(--lk-accent-soft), transparent 75%), var(--lk-paper);
+}
+
+.lk-news-header {
+  --lk-news-art-width: clamp(4.5rem, min(22vw, 23dvh), 8.5rem);
+  top: calc(-1 * var(--lk-news-travel, 0px));
+}
+
+.lk-news-heading {
+  padding-block: clamp(0.5rem, 2dvh, 1rem);
+  transform: translateY(calc(var(--lk-news-offset, 0px) / 2));
+}
+
+.lk-news-art {
+  width: var(--lk-news-art-width);
+  height: auto;
+  transform-origin: left center;
+  transform: scale(calc(1 - 0.38 * var(--lk-news-progress, 0)));
+}
+
+.lk-news-copy {
+  transform-origin: left center;
+  transform:
+    translateX(calc(-0.38 * var(--lk-news-progress, 0) * var(--lk-news-art-width)))
+    scale(calc(1 - 0.24 * var(--lk-news-progress, 0)));
+}
+
+.lk-news-title {
+  font-size: clamp(1.35rem, 4.5vw, 1.875rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-news-header {
+    top: 0;
+  }
+
+  .lk-news-heading,
+  .lk-news-art,
+  .lk-news-copy {
+    transform: none;
+  }
+}
+
+html[data-contrast="high"] .lk-update-art {
+  background: var(--lk-paper);
+}
+
+html[data-contrast="high"] .lk-update-orbit {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .lk-update-illustration {
+    color: CanvasText;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Character sheet print layout (white paper, dark ink, whatever the app theme)
+ * ------------------------------------------------------------------------- */
+@media print {
+  .lk-char-print,
+  .lk-char-print * {
+    color-scheme: light;
+    box-shadow: none !important;
+  }
+
+  .lk-char-print {
+    color: #111827 !important;
+    background: #ffffff !important;
+    font-family: var(--font-sans);
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+
+  .lk-char-print-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18pt;
+    padding-bottom: 14pt;
+    margin-bottom: 18pt;
+    border-bottom: 1.5px solid #d1d5db;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lk-char-print-heading {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .lk-char-print-eyebrow {
+    margin: 0 0 5pt;
+    font-size: 8.5pt;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7c4a1d !important;
+  }
+
+  .lk-char-print-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 28pt;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #111827 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .lk-char-print-nick {
+    margin: 5pt 0 0;
+    font-family: var(--font-serif);
+    font-size: 12pt;
+    font-style: italic;
+    color: #4b5563 !important;
+  }
+
+  .lk-char-print-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4pt 16pt;
+    margin: 10pt 0 0;
+    font-size: 9pt;
+  }
+
+  .lk-char-print-meta > div {
+    display: flex;
+    align-items: baseline;
+    gap: 5pt;
+  }
+
+  .lk-char-print-meta dt {
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b7280 !important;
+  }
+
+  .lk-char-print-meta dd {
+    margin: 0;
+    color: #111827 !important;
+  }
+
+  .lk-char-print-image {
+    flex-shrink: 0;
+    width: 40mm;
+    height: 40mm;
+    object-fit: cover;
+    border-radius: 3mm;
+    border: 1px solid #e5e7eb !important;
+    background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lk-char-print-section {
+    margin: 0 0 16pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lk-char-print-section--flow {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .lk-char-print-heading2 {
+    margin: 0 0 8pt;
+    padding-bottom: 4pt;
+    font-family: var(--font-serif);
+    font-size: 14pt;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #111827 !important;
+    border-bottom: 1px solid #e5e7eb;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .lk-char-print-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8pt 14pt;
+    margin: 0;
+  }
+
+  .lk-char-print-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lk-char-print-item {
+    margin: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lk-char-print-item dt,
+  .lk-char-print-field h3 {
+    margin: 0 0 2pt;
+    font-family: var(--font-sans);
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b7280 !important;
+  }
+
+  .lk-char-print-item dd {
+    margin: 0;
+    font-size: 10pt;
+    color: #111827 !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .lk-char-print-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10pt 18pt;
+  }
+
+  .lk-char-print-fields--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lk-char-print-field {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lk-char-print-field p {
+    margin: 0;
+    font-size: 10pt;
+    line-height: 1.6;
+    color: #111827 !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Accessibility: respect "reduce motion" everywhere (keeps loading spinners)
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  .lk-card:hover,
+  .lk-card:active,
+  input.lk-checkbox:not(:disabled):active,
+  .lk-markdown-preview input.lk-task-checkbox:not(:disabled):active {
+    transform: none !important;
   }
 }

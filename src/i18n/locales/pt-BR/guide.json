@@ -1,20 +1,20 @@
 {
   "intro": {
-    "title": "Oi, contador de histórias! ✨",
-    "body": "Uma perguntinha antes de começar: você já sabe como funciona a formatação de textos em Markdown (negrito, títulos, listas e companhia)? Se não souber, relaxa, preparamos um guia fofinho só pra você!",
-    "no": "Não, sai da minha tela!",
-    "yes": "Sim, por favor"
+    "title": "Oi! Eu fiz o Lorekeeper.",
+    "body": "Se Markdown é novidade pra você, fiz um guia com exemplos de títulos, negrito e listas. Quer dar uma olhada?",
+    "no": "Agora não",
+    "yes": "Ver o guia"
   },
   "page": {
-    "title": "Guia de Markdown e Formatação",
-    "subtitle": "Tudo o que você pode usar para formatar seus documentos no Lorekeeper: atalhos de Markdown e o HTML seguro que aceitamos. Cada exemplo mostra o que você digita e o que aparece.",
-    "backToApp": "Voltar ao Painel",
-    "backToSignIn": "Voltar ao Login",
+    "title": "Guia de Markdown",
+    "subtitle": "Veja o que digitar e como fica no documento, do básico do Markdown a alguns truques de HTML.",
+    "backToApp": "Voltar ao painel",
+    "backToSignIn": "Voltar ao login",
     "youType": "Você digita",
-    "youGet": "Você obtém",
+    "youGet": "Como fica",
     "noPreview": "A prévia não aparece aqui, mas funciona nos seus documentos.",
     "toc": "Nesta página",
-    "footerTip": "Dica: a barra de ferramentas do editor tem botões para a maioria destes recursos. Você sempre pode voltar aqui pelo rodapé."
+    "footerTip": "A barra do editor tem atalhos pra boa parte dos exemplos. Quando precisar, o guia fica no rodapé."
   },
   "sections": {
     "headings": {
@@ -24,7 +24,7 @@
     },
     "emphasis": {
       "title": "Negrito, itálico e tachado",
-      "description": "Envolva o texto com asteriscos ou underlines. O tachado usa dois til.",
+      "description": "Coloque asteriscos ou sublinhados dos dois lados do texto. Pra riscar, use dois tis de cada lado.",
       "example": "**Texto em negrito** ou __texto em negrito__\n\n*Texto em itálico* ou _texto em itálico_\n\n***Negrito e itálico***\n\n~~Riscado~~"
     },
     "paragraphs": {
@@ -39,7 +39,7 @@
     },
     "tasks": {
       "title": "Listas de tarefas",
-      "description": "Caixinhas para afazeres. Use [ ] para pendente e [x] para concluído. Na prévia elas são somente leitura.",
+      "description": "Use [ ] pra tarefa pendente e [x] pra concluída. No editor de documentos, dá pra marcar as tarefas direto na visualização.",
       "example": "- [x] Esboçar o enredo\n- [x] Nomear os heróis\n- [ ] Escrever o capítulo um\n- [ ] Desenhar o mapa"
     },
     "links": {
@@ -55,7 +55,7 @@
     "quotes": {
       "title": "Citações",
       "description": "Comece a linha com > para citar um texto. Dá para aninhar citações e usar outras formatações dentro delas.",
-      "example": "> \"Nem todos os que vagam estão perdidos.\"\n>\n> — Alguém sábio\n\n> Citação externa\n>> Citação interna"
+      "example": "> \"Nem todos os que vagam estão perdidos.\"\n>\n> ~ Alguém sábio\n\n> Citação externa\n>> Citação interna"
     },
     "code": {
       "title": "Código em linha e blocos de código",
@@ -78,9 +78,9 @@
       "example": "\\*Não é itálico\\*\n\n\\# Não é título\n\n1\\. Não é lista"
     },
     "htmlInline": {
-      "title": "HTML em linha: sublinhado, destaque, sobrescrito, subscrito e mais",
-      "description": "O Markdown não tem sublinhado nem destaque, então você pode misturar estas tags HTML seguras: u, mark, sup, sub, kbd, small, abbr, b, i, s, del, br.",
-      "example": "<u>Sublinhado</u>\n\n<mark>Texto destacado</mark>\n\nE = mc<sup>2</sup> e H<sub>2</sub>O\n\nAperte <kbd>Ctrl</kbd> + <kbd>S</kbd>\n\n<small>Letrinhas miúdas</small>\n\n<abbr title=\"Role-Playing Game\">RPG</abbr>"
+      "title": "HTML em linha para os detalhes",
+      "description": "Dá pra usar u, mark, sup, sub, kbd, small, abbr, b, i, s, del ou br pra formatar pequenos trechos.",
+      "example": "<u>Sublinhado</u>\n\n<mark>Texto destacado</mark>\n\nAperte <kbd>Ctrl</kbd> + <kbd>S</kbd> pra salvar. H<sub>2</sub>O pro mar e E = mc<sup>2</sup> pros nerds.\n\n<small>Letras miúdas</small>\n\n<abbr title=\"Role-Playing Game\">RPG</abbr>"
     },
     "htmlDetails": {
       "title": "Seções recolhíveis",

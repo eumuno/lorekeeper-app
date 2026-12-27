@@ -1,12 +1,20 @@
 // Author: EuMuno (@eumuno)
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
   Copy,
   Eye,
+  FileDown,
   Folder as FolderIcon,
   Loader2,
   Pencil,
@@ -20,9 +28,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CharacterAvatar } from '../components/characters/CharacterAvatar';
 import { CharacterImageUploader } from '../components/characters/CharacterImageUploader';
+import { CharacterPrintSheet } from '../components/characters/CharacterPrintSheet';
+import { SaveActionLabel, SaveStatus, type SaveState } from '../components/common/SaveStatus';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
-import { AppShell } from '../components/layout/AppShell';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useToast } from '../contexts/ToastContext';
@@ -45,6 +54,22 @@ import {
   TAG_COLOR_SWATCHES,
   type CharacterWithTags,
 } from '../types/library';
+import {
+  EDITORIAL_SECTIONS,
+  IDENTITY_GRID_FIELDS,
+  clearLocalCharacterDraft,
+  createEmptyDraft,
+  draftToInput,
+  readLocalCharacterDraft,
+  recordToDraft,
+  saveLocalCharacterDraft,
+  serializeDraft,
+  type CharacterDraft,
+  type LocalCharacterDraft,
+  type ShortFieldKey,
+} from '../utils/characterDraft';
+import { printDocumentAsPdf } from '../utils/documentExport';
+import { NAME_MAX_LENGTH, limitLabelInput } from '../utils/textLimits';
 import { mapToErrorCode } from '../utils/errorMapper';
 import {
   compareLocalized,
@@ -53,203 +78,80 @@ import {
   formatRelativeTime,
 } from '../utils/formatters';
 
-interface CustomFieldRow {
-  id: string;
-  key: string;
-  value: string;
+interface SaveOptions {
+  manual?: boolean;
+  exitEdit?: boolean;
 }
 
-interface CharacterDraft {
-  folder_id: string | null;
-  full_name: string;
-  nicknames: string;
-  age: string;
-  birth_date: string;
-  pronouns: string;
-  nationality: string;
-  species: string;
-  universe: string;
-  appearance: string;
-  personality: string;
-  backstory: string;
-  abilities: string;
-  relationships: string;
-  family: string;
-  likes: string;
-  dislikes: string;
-  fears: string;
-  goals: string;
-  trivia: string;
-  additional_notes: string;
-  markdown_notes: string;
-  tag_ids: string[];
-  customFields: CustomFieldRow[];
+interface PrintSnapshot {
+  draft: CharacterDraft;
+  folderLabel: string | null;
+  tagNames: string[];
+  avatarPath: string | null;
+  localPreviewUrl: string | null;
 }
 
-function createEmptyDraft(initialFolderId: string | null = null): CharacterDraft {
-  return {
-    folder_id: initialFolderId,
-    full_name: '',
-    nicknames: '',
-    age: '',
-    birth_date: '',
-    pronouns: '',
-    nationality: '',
-    species: '',
-    universe: '',
-    appearance: '',
-    personality: '',
-    backstory: '',
-    abilities: '',
-    relationships: '',
-    family: '',
-    likes: '',
-    dislikes: '',
-    fears: '',
-    goals: '',
-    trivia: '',
-    additional_notes: '',
-    markdown_notes: '',
-    tag_ids: [],
-    customFields: [],
-  };
-}
+const AUTOSAVE_DEBOUNCE_MS = 1000;
+const LOCAL_DRAFT_DEBOUNCE_MS = 400;
+const PRINT_CLEANUP_FALLBACK_MS = 30_000;
 
-function recordToDraft(char: CharacterWithTags): CharacterDraft {
-  const customEntries = Object.entries(char.custom_fields ?? {}).map(
-    ([key, value], index) => ({
-      id: `cf-${index}-${key}`,
-      key,
-      value,
-    })
-  );
-
-  return {
-    folder_id: char.folder_id,
-    full_name: char.full_name ?? '',
-    nicknames: char.nicknames ?? '',
-    age: char.age ?? '',
-    birth_date: char.birth_date ?? '',
-    pronouns: char.pronouns ?? '',
-    nationality: char.nationality ?? '',
-    species: char.species ?? '',
-    universe: char.universe ?? '',
-    appearance: char.appearance ?? '',
-    personality: char.personality ?? '',
-    backstory: char.backstory ?? '',
-    abilities: char.abilities ?? '',
-    relationships: char.relationships ?? '',
-    family: char.family ?? '',
-    likes: char.likes ?? '',
-    dislikes: char.dislikes ?? '',
-    fears: char.fears ?? '',
-    goals: char.goals ?? '',
-    trivia: char.trivia ?? '',
-    additional_notes: char.additional_notes ?? '',
-    markdown_notes: char.markdown_notes ?? '',
-    tag_ids: [...char.tag_ids],
-    customFields: customEntries,
-  };
-}
-
-function draftToCustomFieldsObject(rows: CustomFieldRow[]): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const row of rows) {
-    const key = row.key.trim();
-    const val = row.value.trim();
-    if (key && val) {
-      result[key] = val;
-    }
-  }
-  return result;
-}
-
-function serializeDraft(draft: CharacterDraft): string {
-  return JSON.stringify({
-    ...draft,
-    tag_ids: [...draft.tag_ids].sort(),
-    customFields: draft.customFields.map((r) => ({ key: r.key, value: r.value })),
+function waitForFrames(count: number): Promise<void> {
+  return new Promise((resolve) => {
+    const step = (remaining: number) => {
+      if (remaining <= 0) {
+        resolve();
+        return;
+      }
+      window.requestAnimationFrame(() => step(remaining - 1));
+    };
+    step(count);
   });
 }
 
-type ShortFieldKey =
-  | 'full_name'
-  | 'nicknames'
-  | 'age'
-  | 'birth_date'
-  | 'pronouns'
-  | 'nationality'
-  | 'species'
-  | 'universe';
+/** Waits (with a timeout) until the reference image inside the print sheet is ready. */
+async function waitForPrintImage(expectImage: boolean): Promise<void> {
+  await waitForFrames(2);
+  if (!expectImage) return;
 
-type LongFieldKey =
-  | 'appearance'
-  | 'personality'
-  | 'backstory'
-  | 'abilities'
-  | 'relationships'
-  | 'family'
-  | 'likes'
-  | 'dislikes'
-  | 'fears'
-  | 'goals'
-  | 'trivia'
-  | 'additional_notes';
-
-const IDENTITY_GRID_FIELDS: ShortFieldKey[] = [
-  'nicknames',
-  'age',
-  'birth_date',
-  'pronouns',
-  'nationality',
-  'species',
-  'universe',
-];
-
-const EDITORIAL_SECTIONS: Array<{
-  id: string;
-  titleKey: string;
-  fields: LongFieldKey[];
-}> = [
-  {
-    id: 'appearancePersonality',
-    titleKey: 'characters:sections.appearancePersonality',
-    fields: ['appearance', 'personality'],
-  },
-  {
-    id: 'storyAbilities',
-    titleKey: 'characters:sections.storyAbilities',
-    fields: ['backstory', 'abilities'],
-  },
-  {
-    id: 'connections',
-    titleKey: 'characters:sections.connections',
-    fields: ['relationships', 'family'],
-  },
-  {
-    id: 'psychology',
-    titleKey: 'characters:sections.psychology',
-    fields: ['likes', 'dislikes', 'fears', 'goals'],
-  },
-  {
-    id: 'extras',
-    titleKey: 'characters:sections.extras',
-    fields: ['trivia', 'additional_notes'],
-  },
-];
+  const deadline = Date.now() + 4000;
+  while (Date.now() < deadline) {
+    const img = document.querySelector<HTMLImageElement>('.lk-char-print-image');
+    if (img) {
+      if (img.complete) return;
+      await new Promise<void>((resolve) => {
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        window.setTimeout(done, 3000);
+      });
+      return;
+    }
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 80));
+  }
+}
 
 export function CharacterDetailPage() {
   const { id } = useParams<{ id: string }>();
   const isNewMode = !id || id === 'new';
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation(['characters', 'common', 'errors']);
+  const { t } = useTranslation([
+    'characters',
+    'common',
+    'errors',
+    'editor',
+    'export',
+  ]);
   const { user } = useAuth();
+  // Depend on the primitive id, never on the whole `user` object
+  const userId = user?.id ?? null;
   const { folders, tags, bumpDataVersion } = useLibrary();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
 
   const routeState = location.state as { startInEditMode?: boolean } | null;
+  const routeStateRef = useRef(routeState);
+  routeStateRef.current = routeState;
 
   const [character, setCharacter] = useState<CharacterWithTags | null>(null);
   const [draft, setDraft] = useState<CharacterDraft>(() => createEmptyDraft());
@@ -262,8 +164,13 @@ export function CharacterDetailPage() {
   );
   const [notesTab, setNotesTab] = useState<'write' | 'preview'>('write');
   const [loading, setLoading] = useState<boolean>(!isNewMode);
-  const [saving, setSaving] = useState<boolean>(false);
+  const [saveState, setSaveState] = useState<SaveState>('saved');
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
+  const [recoverableDraft, setRecoverableDraft] =
+    useState<LocalCharacterDraft | null>(null);
 
   // Pending image for unsaved new character
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -274,6 +181,45 @@ export function CharacterDetailPage() {
   const [unsavedConfirmAction, setUnsavedConfirmAction] = useState<
     null | (() => void)
   >(null);
+  const [printSnapshot, setPrintSnapshot] = useState<PrintSnapshot | null>(null);
+
+  // Refs that always hold the freshest values for async callbacks and timers
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const characterRef = useRef(character);
+  characterRef.current = character;
+  const editingRef = useRef(editing);
+  editingRef.current = editing;
+  const pendingFileRef = useRef(pendingFile);
+  pendingFileRef.current = pendingFile;
+  const isNewModeRef = useRef(isNewMode);
+  isNewModeRef.current = isNewMode;
+  const baselineRef = useRef(baselineSnapshot);
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const tRef = useRef(t);
+  tRef.current = t;
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
+
+  const loadedKeyRef = useRef<string | null>(null);
+  const saveSeqRef = useRef(0);
+  const inFlightRef = useRef(false);
+  const queuedSaveRef = useRef<SaveOptions | null>(null);
+  const autosaveTimerRef = useRef<number | null>(null);
+  const localDraftTimerRef = useRef<number | null>(null);
+
+  const applyBaseline = useCallback((snapshot: string) => {
+    baselineRef.current = snapshot;
+    setBaselineSnapshot(snapshot);
+  }, []);
+
+  const clearAutosaveTimer = useCallback(() => {
+    if (autosaveTimerRef.current !== null) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     if (!pendingFile) {
@@ -287,47 +233,103 @@ export function CharacterDetailPage() {
     };
   }, [pendingFile]);
 
-  const loadCharacter = useCallback(async () => {
+  // Watch online/offline status
+  useEffect(() => {
+    function handleOnline() {
+      setIsOnline(true);
+    }
+    function handleOffline() {
+      setIsOnline(false);
+    }
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Load the sheet only when the character id or the authenticated user id changes.
+  // Switching browser tabs must never reset what the user is typing.
+  useEffect(() => {
+    if (!userId) return;
+    const key = `${userId}:${isNewMode ? 'new' : id}`;
+    if (loadedKeyRef.current === key) return;
+
+    clearAutosaveTimer();
+    saveSeqRef.current += 1;
+    queuedSaveRef.current = null;
+
     if (isNewMode) {
+      loadedKeyRef.current = key;
       const fresh = createEmptyDraft();
+      const freshSnapshot = serializeDraft(fresh);
       setCharacter(null);
       setDraft(fresh);
-      setBaselineSnapshot(serializeDraft(fresh));
+      applyBaseline(freshSnapshot);
       setEditing(true);
       setLoading(false);
       setErrorCode(null);
       setPendingFile(null);
+      setSaveState('saved');
+      const local = readLocalCharacterDraft(userId, null);
+      setRecoverableDraft(
+        local && serializeDraft(local.draft) !== freshSnapshot ? local : null
+      );
       return;
     }
 
-    if (!user || !id) return;
+    let active = true;
     setLoading(true);
     setErrorCode(null);
-    try {
-      const fetched = await getCharacterById(user.id, id);
-      const nextDraft = recordToDraft(fetched);
-      setCharacter(fetched);
-      setDraft(nextDraft);
-      setBaselineSnapshot(serializeDraft(nextDraft));
-      setEditing(Boolean(routeState?.startInEditMode));
-      setPendingFile(null);
-    } catch (error) {
-      setErrorCode(mapToErrorCode(error, 'character_load'));
-    } finally {
-      setLoading(false);
-    }
-  }, [id, isNewMode, user, routeState?.startInEditMode]);
+    setRecoverableDraft(null);
 
+    void getCharacterById(userId, id as string)
+      .then((fetched) => {
+        if (!active) return;
+        loadedKeyRef.current = key;
+        const nextDraft = recordToDraft(fetched);
+        const nextSnapshot = serializeDraft(nextDraft);
+        setCharacter(fetched);
+        setDraft(nextDraft);
+        applyBaseline(nextSnapshot);
+        setEditing(Boolean(routeStateRef.current?.startInEditMode));
+        setPendingFile(null);
+        setSaveState('saved');
+
+        const local = readLocalCharacterDraft(userId, fetched.id);
+        if (local && serializeDraft(local.draft) !== nextSnapshot) {
+          setRecoverableDraft(local);
+        } else if (local) {
+          clearLocalCharacterDraft(userId, fetched.id);
+        }
+      })
+      .catch((error) => {
+        if (!active) return;
+        setErrorCode(mapToErrorCode(error, 'character_load'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [userId, id, isNewMode, applyBaseline, clearAutosaveTimer]);
+
+  // Consume the transient "start in edit mode" navigation state once loaded
   useEffect(() => {
-    void loadCharacter();
-  }, [loadCharacter]);
+    if (!routeState?.startInEditMode || loading) return;
+    if (!isNewMode && !character) return;
+    navigateRef.current(location.pathname, { replace: true, state: null });
+  }, [routeState?.startInEditMode, loading, isNewMode, character, location.pathname]);
 
-  const isDirty = useMemo(
-    () =>
-      editing &&
-      (serializeDraft(draft) !== baselineSnapshot || Boolean(pendingFile)),
-    [editing, draft, baselineSnapshot, pendingFile]
+  const draftChanged = useMemo(
+    () => serializeDraft(draft) !== baselineSnapshot,
+    [draft, baselineSnapshot]
   );
+
+  const isDirty = editing && (draftChanged || Boolean(pendingFile));
 
   useEffect(() => {
     if (!isDirty) return;
@@ -338,6 +340,293 @@ export function CharacterDetailPage() {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
+
+  // ---------------------------------------------------------------------------
+  // Saving: manual (Ctrl+S / button), debounced autosave and race protection
+  // ---------------------------------------------------------------------------
+
+  const performSave = useCallback(
+    async (options: SaveOptions = {}): Promise<boolean> => {
+      if (!userId) return false;
+
+      // Serialize saves: remember the request and run it when the current one ends
+      if (inFlightRef.current) {
+        const queued = queuedSaveRef.current;
+        queuedSaveRef.current = {
+          manual: Boolean(queued?.manual || options.manual),
+          exitEdit: Boolean(queued?.exitEdit || options.exitEdit),
+        };
+        return false;
+      }
+
+      const creating = isNewModeRef.current;
+      const currentCharacter = characterRef.current;
+      if (!creating && !currentCharacter) return false;
+
+      clearAutosaveTimer();
+
+      const latest = draftRef.current;
+      const snapshot = serializeDraft(latest);
+      const key = loadedKeyRef.current;
+
+      if (!creating && currentCharacter && snapshot === baselineRef.current) {
+        setSaveState('saved');
+        if (options.exitEdit) {
+          const restored = recordToDraft(currentCharacter);
+          setDraft(restored);
+          applyBaseline(serializeDraft(restored));
+          setEditing(false);
+        }
+        return true;
+      }
+
+      inFlightRef.current = true;
+      const seq = ++saveSeqRef.current;
+      const isStale = () => seq !== saveSeqRef.current;
+      setSaveState('saving');
+
+      let success = false;
+      try {
+        if (creating) {
+          let created = await createCharacter(userId, draftToInput(latest));
+
+          const file = pendingFileRef.current;
+          if (file) {
+            try {
+              const uploadedPath = await uploadCharacterAvatar(
+                userId,
+                created.id,
+                file
+              );
+              try {
+                const updatedRow = await updateCharacterAvatarPath(
+                  userId,
+                  created.id,
+                  uploadedPath
+                );
+                created = { ...created, avatar_path: updatedRow.avatar_path };
+              } catch (dbErr) {
+                await deleteCharacterAvatar(uploadedPath, { silent: true });
+                throw dbErr;
+              }
+            } catch (uploadError) {
+              const code = mapToErrorCode(uploadError, 'image_upload');
+              showToastRef.current(tRef.current(`errors:${code}`), 'error');
+            }
+          }
+
+          clearLocalCharacterDraft(userId, null);
+          bumpDataVersion();
+          showToastRef.current(tRef.current('characters:toasts.created'));
+          success = true;
+
+          if (loadedKeyRef.current === key) {
+            loadedKeyRef.current = `${userId}:${created.id}`;
+            setCharacter(created);
+            setPendingFile(null);
+            setRecoverableDraft(null);
+
+            if (options.exitEdit) {
+              const createdDraft = recordToDraft(created);
+              setDraft(createdDraft);
+              applyBaseline(serializeDraft(createdDraft));
+              setEditing(false);
+              setSaveState('saved');
+            } else {
+              // Ctrl+S on a new sheet: keep editing the freshly created character
+              applyBaseline(snapshot);
+              setEditing(true);
+              setSaveState(
+                serializeDraft(draftRef.current) === snapshot ? 'saved' : 'unsaved'
+              );
+            }
+
+            navigateRef.current(`/characters/${created.id}`, {
+              replace: true,
+              state: options.exitEdit ? null : { startInEditMode: true },
+            });
+          }
+        } else if (currentCharacter) {
+          const updated = await updateCharacter(
+            userId,
+            currentCharacter.id,
+            draftToInput(latest)
+          );
+          success = true;
+
+          if (!isStale()) {
+            setCharacter((prev) =>
+              prev ? { ...updated, avatar_path: prev.avatar_path } : updated
+            );
+            const latestSnapshot = serializeDraft(draftRef.current);
+            const stillMatches = latestSnapshot === snapshot;
+            applyBaseline(snapshot);
+            bumpDataVersion();
+
+            if (stillMatches) {
+              clearLocalCharacterDraft(userId, updated.id);
+            }
+
+            if (options.exitEdit && stillMatches) {
+              const restored = recordToDraft(updated);
+              setDraft(restored);
+              applyBaseline(serializeDraft(restored));
+              setEditing(false);
+              setSaveState('saved');
+            } else {
+              setSaveState(stillMatches ? 'saved' : 'unsaved');
+              if (options.exitEdit) {
+                // The user typed more while saving; save again before leaving edit mode
+                queuedSaveRef.current = {
+                  manual: Boolean(options.manual),
+                  exitEdit: true,
+                };
+              }
+            }
+
+            if (options.manual && !options.exitEdit) {
+              showToastRef.current(tRef.current('characters:toasts.saved'));
+            } else if (options.manual && options.exitEdit && stillMatches) {
+              showToastRef.current(tRef.current('characters:toasts.saved'));
+            }
+          }
+        }
+      } catch (error) {
+        if (!isStale() || creating) {
+          setSaveState('error');
+        }
+        if (options.manual || options.exitEdit || creating) {
+          const code = mapToErrorCode(error, 'character_save');
+          showToastRef.current(tRef.current(`errors:${code}`), 'error');
+        }
+      } finally {
+        inFlightRef.current = false;
+        const queued = queuedSaveRef.current;
+        if (queued) {
+          queuedSaveRef.current = null;
+          void performSave(queued);
+        }
+      }
+
+      return success;
+    },
+    [userId, bumpDataVersion, applyBaseline, clearAutosaveTimer]
+  );
+
+  const performSaveRef = useRef(performSave);
+  performSaveRef.current = performSave;
+
+  // Save status + debounced autosave (~1s after typing stops) for existing sheets.
+  // New sheets only keep a local draft until they are explicitly saved.
+  useEffect(() => {
+    if (loading || !editing) return;
+
+    if (!draftChanged) {
+      setSaveState((prev) => (prev === 'unsaved' ? 'saved' : prev));
+      return;
+    }
+
+    setSaveState((prev) => (prev === 'saving' ? prev : 'unsaved'));
+
+    if (isNewMode || !character || !isOnline) return;
+
+    clearAutosaveTimer();
+    autosaveTimerRef.current = window.setTimeout(() => {
+      autosaveTimerRef.current = null;
+      void performSaveRef.current({ manual: false });
+    }, AUTOSAVE_DEBOUNCE_MS);
+
+    return clearAutosaveTimer;
+    // Intentionally excludes saveState so status transitions never re-trigger the debounce
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, baselineSnapshot, editing, loading, isOnline, isNewMode, character?.id]);
+
+  // Local draft safety net (connection drops, accidental close), also for new sheets
+  const flushLocalDraft = useCallback(() => {
+    if (!userId || !editingRef.current) return;
+    if (serializeDraft(draftRef.current) === baselineRef.current) return;
+    const characterId = isNewModeRef.current
+      ? null
+      : (characterRef.current?.id ?? null);
+    if (!isNewModeRef.current && !characterId) return;
+    saveLocalCharacterDraft(userId, characterId, draftRef.current);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId || !editing || loading || !draftChanged) return;
+    if (localDraftTimerRef.current !== null) {
+      window.clearTimeout(localDraftTimerRef.current);
+    }
+    localDraftTimerRef.current = window.setTimeout(() => {
+      localDraftTimerRef.current = null;
+      flushLocalDraft();
+    }, LOCAL_DRAFT_DEBOUNCE_MS);
+    return () => {
+      if (localDraftTimerRef.current !== null) {
+        window.clearTimeout(localDraftTimerRef.current);
+        localDraftTimerRef.current = null;
+      }
+    };
+  }, [draft, userId, editing, loading, draftChanged, flushLocalDraft]);
+
+  // Flush pending work when the tab is hidden/closed or the page unmounts
+  const flushLocalDraftRef = useRef(flushLocalDraft);
+  flushLocalDraftRef.current = flushLocalDraft;
+
+  useEffect(() => {
+    function handleHidden() {
+      if (document.visibilityState !== 'hidden') return;
+      flushLocalDraftRef.current();
+      if (
+        editingRef.current &&
+        !isNewModeRef.current &&
+        serializeDraft(draftRef.current) !== baselineRef.current
+      ) {
+        void performSaveRef.current({ manual: false });
+      }
+    }
+    function handlePageHide() {
+      flushLocalDraftRef.current();
+    }
+    document.addEventListener('visibilitychange', handleHidden);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', handleHidden);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      flushLocalDraftRef.current();
+      if (
+        editingRef.current &&
+        !isNewModeRef.current &&
+        characterRef.current &&
+        serializeDraft(draftRef.current) !== baselineRef.current
+      ) {
+        void performSaveRef.current({ manual: false });
+      }
+    };
+  }, []);
+
+  // Global Ctrl+S / Cmd+S (creating and editing)
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (editingRef.current) {
+          void performSaveRef.current({ manual: true });
+        }
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // Derived data
+  // ---------------------------------------------------------------------------
 
   const folderOptions = useMemo(
     () => flattenFolderTree(buildFolderTree(folders, activeLanguage)),
@@ -358,6 +647,24 @@ export function CharacterDetailPage() {
     () =>
       [...tags].sort((a, b) => compareLocalized(a.name, b.name, activeLanguage)),
     [tags, activeLanguage]
+  );
+
+  const getFolderLabel = useCallback(
+    (folderId: string | null): string | null => {
+      if (!folderId) return null;
+      const segments: string[] = [];
+      const visited = new Set<string>();
+      let currentId: string | null = folderId;
+      while (currentId && !visited.has(currentId)) {
+        visited.add(currentId);
+        const folder = folderMap.get(currentId);
+        if (!folder) break;
+        segments.unshift(folder.name);
+        currentId = folder.parent_id;
+      }
+      return segments.length > 0 ? segments.join(' / ') : null;
+    },
+    [folderMap]
   );
 
   function updateField<K extends keyof CharacterDraft>(
@@ -413,106 +720,113 @@ export function CharacterDetailPage() {
     }));
   }
 
-  function requestLeaveOrAction(action: () => void) {
-    if (isDirty) {
-      setUnsavedConfirmAction(() => action);
-    } else {
+  function discardLocalDraft() {
+    if (!userId) return;
+    clearLocalCharacterDraft(
+      userId,
+      isNewModeRef.current ? null : (characterRef.current?.id ?? null)
+    );
+  }
+
+  async function requestLeaveOrAction(action: () => void) {
+    if (!isDirty) {
       action();
+      return;
     }
-  }
-
-  async function handleSave(event?: FormEvent) {
-    if (event) event.preventDefault();
-    if (!user || saving) return;
-
-    setSaving(true);
-    try {
-      const inputPayload = {
-        folder_id: draft.folder_id,
-        full_name: draft.full_name,
-        nicknames: draft.nicknames,
-        age: draft.age,
-        birth_date: draft.birth_date,
-        pronouns: draft.pronouns,
-        nationality: draft.nationality,
-        species: draft.species,
-        universe: draft.universe,
-        appearance: draft.appearance,
-        personality: draft.personality,
-        backstory: draft.backstory,
-        abilities: draft.abilities,
-        relationships: draft.relationships,
-        family: draft.family,
-        likes: draft.likes,
-        dislikes: draft.dislikes,
-        fears: draft.fears,
-        goals: draft.goals,
-        trivia: draft.trivia,
-        additional_notes: draft.additional_notes,
-        markdown_notes: draft.markdown_notes,
-        custom_fields: draftToCustomFieldsObject(draft.customFields),
-        tag_ids: draft.tag_ids,
-      };
-
-      if (isNewMode) {
-        let created = await createCharacter(user.id, inputPayload);
-
-        if (pendingFile) {
-          try {
-            const uploadedPath = await uploadCharacterAvatar(
-              user.id,
-              created.id,
-              pendingFile
-            );
-            try {
-              const updatedRow = await updateCharacterAvatarPath(
-                user.id,
-                created.id,
-                uploadedPath
-              );
-              created = { ...created, avatar_path: updatedRow.avatar_path };
-            } catch (dbErr) {
-              await deleteCharacterAvatar(uploadedPath, { silent: true });
-              throw dbErr;
-            }
-          } catch (uploadError) {
-            const code = mapToErrorCode(uploadError, 'image_upload');
-            showToast(t(`errors:${code}`), 'error');
-          }
-        }
-
-        bumpDataVersion();
-        setPendingFile(null);
-        showToast(t('characters:toasts.created'));
-        navigate(`/characters/${created.id}`, { replace: true });
-      } else if (character) {
-        const updated = await updateCharacter(
-          user.id,
-          character.id,
-          inputPayload
-        );
-        const nextDraft = recordToDraft(updated);
-        setCharacter(updated);
-        setDraft(nextDraft);
-        setBaselineSnapshot(serializeDraft(nextDraft));
-        setEditing(false);
-        bumpDataVersion();
-        showToast(t('characters:toasts.saved'));
+    // Existing sheets are autosaved: flush the pending changes before leaving
+    if (!isNewMode && draftChanged && isOnline) {
+      const saved = await performSave();
+      if (saved) {
+        action();
+        return;
       }
-    } catch (error) {
-      const code = mapToErrorCode(error, 'character_save');
-      showToast(t(`errors:${code}`), 'error');
-    } finally {
-      setSaving(false);
     }
+    setUnsavedConfirmAction(() => action);
   }
+
+  function handleSave(event?: FormEvent) {
+    if (event) event.preventDefault();
+    void performSave({ manual: true, exitEdit: true });
+  }
+
+  function handleRestoreLocalDraft() {
+    if (!recoverableDraft) return;
+    setDraft(recoverableDraft.draft);
+    setEditing(true);
+    setRecoverableDraft(null);
+    setSaveState('unsaved');
+    showToast(t('characters:draft.restoredToast'));
+  }
+
+  function handleDiscardRecoverableDraft() {
+    discardLocalDraft();
+    setRecoverableDraft(null);
+    showToast(t('characters:draft.discardedToast'));
+  }
+
+  // PDF export: uses the freshest data, including edits that are not saved yet
+  function handleExportPdf() {
+    const source = editing
+      ? draftRef.current
+      : character
+        ? recordToDraft(character)
+        : null;
+    if (!source) return;
+
+    setPrintSnapshot({
+      draft: source,
+      folderLabel: getFolderLabel(source.folder_id),
+      tagNames: source.tag_ids
+        .map((tagId) => tagMap.get(tagId)?.name)
+        .filter((name): name is string => Boolean(name)),
+      avatarPath: character?.avatar_path ?? null,
+      localPreviewUrl: editing ? pendingPreviewUrl : null,
+    });
+  }
+
+  useEffect(() => {
+    if (!printSnapshot) return;
+    let cancelled = false;
+    let fallbackTimer: number | null = null;
+
+    function cleanup() {
+      window.removeEventListener('afterprint', cleanup);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      setPrintSnapshot(null);
+    }
+
+    void (async () => {
+      await waitForPrintImage(
+        Boolean(printSnapshot.avatarPath || printSnapshot.localPreviewUrl)
+      );
+      if (cancelled) return;
+      window.addEventListener('afterprint', cleanup);
+      fallbackTimer = window.setTimeout(cleanup, PRINT_CLEANUP_FALLBACK_MS);
+      try {
+        printDocumentAsPdf(
+          printSnapshot.draft.full_name.trim() ||
+            tRef.current('characters:unnamed'),
+          tRef.current('characters:pdf.defaultFilename')
+        );
+      } catch {
+        showToastRef.current(tRef.current('export:pdf.exportFailed'), 'error');
+        cleanup();
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('afterprint', cleanup);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+    };
+  }, [printSnapshot]);
 
   async function handleToggleFavorite() {
-    if (!user || !character) return;
+    if (!userId || !character) return;
     const nextValue = !character.is_favorite;
     setCharacter({ ...character, is_favorite: nextValue });
     try {
-      await toggleCharacterFavorite(user.id, character.id, nextValue);
+      await toggleCharacterFavorite(userId, character.id, nextValue);
       bumpDataVersion();
       showToast(
         nextValue
@@ -527,10 +841,10 @@ export function CharacterDetailPage() {
   }
 
   async function handleDuplicate() {
-    if (!user || !character) return;
+    if (!userId || !character) return;
     try {
       const created = await duplicateCharacter(
-        user.id,
+        userId,
         character,
         t('characters:detail.copySuffix')
       );
@@ -544,11 +858,12 @@ export function CharacterDetailPage() {
   }
 
   async function handleConfirmDelete() {
-    if (!user || !character) return;
+    if (!userId || !character) return;
     setDeletingBusy(true);
     try {
       const name = character.full_name.trim() || t('characters:unnamed');
-      await deleteCharacter(user.id, character);
+      await deleteCharacter(userId, character);
+      clearLocalCharacterDraft(userId, character.id);
       bumpDataVersion();
       showToast(t('characters:toasts.deleted', { name }));
       navigate('/characters', { replace: true });
@@ -559,6 +874,20 @@ export function CharacterDetailPage() {
       setDeletingBusy(false);
     }
   }
+
+  const saving = saveState === 'saving';
+
+  const exportPdfButton = (
+    <button
+      type="button"
+      onClick={handleExportPdf}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted"
+    >
+      <FileDown className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+      <span className="hidden sm:inline">{t('export:pdf.exportButton')}</span>
+      <span className="sr-only sm:hidden">{t('export:pdf.exportButton')}</span>
+    </button>
+  );
 
   const displayName =
     (editing ? draft.full_name : character?.full_name ?? '').trim() ||
@@ -603,22 +932,40 @@ export function CharacterDetailPage() {
     customFieldEntries.length > 0 ||
     Boolean(character?.markdown_notes?.trim());
 
+  const sectionLinks = [
+    ...(editing && user ? [{ id: 'portrait', label: t('characters:sections.portrait') }] : []),
+    ...(editing || filledIdentityFields.length > 0
+      ? [{ id: 'identity', label: t('characters:sections.identity') }]
+      : []),
+    ...(editing ? [{ id: 'organization', label: t('characters:sections.organization') }] : []),
+    ...(editing ? EDITORIAL_SECTIONS : filledEditorialSections).map((section) => ({
+      id: section.id,
+      label: t(section.titleKey as 'characters:sections.appearancePersonality'),
+    })),
+    ...(editing || customFieldEntries.length > 0
+      ? [{ id: 'customFields', label: t('characters:sections.customFields') }]
+      : []),
+    ...(editing || character?.markdown_notes?.trim()
+      ? [{ id: 'markdownNotes', label: t('characters:sections.markdownNotes') }]
+      : []),
+  ];
+
   if (loading) {
     return (
-      <AppShell>
+      <>
         <div className="flex min-h-[50vh] items-center justify-center">
           <div className="flex items-center gap-2.5 text-sm text-ink-muted">
             <Loader2 className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
             <span>{t('common:loading')}</span>
           </div>
         </div>
-      </AppShell>
+      </>
     );
   }
 
   if (errorCode) {
     return (
-      <AppShell>
+      <>
         <div className="mx-auto max-w-xl space-y-4 py-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-danger">
             <AlertCircle className="h-6 w-6" aria-hidden="true" />
@@ -634,13 +981,13 @@ export function CharacterDetailPage() {
             <span>{t('characters:actions.backToList')}</span>
           </Link>
         </div>
-      </AppShell>
+      </>
     );
   }
 
   return (
-    <AppShell>
-      <div className="mx-auto max-w-4xl space-y-6 pb-10">
+    <>
+      <div className="lk-no-print mx-auto max-w-4xl space-y-6 pb-10">
         {/* Top Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -657,6 +1004,8 @@ export function CharacterDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             {!isNewMode && character && !editing && (
               <>
+                {exportPdfButton}
+
                 <button
                   type="button"
                   onClick={() => void handleToggleFavorite()}
@@ -717,30 +1066,35 @@ export function CharacterDetailPage() {
 
             {editing && (
               <>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() =>
-                    requestLeaveOrAction(() => {
-                      if (isNewMode) {
-                        navigate('/characters');
-                      } else if (character) {
-                        setDraft(recordToDraft(character));
-                        setEditing(false);
-                      }
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t('characters:actions.cancel')}</span>
-                </button>
+                <SaveStatus
+                  state={saveState}
+                  isOnline={isOnline}
+                  onRetry={() => void performSave({ manual: true })}
+                  hint={isNewMode ? t('characters:draft.localHint') : undefined}
+                />
+
+                {exportPdfButton}
+
+                {isNewMode && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() =>
+                      requestLeaveOrAction(() => navigate('/characters'))
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('characters:actions.cancel')}</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => void handleSave()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+                  title={t('characters:actions.saveShortcut')}
+                  onClick={() => handleSave()}
+                  className="inline-flex min-w-25 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
                 >
                   {saving ? (
                     <Loader2
@@ -750,16 +1104,70 @@ export function CharacterDetailPage() {
                   ) : (
                     <Save className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  <span>
-                    {saving
-                      ? t('characters:actions.saving')
-                      : t('characters:actions.save')}
-                  </span>
+                  <SaveActionLabel
+                    saving={saving}
+                    savingLabel={t('characters:actions.saving')}
+                    idleLabel={t('characters:actions.save')}
+                  />
                 </button>
               </>
             )}
           </div>
         </div>
+
+        {/* Recoverable local draft banner */}
+        {recoverableDraft && (
+          <div
+            role="status"
+            className="flex flex-col gap-3 rounded-2xl border border-warning/35 bg-warning-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-sm font-medium text-ink">
+                {t('characters:draft.bannerTitle')}
+              </p>
+              <p className="text-xs text-ink-muted">
+                {t('characters:draft.bannerDescription', {
+                  time: formatDateTime(recoverableDraft.savedAt, activeLanguage),
+                })}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleDiscardRecoverableDraft}
+                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted"
+              >
+                {t('characters:draft.discardButton')}
+              </button>
+              <button
+                type="button"
+                onClick={handleRestoreLocalDraft}
+                className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+              >
+                {t('characters:draft.restoreButton')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {sectionLinks.length > 0 && (
+          <nav
+            aria-label={t('characters:detail.jumpToSection')}
+            className="sticky top-14 z-20 rounded-xl border border-border bg-surface sm:top-16"
+          >
+            <div className="lk-scroll flex items-center gap-1.5 overflow-x-auto px-2 py-1.5">
+              {sectionLinks.map(({ id, label }) => (
+                <a
+                  key={id}
+                  href={`#character-section-${id}`}
+                  className="inline-flex min-h-9 shrink-0 items-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-offset-[-2px]"
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
 
         {/* EDITORIAL VIEW MODE */}
         {!editing && character ? (
@@ -880,7 +1288,7 @@ export function CharacterDetailPage() {
 
             {/* Identity Details Grid */}
             {filledIdentityFields.length > 0 && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-identity" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.identity')}
                 </h2>
@@ -906,7 +1314,9 @@ export function CharacterDetailPage() {
             {filledEditorialSections.map((section) => (
               <section
                 key={section.id}
-                className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
+                id={'character-section-' + section.id}
+                tabIndex={-1}
+                className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
               >
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t(section.titleKey as 'characters:sections.appearancePersonality')}
@@ -933,7 +1343,7 @@ export function CharacterDetailPage() {
 
             {/* Custom Fields */}
             {customFieldEntries.length > 0 && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-customFields" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.customFields')}
                 </h2>
@@ -957,7 +1367,7 @@ export function CharacterDetailPage() {
 
             {/* Freeform Markdown Notes */}
             {character.markdown_notes.trim() && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-markdownNotes" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <h2 className="border-b border-border pb-2.5 font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.markdownNotes')}
                 </h2>
@@ -990,7 +1400,7 @@ export function CharacterDetailPage() {
 
             {/* Reference Image Upload (Private Storage) */}
             {user && (
-              <section className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+              <section id="character-section-portrait" tabIndex={-1} className="scroll-mt-32 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
                 <CharacterImageUploader
                   userId={user.id}
                   characterId={character?.id ?? null}
@@ -999,18 +1409,20 @@ export function CharacterDetailPage() {
                   pendingPreviewUrl={pendingPreviewUrl}
                   onAvatarPathChange={(nextPath) => {
                     if (character) {
-                      setCharacter({ ...character, avatar_path: nextPath });
+                      setCharacter((prev) =>
+                        prev ? { ...prev, avatar_path: nextPath } : prev
+                      );
                       bumpDataVersion();
                     }
                   }}
                   onPendingFileSelect={(file) => setPendingFile(file)}
-                  disabled={saving}
+                  disabled={saving && isNewMode}
                 />
               </section>
             )}
 
             {/* Identity & Basics */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-identity" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div>
                 <h2 className="font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.identity')}
@@ -1043,10 +1455,12 @@ export function CharacterDetailPage() {
                     <input
                       id={`char-field-${fieldKey}`}
                       type="text"
+                      maxLength={NAME_MAX_LENGTH}
                       value={draft[fieldKey]}
-                      onChange={(event) =>
-                        updateField(fieldKey, event.target.value)
-                      }
+                      onChange={(event) => updateField(
+                        fieldKey,
+                        limitLabelInput(event.target.value, draft[fieldKey], NAME_MAX_LENGTH)
+                      )}
                       placeholder={t(`characters:placeholders.${fieldKey}`)}
                       className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
                     />
@@ -1056,7 +1470,7 @@ export function CharacterDetailPage() {
             </section>
 
             {/* Organization: Folder + Tags */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-organization" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div>
                 <h2 className="font-serif text-xl font-semibold text-ink">
                   {t('characters:sections.organization')}
@@ -1085,7 +1499,7 @@ export function CharacterDetailPage() {
                     <option value="">{t('characters:fields.noFolder')}</option>
                     {folderOptions.map((folder) => (
                       <option key={folder.id} value={folder.id}>
-                        {'— '.repeat(Math.min(folder.depth, 4))}
+                        {'· '.repeat(Math.min(folder.depth, 4))}
                         {folder.name}
                       </option>
                     ))}
@@ -1142,7 +1556,9 @@ export function CharacterDetailPage() {
             {EDITORIAL_SECTIONS.map((section) => (
               <section
                 key={section.id}
-                className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
+                id={'character-section-' + section.id}
+                tabIndex={-1}
+                className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
               >
                 <h2 className="font-serif text-xl font-semibold text-ink">
                   {t(section.titleKey as 'characters:sections.appearancePersonality')}
@@ -1165,7 +1581,7 @@ export function CharacterDetailPage() {
                           updateField(fieldKey, event.target.value)
                         }
                         placeholder={t(`characters:placeholders.${fieldKey}`)}
-                        className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
+                        className="lk-scroll lk-long-textarea w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
                       />
                     </div>
                   ))}
@@ -1174,7 +1590,7 @@ export function CharacterDetailPage() {
             ))}
 
             {/* Custom Fields */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-customFields" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-serif text-xl font-semibold text-ink">
@@ -1203,9 +1619,14 @@ export function CharacterDetailPage() {
                     >
                       <input
                         type="text"
+                        maxLength={NAME_MAX_LENGTH}
                         value={row.key}
                         onChange={(event) =>
-                          updateCustomFieldRow(row.id, 'key', event.target.value)
+                          updateCustomFieldRow(
+                            row.id,
+                            'key',
+                            limitLabelInput(event.target.value, row.key, NAME_MAX_LENGTH)
+                          )
                         }
                         placeholder={t('characters:fields.customLabelPlaceholder')}
                         className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none sm:w-56"
@@ -1239,7 +1660,7 @@ export function CharacterDetailPage() {
             </section>
 
             {/* Freeform Markdown Notes */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
+            <section id="character-section-markdownNotes" tabIndex={-1} className="scroll-mt-32 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-serif text-xl font-semibold text-ink">
@@ -1289,7 +1710,7 @@ export function CharacterDetailPage() {
                     updateField('markdown_notes', event.target.value)
                   }
                   placeholder={t('characters:placeholders.markdown_notes')}
-                  className="w-full rounded-xl border border-border bg-paper px-3.5 py-3 font-mono text-sm leading-relaxed text-ink placeholder:font-sans placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
+                  className="lk-scroll lk-long-textarea lk-long-textarea--notes w-full rounded-xl border border-border bg-paper px-3.5 py-3 font-mono text-sm leading-relaxed text-ink placeholder:font-sans placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
                 />
               ) : (
                 <div className="min-h-[14rem] rounded-xl border border-border bg-paper p-4">
@@ -1303,26 +1724,22 @@ export function CharacterDetailPage() {
 
             {/* Bottom Save Bar */}
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() =>
-                  requestLeaveOrAction(() => {
-                    if (isNewMode) {
-                      navigate('/characters');
-                    } else if (character) {
-                      setDraft(recordToDraft(character));
-                      setEditing(false);
-                    }
-                  })
-                }
-                className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
-              >
-                {t('characters:actions.cancel')}
-              </button>
+              {isNewMode && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    requestLeaveOrAction(() => navigate('/characters'))
+                  }
+                  className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-60"
+                >
+                  {t('characters:actions.cancel')}
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={saving}
+                title={t('characters:actions.saveShortcut')}
                 className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
               >
                 {saving ? (
@@ -1340,6 +1757,18 @@ export function CharacterDetailPage() {
           </form>
         )}
       </div>
+
+      {/* Dedicated editorial print sheet (latest data, including unsaved edits) */}
+      {printSnapshot && (
+        <CharacterPrintSheet
+          draft={printSnapshot.draft}
+          folderLabel={printSnapshot.folderLabel}
+          tagNames={printSnapshot.tagNames}
+          avatarPath={printSnapshot.avatarPath}
+          localPreviewUrl={printSnapshot.localPreviewUrl}
+          language={activeLanguage}
+        />
+      )}
 
       {/* Delete Confirmation */}
       <ConfirmDialog
@@ -1363,10 +1792,11 @@ export function CharacterDetailPage() {
         onConfirm={() => {
           const action = unsavedConfirmAction;
           setUnsavedConfirmAction(null);
+          discardLocalDraft();
           action?.();
         }}
         onClose={() => setUnsavedConfirmAction(null)}
       />
-    </AppShell>
+    </>
   );
 }

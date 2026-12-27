@@ -5,7 +5,7 @@
     "afternoon": "Good afternoon, {{username}}",
     "evening": "Good evening, {{username}}"
   },
-  "subtitle": "Pick up where you left off or start a new chapter in your worlds.",
+  "subtitle": "Pick up where you left off, or start something new.",
   "stats": {
     "documents": "Documents",
     "characters": "Characters",
@@ -19,39 +19,39 @@
   },
   "sections": {
     "continueEditing": "Continue editing",
-    "continueEditingHint": "Recently opened documents ready for your next line.",
+    "continueEditingHint": "A quick way back to the documents you've opened lately.",
     "recentDocuments": "Recent documents",
     "recentCharacters": "Recent characters",
     "favorites": "Favorites",
     "viewAll": "View all"
   },
   "empty": {
-    "continueEditingTitle": "Nothing opened recently",
-    "continueEditingDescription": "Open or create a document to see it here for quick access.",
-    "recentDocumentsTitle": "Your library is still quiet",
-    "recentDocumentsDescription": "Create your first Markdown document to begin building your archive.",
+    "continueEditingTitle": "Nothing to pick up yet",
+    "continueEditingDescription": "The next document you open or create will show up here.",
+    "recentDocumentsTitle": "Room for your first draft",
+    "recentDocumentsDescription": "Start with a scene, an outline, or a thought you want to keep.",
     "recentCharactersTitle": "No characters yet",
-    "recentCharactersDescription": "Add a character to start tracking profiles, backstories, and relationships.",
-    "favoritesTitle": "No favorites pinned yet",
-    "favoritesDescription": "Star important documents or characters to keep them within easy reach."
+    "recentCharactersDescription": "Create a sheet for a character you have in mind. You can add details as you go.",
+    "favoritesTitle": "No favorites yet",
+    "favoritesDescription": "Tap the star on a document or character to keep it here."
   },
   "character": {
     "unnamed": "Unnamed character",
     "noUniverse": "No universe set",
     "modalTitle": "New character",
-    "modalDescription": "Create a character entry in your library. Detailed character sheets will be expanded in the next phase.",
+    "modalDescription": "Start with a name. You can fill in the rest on the character sheet.",
     "nameLabel": "Character name",
     "namePlaceholder": "e.g. Lyra Vance",
     "universeLabel": "Universe or fandom (optional)",
     "universePlaceholder": "e.g. Starfall Chronicles",
     "nameRequired": "Please enter a character name.",
     "createAction": "Create character",
-    "createdToast": "Character \"{{name}}\" created.",
+    "createdToast": "Added “{{name}}” to your characters.",
     "badge": "Character"
   },
   "documentBadge": "Document",
   "openedAt": "Opened {{time}}",
   "updatedAt": "Updated {{time}}",
-  "loadError": "Could not load your dashboard right now.",
+  "loadError": "Couldn't load your dashboard.",
   "retry": "Try again"
 }

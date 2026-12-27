@@ -1,22 +1,22 @@
 {
-  "backToApp": "Voltar ao Painel",
-  "backToSignIn": "Voltar ao Login",
+  "backToApp": "Voltar ao painel",
+  "backToSignIn": "Voltar ao login",
   "title": "Entre em contato",
-  "subtitle": "Dúvidas, ideias, bugs ou só um oi? A gente adora ouvir você.",
+  "subtitle": "Achou um bug, teve uma ideia ou só quer dar um oi? Me escreve.",
   "email": {
-    "title": "Escreva para nós",
-    "body": "A melhor forma de falar com a gente é por e-mail. Conte o que aconteceu, o que você estava tentando fazer e, se puder, em qual página estava. Lemos todas as mensagens e respondemos assim que possível.",
+    "title": "Me escreva",
+    "body": "Me conta o que você estava tentando fazer, o que aconteceu e em qual página. Leio todas as mensagens e respondo assim que consigo.",
     "action": "Enviar e-mail"
   },
   "tips": {
-    "title": "O que ajuda incluir",
-    "body": "Em relatos de bugs, mencione o navegador e o dispositivo. Nunca envie sua senha ou código de recuperação por e-mail: nós jamais pediremos esses dados."
+    "title": "Se for contar de um bug",
+    "body": "Ajuda saber qual navegador e aparelho você estava usando. Guarde sua senha e seu código de recuperação com você. Nunca vou pedir esses dados."
   },
   "support": {
-    "title": "Apoie a dev e conheça mais",
-    "body": "O Lorekeeper é um projeto gratuito e independente, feito com carinho por EuMuno. Se você curte, pode conhecer outros projetos e redes sociais no GitHub ou deixar uma gorjetinha no Ko-fi. Toda ajuda mantém as histórias fluindo. Obrigada!",
-    "github": "Visitar perfil no GitHub",
-    "kofi": "Dar uma gorjeta no Ko-fi",
+    "title": "Outros projetos e Ko-fi",
+    "body": "Sou a EuMuno e faço o Lorekeeper como um projeto gratuito e independente. Meus outros projetos estão no GitHub. Se quiser apoiar este aqui, dá pra deixar uma gorjeta no Ko-fi. Obrigada por usar o Lorekeeper!",
+    "github": "Me encontre no GitHub",
+    "kofi": "Apoiar no Ko-fi",
     "external": "(abre em nova aba)"
   }
 }

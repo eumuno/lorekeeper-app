@@ -144,6 +144,25 @@ export async function markMarkdownGuidePromptSeen(): Promise<void> {
   }
 }
 
+export async function dismissAnnouncementForUser(
+  announcementId: string,
+  existingDismissedIds: readonly string[]
+): Promise<string[]> {
+  const nextIds = Array.from(new Set([...existingDismissedIds, announcementId])).slice(-50);
+  const client = requireSupabase();
+  const { error } = await client.auth.updateUser({
+    data: {
+      dismissed_announcement_ids: nextIds,
+    },
+  });
+
+  if (error) {
+    throw new AuthServiceError(mapToErrorCode(error, 'profile_update'));
+  }
+
+  return nextIds;
+}
+
 export async function updateProfileAvatarPath(
   avatarPath: string | null
 ): Promise<void> {

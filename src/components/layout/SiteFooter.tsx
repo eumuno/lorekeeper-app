@@ -7,7 +7,7 @@ const BASE_YEAR = 2026;
 
 function getCopyrightYears(): string {
   const currentYear = new Date().getFullYear();
-  return currentYear > BASE_YEAR ? `${BASE_YEAR}–${currentYear}` : `${BASE_YEAR}`;
+  return currentYear > BASE_YEAR ? `${BASE_YEAR}-${currentYear}` : `${BASE_YEAR}`;
 }
 
 export function SiteFooter() {
@@ -53,6 +53,12 @@ export function SiteFooter() {
             className="transition-colors hover:text-ink"
           >
             {t('footer.guide')}
+          </Link>
+          <Link
+            to="/updates"
+            className="transition-colors hover:text-ink"
+          >
+            {t('footer.updates')}
           </Link>
           <Link
             to="/contact"

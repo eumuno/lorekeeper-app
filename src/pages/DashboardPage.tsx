@@ -21,7 +21,6 @@ import {
   DashboardHeroArtwork,
   DocumentCardThumbnail,
 } from '../components/dashboard/EditorialIllustrations';
-import { AppShell } from '../components/layout/AppShell';
 import { QuickCharacterModal } from '../components/library/QuickCharacterModal';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
@@ -184,7 +183,7 @@ export function DashboardPage() {
     (summary?.favoriteCharacters.length ?? 0) > 0;
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-7 sm:space-y-9">
         {/* Editorial Hero Banner */}
         <section className="lk-dark-panel relative flex flex-col gap-5 overflow-hidden rounded-3xl border border-[#2E2E2E] bg-[#151515] p-5 text-ink sm:p-8 md:min-h-[17rem] md:justify-center">
@@ -283,7 +282,7 @@ export function DashboardPage() {
                       {card.label}
                     </p>
                     <p className="mt-0.5 font-serif text-2xl font-semibold leading-none text-ink sm:text-3xl">
-                      {loading ? '—' : formatNumber(card.value, activeLanguage)}
+                      {loading ? '…' : formatNumber(card.value, activeLanguage)}
                     </p>
                   </div>
                 </div>
@@ -326,14 +325,14 @@ export function DashboardPage() {
                   <Link
                     key={doc.id}
                     to={`/documents/${doc.id}`}
-                    className="group flex min-h-[148px] min-w-0 overflow-hidden rounded-2xl border-[1.5px] border-ink/25 bg-surface transition-all hover:border-ink-muted hover:shadow-xs"
+                    className="lk-card group flex min-h-[148px] min-w-0 overflow-hidden rounded-2xl border-[1.5px] border-ink/25 bg-surface hover:border-ink-muted hover:shadow-xs"
                   >
                     <DocumentCardThumbnail seed={doc.id} />
 
                     <div className="flex min-w-0 flex-1 flex-col justify-between p-3.5">
                       <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="line-clamp-1 font-serif text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
+                          <h3 title={displayTitle} className="min-w-0 truncate font-serif text-lg font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
                             {displayTitle}
                           </h3>
                           {doc.is_favorite && (
@@ -424,7 +423,7 @@ export function DashboardPage() {
                               <FileText className="h-4 w-4" aria-hidden="true" />
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate font-serif text-base font-medium text-ink">
+                              <p title={displayTitle} className="truncate font-serif text-base font-medium text-ink">
                                 {displayTitle}
                               </p>
                               <p className="truncate text-xs text-ink-muted">
@@ -659,6 +658,6 @@ export function DashboardPage() {
         onClose={() => setCharacterModalOpen(false)}
         onCreated={(created) => navigate(`/characters/${created.id}`)}
       />
-    </AppShell>
+    </>
   );
 }

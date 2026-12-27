@@ -1,24 +1,25 @@
 {
   "title": "Personagens",
-  "subtitle": "Organize fichas de personagens, histórias, relacionamentos e imagens de referência.",
+  "subtitle": "Reúna as fichas do seu elenco, com histórias, relações e imagens de referência.",
   "unnamed": "Personagem sem nome",
   "noUniverse": "Sem universo",
   "count_one": "{{count}} personagem",
   "count_other": "{{count}} personagens",
   "actions": {
     "newCharacter": "Novo personagem",
-    "createFirst": "Criar primeiro personagem",
+    "createFirst": "Criar personagem",
     "view": "Visualizar ficha",
     "edit": "Editar ficha",
-    "save": "Salvar alterações",
+    "save": "Salvar",
+    "saveShortcut": "Salvar (Ctrl+S)",
     "saving": "Salvando...",
     "cancel": "Cancelar",
     "duplicate": "Duplicar",
     "delete": "Excluir",
     "favorite": "Adicionar aos favoritos",
     "unfavorite": "Remover dos favoritos",
-    "backToList": "Voltar para personagens",
-    "addCustomField": "Adicionar campo personalizado",
+    "backToList": "Voltar à lista",
+    "addCustomField": "Adicionar campo",
     "removeCustomField": "Remover campo"
   },
   "filters": {
@@ -38,7 +39,7 @@
     "label": "Ordenar por",
     "updated_at": "Última atualização",
     "created_at": "Data de criação",
-    "full_name": "Nome (A–Z)",
+    "full_name": "Nome (A-Z)",
     "universe": "Universo / Fandom",
     "directionAsc": "Ordem crescente",
     "directionDesc": "Ordem decrescente"
@@ -49,30 +50,30 @@
   },
   "empty": {
     "title": "Nenhum personagem ainda",
-    "description": "Comece a montar seu elenco com fichas flexíveis. Todos os campos são opcionais, para que você preencha conforme sua história cresce.",
+    "description": "Comece pelo que você já sabe sobre o personagem. Todos os campos são opcionais.",
     "filteredTitle": "Nenhum personagem encontrado",
-    "filteredDescription": "Tente ajustar o termo de busca ou limpar os filtros ativos."
+    "filteredDescription": "Tente outra busca ou limpe os filtros."
   },
   "sections": {
-    "identity": "Identidade e Dados Básicos",
-    "identityHint": "Informações essenciais para reconhecer o personagem rapidamente.",
+    "identity": "Dados básicos",
+    "identityHint": "Nome, idade e o mundo de onde veio.",
     "portrait": "Imagem de Referência",
-    "portraitHint": "Armazenada de forma privada na sua conta. Somente você pode visualizar.",
+    "portraitHint": "Só você pode ver a imagem na sua conta.",
     "organization": "Organização",
-    "organizationHint": "Associe este personagem a uma pasta e a tags personalizadas.",
+    "organizationHint": "Escolha uma pasta e tags pra achar a ficha depois.",
     "appearancePersonality": "Aparência e Personalidade",
     "storyAbilities": "História e Habilidades",
     "connections": "Relacionamentos e Família",
     "psychology": "Gostos, Desgostos, Medos e Objetivos",
     "extras": "Curiosidades e Observações",
     "markdownNotes": "Notas Livres em Markdown",
-    "markdownNotesHint": "Suporta Markdown completo e HTML inline seguro como <u>, <mark> e <details>.",
+    "markdownNotesHint": "Dá pra usar Markdown e tags HTML como <u>, <mark> e <details>.",
     "customFields": "Campos Personalizados",
-    "customFieldsHint": "Adicione atributos próprios (por exemplo, Ocupação, Afinidade Mágica ou Música Tema)."
+    "customFieldsHint": "Crie um campo pro que fizer sentido na sua ficha. Pode ser profissão, afinidade mágica ou música-tema."
   },
   "fields": {
     "full_name": "Nome completo",
-    "nicknames": "Apelidos / Alcunhas",
+    "nicknames": "Apelidos",
     "age": "Idade",
     "birth_date": "Data de nascimento",
     "pronouns": "Pronomes",
@@ -86,7 +87,7 @@
     "relationships": "Relacionamentos",
     "family": "Família",
     "likes": "Gostos",
-    "dislikes": "Desgostos",
+    "dislikes": "O que não gosta",
     "fears": "Medos",
     "goals": "Objetivos e motivações",
     "trivia": "Curiosidades",
@@ -108,19 +109,19 @@
     "nationality": "ex.: Valenoriana",
     "species": "ex.: Humana, Elfa, Androide",
     "universe": "ex.: Crônicas das Cinzas",
-    "appearance": "Altura, olhos, cabelo, estilo de roupas, marcas distintas...",
-    "personality": "Traços principais, hábitos, qualidades, defeitos...",
-    "backstory": "Eventos marcantes, origem, pontos de virada...",
+    "appearance": "Como você reconheceria essa pessoa no meio de uma multidão?",
+    "personality": "Hábitos, manias, qualidades, defeitos…",
+    "backstory": "De onde veio? O que mudou sua vida?",
     "abilities": "Poderes, talentos, combate, fraquezas...",
     "relationships": "Aliados, rivais, interesses românticos, mentores...",
     "family": "Pais, irmãos, linhagem, família escolhida...",
     "likes": "Comidas favoritas, hobbies, lugares, ideais...",
-    "dislikes": "Irritações, inimigos, intolerâncias...",
+    "dislikes": "Coisas que irritam, coisas que evita…",
     "fears": "Medos profundos, fobias, vulnerabilidades...",
     "goals": "Planos de curto prazo e ambições de longo prazo...",
     "trivia": "Curiosidades, citações, referências, simbolismos...",
     "additional_notes": "Detalhes extras ou lembretes...",
-    "markdown_notes": "Escreva cenas, linhas do tempo, tabelas ou anotações formatadas em Markdown..."
+    "markdown_notes": "Cenas, linhas do tempo, ideias soltas…"
   },
   "image": {
     "upload": "Enviar imagem",
@@ -138,12 +139,13 @@
     "removeConfirmAction": "Remover imagem"
   },
   "detail": {
-    "newTitle": "Nova Ficha de Personagem",
-    "newSubtitle": "Todos os campos são opcionais — preencha o quanto quiser.",
-    "emptySheetHint": "Esta ficha ainda não tem detalhes preenchidos. Alterne para o modo Editar para começar a adicionar informações.",
-    "emptyMarkdownNotes": "Nenhuma nota livre em Markdown ainda.",
+    "jumpToSection": "Ir para uma seção",
+    "newTitle": "Nova ficha de personagem",
+    "newSubtitle": "Preencha o que quiser. Todos os campos são opcionais.",
+    "emptySheetHint": "A ficha está em branco. Vá em Editar pra colocar os primeiros detalhes.",
+    "emptyMarkdownNotes": "Nenhuma nota ainda.",
     "unsavedTitle": "Descartar alterações não salvas?",
-    "unsavedDescription": "Você tem edições não salvas nesta ficha de personagem. Deseja realmente sair?",
+    "unsavedDescription": "Ainda tem alterações por salvar nesta ficha. Quer sair mesmo assim?",
     "unsavedConfirm": "Descartar alterações",
     "updatedAt": "Atualizado {{time}}",
     "createdAt": "Criado em {{date}}",
@@ -154,10 +156,22 @@
     "description": "Esta ação removerá permanentemente a ficha do personagem e qualquer imagem de referência privada vinculada a ele. Não é possível desfazer.",
     "confirm": "Excluir personagem"
   },
+  "draft": {
+    "bannerTitle": "Rascunho local encontrado",
+    "bannerDescription": "Este navegador tem um rascunho mais recente, de {{time}}.",
+    "restoreButton": "Restaurar rascunho",
+    "discardButton": "Descartar rascunho",
+    "restoredToast": "Rascunho restaurado. Salve pra guardar na biblioteca.",
+    "discardedToast": "Rascunho local descartado.",
+    "localHint": "Este navegador guarda um rascunho da ficha nova até você salvar."
+  },
+  "pdf": {
+    "defaultFilename": "ficha-de-personagem"
+  },
   "toasts": {
     "created": "Personagem criado.",
-    "saved": "Alterações do personagem salvas.",
-    "duplicated": "Personagem duplicado.",
+    "saved": "Ficha salva.",
+    "duplicated": "Cópia da ficha criada.",
     "deleted": "\"{{name}}\" foi excluído.",
     "favorited": "Adicionado aos favoritos.",
     "unfavorited": "Removido dos favoritos."

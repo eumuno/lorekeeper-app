@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -131,18 +132,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Supabase emits a fresh `session.user` object on every tab focus (SIGNED_IN /
+  // TOKEN_REFRESHED) even though nothing changed. Keep the same `user` reference
+  // while the identity and metadata version are unchanged, so effects that depend
+  // on `user` never re-run (and pages never reload) when switching browser tabs.
+  const stableUserRef = useRef<User | null>(null);
+  const sessionUser = session?.user ?? null;
+  const stableUser = useMemo<User | null>(() => {
+    const previous = stableUserRef.current;
+    if (
+      sessionUser &&
+      previous &&
+      previous.id === sessionUser.id &&
+      previous.updated_at === sessionUser.updated_at &&
+      previous.last_sign_in_at === sessionUser.last_sign_in_at
+    ) {
+      return previous;
+    }
+    stableUserRef.current = sessionUser;
+    return sessionUser;
+  }, [sessionUser]);
+
   // Load and sync profile whenever the authenticated user changes
   useEffect(() => {
-    const currentUser = session?.user;
-    if (!currentUser) {
+    if (!stableUser) {
       setProfile(null);
       setAvatarPathOverride(undefined);
       return;
     }
 
     setAvatarPathOverride(undefined);
-    void loadAndSyncProfile(currentUser);
-  }, [session?.user, loadAndSyncProfile]);
+    void loadAndSyncProfile(stableUser);
+  }, [stableUser, loadAndSyncProfile]);
 
   const changeLanguage = useCallback(
     async (language: SupportedLanguage) => {
@@ -151,9 +172,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLanguageSyncWarning(false);
       setLanguageSyncError(null);
 
-      if (session?.user) {
+      if (stableUser) {
         try {
-          const updated = await updateProfileLanguage(session.user.id, language);
+          const updated = await updateProfileLanguage(stableUser.id, language);
           setProfile(updated);
         } catch (error) {
           logDevError('AuthContext:changeLanguage', error);
@@ -163,7 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [session?.user]
+    [stableUser]
   );
 
   const updateAvatarPath = useCallback(async (nextPath: string | null) => {
@@ -172,10 +193,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    if (session?.user) {
-      await loadAndSyncProfile(session.user);
+    if (stableUser) {
+      await loadAndSyncProfile(stableUser);
     }
-  }, [session?.user, loadAndSyncProfile]);
+  }, [stableUser, loadAndSyncProfile]);
 
   const beginSignUp = useCallback(() => {
     setIsSigningUp(true);
@@ -214,12 +235,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const displayUsername =
-    profile?.username || getFallbackUsernameFromUser(session?.user ?? null);
+    profile?.username || getFallbackUsernameFromUser(stableUser);
 
   const metaAvatarPath =
-    typeof session?.user?.user_metadata?.avatar_path === 'string' &&
-    session.user.user_metadata.avatar_path.trim().length > 0
-      ? session.user.user_metadata.avatar_path
+    typeof stableUser?.user_metadata?.avatar_path === 'string' &&
+    stableUser.user_metadata.avatar_path.trim().length > 0
+      ? stableUser.user_metadata.avatar_path
       : null;
   const profileAvatarPath =
     avatarPathOverride !== undefined ? avatarPathOverride : metaAvatarPath;
@@ -227,7 +248,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
-      user: session?.user ?? null,
+      user: stableUser,
       profile,
       profileAvatarPath,
       displayUsername,
@@ -249,6 +270,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       session,
+      stableUser,
       profile,
       profileAvatarPath,
       displayUsername,

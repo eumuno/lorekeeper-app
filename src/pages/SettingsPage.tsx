@@ -19,7 +19,6 @@ import {
   User,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AppShell } from '../components/layout/AppShell';
 import { PasswordInput } from '../components/common/PasswordInput';
 import { PasswordStrengthMeter } from '../components/common/PasswordStrengthMeter';
 import { UserAvatar } from '../components/common/UserAvatar';
@@ -211,7 +210,7 @@ export function SettingsPage() {
     validationError ?? (errorCode ? t(`errors:${errorCode}`) : null);
 
   return (
-    <AppShell>
+    <>
       <div className="mx-auto max-w-2xl space-y-8">
         <header className="space-y-1.5">
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink">
@@ -473,7 +472,7 @@ export function SettingsPage() {
               {t('settings:account.usernameLabel')}
             </div>
             <div className="mt-1 font-mono text-sm font-semibold text-ink">
-              {displayUsername ? `@${displayUsername}` : '—'}
+              {displayUsername ? `@${displayUsername}` : '…'}
             </div>
             <p className="mt-1 text-xs text-ink-muted">
               {t('settings:account.usernameNote')}
@@ -652,6 +651,6 @@ export function SettingsPage() {
           </form>
         </section>
       </div>
-    </AppShell>
+    </>
   );
 }

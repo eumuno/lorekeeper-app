@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ChevronDown,
@@ -22,8 +22,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
+import { useExitTransition } from '../../hooks/useExitTransition';
 import { getActiveLanguage } from '../../i18n';
-import { buildFolderTree } from '../../services/folderService';
+import { buildFolderTree, getFolderBreadcrumb } from '../../services/folderService';
 import {
   TAG_COLOR_SWATCHES,
   type Folder,
@@ -74,10 +75,10 @@ function FolderTreeBranch({
       <div
         className={`group flex items-center gap-1 rounded-full py-1 pr-1.5 text-sm transition-colors ${
           isActive
-            ? 'bg-[#292929] font-medium text-white'
+            ? 'bg-[#333333] font-semibold text-white ring-1 ring-inset ring-[#777777]'
             : 'text-[#BDBDBD] hover:bg-[#232323] hover:text-white'
         }`}
-        style={{ paddingLeft: `${Math.min(node.depth, 6) * 14 + 8}px` }}
+        style={{ paddingLeft: `${Math.min(node.depth, 5) * 12 + 8}px` }}
       >
         {hasChildren ? (
           <button
@@ -104,6 +105,8 @@ function FolderTreeBranch({
         <Link
           to={`/documents?folder=${encodeURIComponent(node.id)}`}
           onClick={onSelectFolder}
+          aria-current={isActive ? 'location' : undefined}
+          title={node.name}
           className="flex min-w-0 flex-1 items-center gap-2 py-0.5"
         >
           {isActive || isExpanded ? (
@@ -152,7 +155,14 @@ function FolderTreeBranch({
       </div>
 
       {hasChildren && isExpanded && (
-        <ul className="mt-0.5 space-y-0.5">
+        <ul className="relative mt-0.5 space-y-0.5">
+          {node.depth < 5 && (
+            <li
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 w-px bg-[#595959]"
+              style={{ insetInlineStart: node.depth * 12 + 18 }}
+            />
+          )}
           {node.children.map((child) => (
             <FolderTreeBranch
               key={child.id}
@@ -208,6 +218,15 @@ export function Sidebar({
   const activeTagId = isDocumentsRoute ? searchParams.get('tag') : null;
   const isTrashView =
     isDocumentsRoute && (activeView === 'trash' || activeFilter === 'trash');
+
+  useEffect(() => {
+    const ancestors = getFolderBreadcrumb(folders, activeFolderId).slice(0, -1);
+    if (ancestors.length === 0) return;
+    setExpandedIds((previous) => {
+      if (ancestors.every((folder) => previous.has(folder.id))) return previous;
+      return new Set([...previous, ...ancestors.map((folder) => folder.id)]);
+    });
+  }, [activeFolderId, folders]);
 
   function toggleExpand(folderId: string) {
     setExpandedIds((prev) => {
@@ -268,13 +287,14 @@ export function Sidebar({
     },
   ];
 
-  const showLabels = mobileOpen || !collapsed;
+  const { render: renderMobileDrawer, closing: mobileDrawerClosing } =
+    useExitTransition(mobileOpen, 190);
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
+  const renderSidebarContent = (showLabels: boolean, isMobile = false) => (
+    <div data-scrollbar-surface="dark" className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
       {/* Brand header */}
       <div className="relative shrink-0 px-4 pt-5 pb-3">
-        {mobileOpen && (
+        {isMobile && mobileOpen && (
           <button
             type="button"
             onClick={onCloseMobile}
@@ -324,7 +344,7 @@ export function Sidebar({
       {/* Scrollable navigation body */}
       <nav
         aria-label={t('common:nav.sidebarAriaLabel')}
-        className="flex-1 space-y-6 overflow-y-auto px-3 py-3"
+        className="lk-scroll flex-1 space-y-6 overflow-y-auto px-3 py-3"
       >
         {/* Core navigation */}
         <ul className="space-y-1">
@@ -335,6 +355,7 @@ export function Sidebar({
                 <Link
                   to={item.to}
                   onClick={onCloseMobile}
+                  aria-current={item.active ? 'page' : undefined}
                   title={showLabels ? undefined : item.label}
                   aria-label={showLabels ? undefined : item.label}
                   className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-[0.95rem] font-medium transition-colors ${
@@ -351,7 +372,9 @@ export function Sidebar({
                     }`}
                     aria-hidden="true"
                   />
-                  {showLabels && <span className="truncate">{item.label}</span>}
+                  {showLabels && (
+                    <span className="truncate">{item.label}</span>
+                  )}
                 </Link>
               </li>
             );
@@ -561,23 +584,29 @@ export function Sidebar({
     <>
       {/* Desktop persistent sidebar */}
       <aside
-        className={`lk-no-print hidden shrink-0 border-r border-[#292929] transition-[width] duration-200 lg:block ${
+        className={`lk-no-print hidden shrink-0 border-r border-[#292929] transition-[width] duration-250 ease-[var(--lk-ease-out)] lg:block ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
-        <div className="sticky top-0 h-screen h-dvh">{sidebarContent}</div>
+        <div className="sticky top-0 h-screen h-dvh overflow-hidden">
+          {renderSidebarContent(!collapsed)}
+        </div>
       </aside>
 
       {/* Mobile slide-over drawer */}
-      {mobileOpen && (
+      {renderMobileDrawer && (
         <div className="lk-no-print fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
+            data-closing={mobileDrawerClosing || undefined}
+            className="lk-overlay-anim fixed inset-0 bg-black/60 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl">
-            {sidebarContent}
+          <aside
+            data-closing={mobileDrawerClosing || undefined}
+            className="lk-drawer-anim relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl"
+          >
+            {renderSidebarContent(true, true)}
           </aside>
         </div>
       )}

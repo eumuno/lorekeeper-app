@@ -26,6 +26,7 @@ import {
 } from '../../utils/formatters';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { MarkdownPreview } from './MarkdownPreview';
+import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface VersionHistoryModalProps {
   open: boolean;
@@ -47,6 +48,7 @@ export function VersionHistoryModal({
   onRestoreVersion,
 }: VersionHistoryModalProps) {
   const { t } = useTranslation(['editor', 'documents', 'common']);
+  const { render, closing } = useExitTransition(open);
   const { user } = useAuth();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
@@ -90,7 +92,7 @@ export function VersionHistoryModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, confirmVersion, restoring, onClose]);
 
-  if (!open) return null;
+  if (!render) return null;
 
   const selectedVersion =
     versions.find((item) => item.id === selectedId) ?? null;
@@ -131,15 +133,17 @@ export function VersionHistoryModal({
       <div
         role="dialog"
         aria-modal="true"
+      data-closing={closing || undefined}
         aria-labelledby="version-history-title"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-[1px] sm:p-6"
+        className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-[1px] sm:p-6"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget && !restoring) {
             onClose();
           }
         }}
       >
-        <div className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+        <div data-closing={closing || undefined}
+        className="lk-modal-anim flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div className="min-w-0">

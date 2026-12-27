@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { AuthServiceError } from '../types/auth';
 import type { DocumentRecord, DocumentWithTags } from '../types/library';
 import { mapToErrorCode } from '../utils/errorMapper';
+import { DOCUMENT_TITLE_MAX_LENGTH, shortenGeneratedLabel } from '../utils/textLimits';
 
 function requireSupabase() {
   if (!supabase) {
@@ -173,21 +174,26 @@ export function buildUniqueCopyTitle(
   const stripped = trimmed.replace(COPY_SUFFIX_PATTERN, '').trim();
   const baseTitle = stripped || trimmed;
 
-  const firstCandidate = formatters.firstCopy(baseTitle);
+  function formatCandidate(format: (title: string) => string) {
+    const suffixLength = format('').length;
+    return format(shortenGeneratedLabel(baseTitle, DOCUMENT_TITLE_MAX_LENGTH - suffixLength)).trim();
+  }
+
+  const firstCandidate = formatCandidate(formatters.firstCopy);
   if (!normalizedExisting.has(firstCandidate.trim().toLowerCase())) {
     return firstCandidate;
   }
 
   let counter = 2;
   while (counter < 10_000) {
-    const candidate = formatters.numberedCopy(baseTitle, counter);
+    const candidate = formatCandidate((title) => formatters.numberedCopy(title, counter));
     if (!normalizedExisting.has(candidate.trim().toLowerCase())) {
       return candidate;
     }
     counter += 1;
   }
 
-  return formatters.numberedCopy(baseTitle, Date.now());
+  return formatCandidate((title) => formatters.numberedCopy(title, Date.now()));
 }
 
 export async function duplicateDocument(

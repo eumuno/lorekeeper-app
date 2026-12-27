@@ -1,5 +1,6 @@
 // Author: EuMuno (@eumuno)
 
+import { DOCUMENT_TITLE_MAX_LENGTH, TAG_NAME_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, FolderInput, Pencil, Plus, Tag as TagIcon, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -64,14 +65,14 @@ export function RenameDocumentModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+      className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="rename-doc-title"
       onClick={() => !saving && onClose()}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">
@@ -109,8 +110,9 @@ export function RenameDocumentModal({
               id="rename-doc-input"
               type="text"
               autoFocus
+              maxLength={DOCUMENT_TITLE_MAX_LENGTH}
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => setTitle(limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH))}
               placeholder={t('documents:modals.documentTitlePlaceholder')}
               className="w-full rounded-lg border border-border bg-paper px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
             />
@@ -201,14 +203,14 @@ export function MoveDocumentModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+      className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="move-doc-title"
       onClick={() => !saving && onClose()}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -249,7 +251,7 @@ export function MoveDocumentModal({
             <option value="">{t('documents:filters.rootFolder')}</option>
             {flatFolders.map((folder) => (
               <option key={folder.id} value={folder.id}>
-                {'— '.repeat(folder.depth)}
+                {'· '.repeat(folder.depth)}
                 {folder.name}
               </option>
             ))}
@@ -374,14 +376,14 @@ export function DocumentTagsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+      className="lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="doc-tags-title"
       onClick={() => !saving && onClose()}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -415,8 +417,9 @@ export function DocumentTagsModal({
         <form onSubmit={(event) => void handleQuickCreate(event)} className="mt-4 flex gap-2">
           <input
             type="text"
+            maxLength={TAG_NAME_MAX_LENGTH}
             value={quickTagName}
-            onChange={(event) => setQuickTagName(event.target.value)}
+            onChange={(event) => setQuickTagName(limitLabelInput(event.target.value, quickTagName, TAG_NAME_MAX_LENGTH))}
             placeholder={t('documents:tags.createPlaceholder')}
             aria-label={t('documents:tags.createPlaceholder')}
             className="min-w-0 flex-1 rounded-lg border border-border bg-paper px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"

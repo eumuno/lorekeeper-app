@@ -1,21 +1,21 @@
 {
-  "title": "Conta e Preferências",
-  "subtitle": "Personalize a aparência do Lorekeeper e mantenha sua conta segura.",
+  "title": "Configurações",
+  "subtitle": "Mude a aparência do Lorekeeper, ajuste sua conta ou baixe um backup.",
   "appearance": {
     "title": "Aparência e Idioma",
-    "description": "Escolha seu tema de leitura preferido e o idioma da interface. Sua preferência de idioma é sincronizada entre dispositivos.",
+    "description": "Escolha o tema e o idioma. O idioma acompanha sua conta nos outros aparelhos.",
     "themeLabel": "Tema de cores",
     "languageLabel": "Idioma da interface"
   },
   "accessibility": {
     "title": "Acessibilidade",
-    "description": "Ajuste o contraste visual e o tamanho das letras para uma leitura e escrita mais confortáveis.",
-    "highContrastLabel": "Modo Alto Contraste",
+    "description": "Ajuste o contraste e o tamanho do texto pra ler com mais conforto.",
+    "highContrastLabel": "Alto contraste",
     "highContrastDescription": "Reforça o contraste de textos, bordas, botões e foco de teclado tanto no modo escuro quanto no claro.",
     "highContrastOn": "Ativado",
     "highContrastOff": "Desativado",
     "fontSizeLabel": "Tamanho das letras",
-    "fontSizeDescription": "Ajusta a escala tipográfica da interface de forma fluida no desktop e no celular.",
+    "fontSizeDescription": "Muda o tamanho do texto no app todo, inclusive no celular.",
     "fontSizes": {
       "sm": "Pequeno",
       "md": "Padrão",
@@ -25,7 +25,7 @@
   },
   "security": {
     "title": "Alterar senha",
-    "description": "Informe sua senha atual para confirmar sua identidade e escolha uma nova senha.",
+    "description": "Digite sua senha atual e escolha uma nova.",
     "currentPassword": "Senha atual",
     "currentPasswordPlaceholder": "Digite sua senha atual",
     "newPassword": "Nova senha",
@@ -34,28 +34,28 @@
     "confirmNewPasswordPlaceholder": "Digite a nova senha novamente",
     "submit": "Atualizar senha",
     "submitting": "Atualizando senha...",
-    "success": "Sua senha foi atualizada com sucesso."
+    "success": "Senha alterada."
   },
   "account": {
     "title": "Dados da conta",
     "usernameLabel": "Nome de usuário",
     "usernameNote": "Nomes de usuário são únicos e não diferenciam maiúsculas de minúsculas.",
-    "avatarLabel": "Avatar de perfil",
-    "avatarHint": "JPG, PNG ou WebP de até 5 MB. Armazenado de forma privada na sua conta.",
+    "avatarLabel": "Foto de perfil",
+    "avatarHint": "JPG, PNG ou WebP de até 5 MB. A foto fica privada na sua conta.",
     "avatarUpload": "Enviar foto",
     "avatarChange": "Trocar foto",
     "avatarUploading": "Enviando...",
     "avatarRemove": "Remover",
     "avatarRemoving": "Removendo...",
-    "avatarUpdatedToast": "Avatar de perfil atualizado.",
-    "avatarRemovedToast": "Avatar de perfil removido."
+    "avatarUpdatedToast": "Foto de perfil atualizada.",
+    "avatarRemovedToast": "Foto de perfil removida."
   },
   "backup": {
-    "title": "Backup da Biblioteca",
-    "description": "Baixe um backup completo da sua biblioteca em ZIP diretamente no navegador. Inclui todos os documentos Markdown organizados por pasta, fichas de personagens em JSON e Markdown, metadados independentes de idioma e um guia.",
+    "title": "Backup da biblioteca",
+    "description": "Baixe uma cópia da biblioteca em ZIP, com documentos por pasta, fichas em JSON e Markdown, imagens de referência, um catálogo e um guia.",
     "includesLabel": "Incluído no arquivo:",
     "includesDocuments": "Todos os documentos (.md) preservando Markdown bruto e HTML inline",
-    "includesCharacters": "Todas as fichas de personagens em JSON e em Markdown legível",
+    "includesCharacters": "Todas as fichas de personagens em JSON, em Markdown legível e suas imagens de referência",
     "includesMetadata": "Hierarquia de pastas, tags e vínculos (metadata.json)",
     "lastExported": "Último backup: {{time}}"
   }

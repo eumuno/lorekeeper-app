@@ -5,7 +5,7 @@
     "afternoon": "Boa tarde, {{username}}",
     "evening": "Boa noite, {{username}}"
   },
-  "subtitle": "Retome de onde parou ou comece um novo capítulo nos seus universos.",
+  "subtitle": "Volte ao que estava escrevendo ou comece algo novo.",
   "stats": {
     "documents": "Documentos",
     "characters": "Personagens",
@@ -19,39 +19,39 @@
   },
   "sections": {
     "continueEditing": "Continuar editando",
-    "continueEditingHint": "Documentos abertos recentemente prontos para a próxima linha.",
+    "continueEditingHint": "Volte aos documentos que você abriu recentemente.",
     "recentDocuments": "Documentos recentes",
     "recentCharacters": "Personagens recentes",
     "favorites": "Favoritos",
     "viewAll": "Ver tudo"
   },
   "empty": {
-    "continueEditingTitle": "Nenhum documento aberto recentemente",
-    "continueEditingDescription": "Abra ou crie um documento para acessá-lo rapidamente por aqui.",
-    "recentDocumentsTitle": "Sua biblioteca ainda está silenciosa",
-    "recentDocumentsDescription": "Crie seu primeiro documento Markdown para começar seu acervo.",
+    "continueEditingTitle": "Nada pra retomar por aqui",
+    "continueEditingDescription": "O próximo documento que você abrir ou criar aparece aqui.",
+    "recentDocumentsTitle": "Tem espaço pro primeiro rascunho",
+    "recentDocumentsDescription": "Pode começar com uma cena, um esboço ou uma ideia que você quer guardar.",
     "recentCharactersTitle": "Nenhum personagem ainda",
-    "recentCharactersDescription": "Cadastre um personagem para começar a organizar fichas, histórias e relações.",
-    "favoritesTitle": "Nenhum favorito marcado",
-    "favoritesDescription": "Favorite documentos ou personagens importantes para mantê-los sempre à mão."
+    "recentCharactersDescription": "Abra uma ficha pra alguém que você já tem em mente. Os detalhes podem vir depois.",
+    "favoritesTitle": "Nenhum favorito ainda",
+    "favoritesDescription": "Marque a estrela de um documento ou personagem pra deixar por aqui."
   },
   "character": {
     "unnamed": "Personagem sem nome",
     "noUniverse": "Sem universo definido",
     "modalTitle": "Novo personagem",
-    "modalDescription": "Crie um registro de personagem na sua biblioteca. As fichas completas serão expandidas na próxima fase.",
+    "modalDescription": "Comece pelo nome. O resto você pode preencher na ficha.",
     "nameLabel": "Nome do personagem",
     "namePlaceholder": "ex.: Lyra Vance",
     "universeLabel": "Universo ou fandom (opcional)",
     "universePlaceholder": "ex.: Crônicas de Starfall",
     "nameRequired": "Informe o nome do personagem.",
     "createAction": "Criar personagem",
-    "createdToast": "Personagem \"{{name}}\" criado.",
+    "createdToast": "“{{name}}” entrou na lista de personagens.",
     "badge": "Personagem"
   },
   "documentBadge": "Documento",
   "openedAt": "Aberto {{time}}",
   "updatedAt": "Atualizado {{time}}",
-  "loadError": "Não foi possível carregar seu painel agora.",
+  "loadError": "Não consegui abrir seu painel.",
   "retry": "Tentar novamente"
 }

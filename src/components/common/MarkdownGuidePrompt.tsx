@@ -41,12 +41,12 @@ export function MarkdownGuidePrompt() {
 
   return (
     <div
-      className="lk-no-print fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+      className="lk-no-print lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="markdown-guide-prompt-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-ink">
           <BookOpenText className="h-6 w-6" aria-hidden="true" />
         </div>

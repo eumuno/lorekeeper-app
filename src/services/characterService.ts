@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { AuthServiceError } from '../types/auth';
 import type { CharacterRecord, CharacterWithTags } from '../types/library';
 import { mapToErrorCode } from '../utils/errorMapper';
+import { NAME_MAX_LENGTH, shortenGeneratedLabel } from '../utils/textLimits';
 import { deleteCharacterAvatar } from './storageService';
 
 function requireSupabase() {
@@ -356,7 +357,10 @@ export async function duplicateCharacter(
   copySuffix: string
 ): Promise<CharacterWithTags> {
   const baseName = source.full_name.trim();
-  const duplicatedName = baseName ? `${baseName} ${copySuffix}` : '';
+  const suffix = ' ' + copySuffix;
+  const duplicatedName = baseName
+    ? shortenGeneratedLabel(baseName, NAME_MAX_LENGTH - suffix.length) + suffix
+    : '';
 
   return createCharacter(userId, {
     folder_id: source.folder_id,

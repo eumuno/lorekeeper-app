@@ -49,9 +49,9 @@
     "unsaved": "Unsaved changes",
     "saving": "Saving…",
     "saved": "Saved",
-    "error": "Save error",
+    "error": "Couldn't save",
     "retry": "Retry",
-    "offline": "Offline — saved locally"
+    "offline": "Offline · draft saved on this device"
   },
   "actions": {
     "save": "Save",
@@ -62,26 +62,26 @@
     "export": "Export"
   },
   "draft": {
-    "bannerTitle": "Unsaved local draft found",
-    "bannerDescription": "A newer local copy from {{time}} was recovered from this browser.",
+    "bannerTitle": "There's a newer draft here",
+    "bannerDescription": "This browser has a newer draft from {{time}}.",
     "restoreButton": "Restore draft",
     "discardButton": "Discard draft",
-    "restoredToast": "Local draft restored. Save to sync with the cloud.",
+    "restoredToast": "Draft restored. Save to add it to your library.",
     "discardedToast": "Local draft discarded."
   },
   "leaveDialog": {
     "title": "Unsaved changes",
-    "description": "You have unsaved changes in this document. Leave without saving?",
+    "description": "Some changes haven't been saved. Leave anyway?",
     "confirm": "Leave without saving",
     "cancel": "Stay and keep editing"
   },
   "preview": {
-    "empty": "Nothing to preview yet. Start writing in Raw mode to see your formatted document here.",
+    "empty": "Write something in Raw to see how it looks here.",
     "ariaLabel": "Rendered Markdown preview"
   },
   "codemirror": {
     "ariaLabel": "Markdown source editor",
-    "placeholder": "Begin your story, lore entry, or worldbuilding notes in Markdown…",
+    "placeholder": "Start writing in Markdown…",
     "phrases": {
       "Find": "Find",
       "Replace": "Replace",
@@ -113,23 +113,23 @@
   },
   "versions": {
     "title": "Version history",
-    "subtitle": "Snapshots are saved periodically while editing and whenever you save manually.",
+    "subtitle": "Versions are saved while you edit and whenever you save by hand.",
     "createSnapshot": "Save snapshot",
-    "snapshotSavedToast": "Version snapshot saved.",
+    "snapshotSavedToast": "Version saved to history.",
     "emptyTitle": "No saved versions yet",
     "emptyDescription": "Versions will appear here as you edit and save this document.",
     "loading": "Loading version history…",
     "count_one": "{{count}} saved version",
     "count_other": "{{count}} saved versions",
     "previewTitle": "Version preview",
-    "selectHint": "Select a version to inspect its content before restoring.",
+    "selectHint": "Choose a version to read before you restore it.",
     "restoreButton": "Restore this version",
     "restoreConfirmTitle": "Restore previous version?",
-    "restoreConfirmDescription": "This will replace the current document content with the version from {{time}}. A snapshot of the current content will be saved first.",
+    "restoreConfirmDescription": "The version from {{time}} will replace this text. A copy of what you have now will go into the history first.",
     "restoreConfirmAction": "Restore version",
     "restoredToast": "Previous version restored.",
     "untitledVersion": "Untitled document",
     "loadError": "Could not load version history.",
-    "saveError": "Could not save a version snapshot."
+    "saveError": "Couldn't save this version."
   }
 }

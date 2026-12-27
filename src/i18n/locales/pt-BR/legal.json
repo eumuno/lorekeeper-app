@@ -1,46 +1,46 @@
 {
-  "backToApp": "Voltar ao Painel",
-  "backToSignIn": "Voltar para Entrar",
+  "backToApp": "Voltar ao painel",
+  "backToSignIn": "Voltar ao login",
   "lastUpdated": "Última atualização: {{date}}",
   "contactPrompt": "Dúvidas ou sugestões? Escreva para",
   "terms": {
     "title": "Termos e Condições",
-    "subtitle": "Termos claros e diretos para o uso do Lorekeeper.",
+    "subtitle": "O que você aceita ao usar o Lorekeeper.",
     "sections": {
-      "serviceTitle": "1. Projeto Independente e Gratuito",
-      "serviceBody": "O Lorekeeper é um projeto independente e gratuito voltado para escrita criativa, worldbuilding e organização de personagens, criado por EuMuno (@eumuno). O serviço é oferecido como está, sem garantias comerciais ou acordos de nível de serviço (SLA).",
-      "ownershipTitle": "2. Propriedade Total do Seu Conteúdo",
-      "ownershipBody": "Você mantém 100% da propriedade e todos os direitos autorais sobre cada documento, ficha de personagem, anotação e imagem criada ou enviada ao Lorekeeper. Nunca reivindicamos direitos sobre suas histórias, nunca as publicamos e nunca as utilizamos para treinar modelos de IA.",
-      "recoveryTitle": "3. Código de Recuperação e Backups",
-      "recoveryBody": "Como o Lorekeeper não coleta seu e-mail nem telefone, o código de recuperação exibido na criação da conta é a única forma de redefinir sua senha em caso de esquecimento. Você é responsável por guardar esse código em local seguro e por realizar backups periódicos em ZIP da sua biblioteca na página de Configurações.",
-      "conductTitle": "4. Uso Adequado",
-      "conductBody": "Não utilize o Lorekeeper para armazenar conteúdo ilegal, tentar contornar controles de segurança ou comprometer a infraestrutura da plataforma. Contas que pratiquem abuso podem ser restringidas para preservar a estabilidade do serviço."
+      "serviceTitle": "1. Um projeto gratuito e independente",
+      "serviceBody": "EuMuno (@eumuno) criou o Lorekeeper pra escrever, criar mundos e organizar personagens. É um projeto gratuito e independente, oferecido como está, sem garantias comerciais ou acordo de nível de serviço.",
+      "ownershipTitle": "2. O que você cria é seu",
+      "ownershipBody": "Você continua com a propriedade e todos os direitos sobre os documentos, fichas, notas e imagens que cria ou envia aqui. O Lorekeeper nunca reivindica esses direitos, publica seu trabalho ou o usa pra treinar modelos de IA.",
+      "recoveryTitle": "3. Código de recuperação e backups",
+      "recoveryBody": "O Lorekeeper não coleta seu e-mail nem seu telefone. Se você esquecer a senha, o código de uso único que aparece ao criar a conta é a única forma de redefini-la. Guarde o código em um lugar seguro e baixe backups em ZIP da biblioteca de tempos em tempos em Configurações.",
+      "conductTitle": "4. Como usar o Lorekeeper",
+      "conductBody": "Deixe conteúdo ilegal fora do Lorekeeper e respeite as proteções e a infraestrutura do app. Contas que abusarem do serviço podem sofrer restrições para manter o app funcionando."
     }
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "subtitle": "Projetado desde o início para uma escrita tranquila e privada — sem rastreamento.",
+    "subtitle": "O que o Lorekeeper guarda e como protege sua biblioteca.",
     "sections": {
-      "noPersonalDataTitle": "1. Coleta Mínima de Dados",
-      "noPersonalDataBody": "O Lorekeeper não solicita nem coleta seu endereço de e-mail, número de telefone, nome civil ou endereço físico. Sua conta é identificada apenas pelo nome de usuário escolhido, associado a uma senha protegida por hash e a um código de recuperação de uso único também armazenado apenas como hash.",
-      "isolationTitle": "2. Isolamento Estrito por Usuário",
-      "isolationBody": "Seus documentos, pastas, tags, histórico de versões, fichas de personagens e imagens enviadas ficam armazenados no Supabase com políticas rígidas de Row Level Security (RLS) e bucket de Storage privado. Cada registro e arquivo pertence exclusivamente à sua conta autenticada e é acessado apenas por requisições autenticadas de curta duração.",
-      "localStorageTitle": "3. Uso de localStorage",
-      "localStorageBody": "O Lorekeeper utiliza o localStorage do navegador apenas para funcionalidades essenciais: tema escolhido (escuro/claro), idioma da interface, preferências de alto contraste e tamanho das letras, estado da barra lateral e rascunhos locais temporários para proteger sua escrita contra recarregamentos acidentais.",
-      "noTrackingTitle": "4. Sem Anúncios ou Rastreamento",
-      "noTrackingBody": "O Lorekeeper não exibe anúncios e não carrega pixels de marketing, rastreadores comportamentais ou cookies de terceiros. Suas histórias permanecem privadas."
+      "noPersonalDataTitle": "1. Dados da sua conta",
+      "noPersonalDataBody": "O Lorekeeper não pede nem coleta seu e-mail, telefone, nome civil ou endereço. Sua conta é identificada pelo nome de usuário que você escolhe. A senha e o código de recuperação de uso único ficam guardados como hashes.",
+      "isolationTitle": "2. Sua biblioteca é privada",
+      "isolationBody": "O Supabase guarda seus documentos, pastas, tags, histórico de versões, fichas e imagens enviadas. O acesso fica restrito à sua conta por regras de segurança por registro (RLS) e armazenamento privado de arquivos. Os pedidos de acesso exigem login e duram pouco tempo.",
+      "localStorageTitle": "3. O que fica no seu navegador",
+      "localStorageBody": "O Lorekeeper usa o armazenamento do navegador (localStorage) pra lembrar seu tema, idioma, contraste, tamanho do texto e estado da barra lateral. Também guarda rascunhos temporários pra proteger sua escrita se você recarregar a página sem querer.",
+      "noTrackingTitle": "4. Anúncios e rastreamento",
+      "noTrackingBody": "Sua biblioteca continua privada. O Lorekeeper não exibe anúncios nem usa pixels de marketing, rastreadores de comportamento ou cookies de terceiros."
     }
   },
   "accessibility": {
     "title": "Acessibilidade",
-    "subtitle": "Nosso compromisso contínuo em tornar o Lorekeeper confortável e acessível para todas as pessoas.",
+    "subtitle": "Recursos pra ler, escrever e navegar pelo Lorekeeper com conforto.",
     "sections": {
-      "commitmentTitle": "1. Compromisso com a Inclusão",
-      "commitmentBody": "O Lorekeeper foi desenvolvido com foco em navegação completa por teclado, hierarquia semântica clara, indicadores visíveis de foco, rótulos ARIA descritivos e tipografia legível em inglês e português brasileiro.",
-      "controlsTitle": "2. Controles Visuais Integrados",
-      "controlsBody": "Você pode alternar livremente entre Modo Escuro e Modo Claro a qualquer momento. Na página de Configurações, também é possível ativar o Modo Alto Contraste (reforçando textos, bordas, botões e foco de teclado) e escolher entre quatro escalas globais de tamanho das letras (Pequeno, Padrão, Grande e Extra grande), salvas automaticamente no seu navegador.",
-      "feedbackTitle": "3. Relatar Barreiras de Acessibilidade",
-      "feedbackBody": "Acessibilidade é um processo contínuo. Se você encontrar qualquer dificuldade ao navegar no Lorekeeper com teclado, leitor de tela, ampliação ou algum dispositivo específico, entre em contato para que possamos corrigir."
+      "commitmentTitle": "1. Navegação por teclado e leitura",
+      "commitmentBody": "O Lorekeeper foi pensado pra navegar por teclado. A interface tem níveis de título bem definidos, indicação visível de foco, rótulos pra tecnologias assistivas e texto legível em inglês e português do Brasil.",
+      "controlsTitle": "2. Tema, contraste e tamanho do texto",
+      "controlsBody": "Alterne entre os temas claro e escuro quando quiser. Em Configurações, você pode ativar o alto contraste pra enxergar melhor textos, bordas, botões e o foco do teclado. Também dá pra escolher entre quatro tamanhos de texto: Pequeno, Padrão, Grande e Extra grande. Seu navegador guarda essas escolhas.",
+      "feedbackTitle": "3. Conte o que dificultou o uso",
+      "feedbackBody": "Se algo dificultou o uso com teclado, leitor de tela, ampliação ou em algum aparelho, me conte em que parte aconteceu pra eu poder investigar."
     }
   }
 }

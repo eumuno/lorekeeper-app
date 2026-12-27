@@ -1,0 +1,21 @@
+{
+  "categories": {
+    "feature": "Novidade",
+    "fix": "Correção",
+    "update": "Atualização"
+  },
+  "modal": {
+    "dontShowAgain": "Não mostrar novamente",
+    "ok": "OK",
+    "seeAllUpdates": "Mais avisos da dev"
+  },
+  "page": {
+    "title": "Novidades",
+    "subtitle": "Escrevo aqui quando tem alguma novidade ou algo que consegui consertar no Lorekeeper.",
+    "backToApp": "Voltar ao painel",
+    "backToSignIn": "Voltar ao login",
+    "emptyTitle": "Por aqui, tá tudo quieto",
+    "emptyBody": "Faz pelo menos 60 dias que não posto por aqui. Quando tiver novidade, deixo um recado nesta página.",
+    "retentionNote": "Os avisos ficam nesta página por 60 dias."
+  }
+}

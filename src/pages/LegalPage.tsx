@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
 import { ThemeToggle } from '../components/common/ThemeToggle';
-import { AppShell } from '../components/layout/AppShell';
 import { SiteFooter } from '../components/layout/SiteFooter';
 import { useAuth } from '../contexts/AuthContext';
 import { getActiveLanguage } from '../i18n';
@@ -146,7 +145,7 @@ export function LegalPage({ kind }: LegalPageProps) {
   );
 
   if (isAuthenticated) {
-    return <AppShell>{pageBody}</AppShell>;
+    return pageBody;
   }
 
   return (
