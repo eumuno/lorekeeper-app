@@ -1,10 +1,11 @@
 // Author: EuMuno (@eumuno)
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpenText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { markMarkdownGuidePromptSeen } from '../../services/authService';
 import { logDevError } from '../../utils/errorMapper';
 
@@ -22,10 +23,8 @@ export function MarkdownGuidePrompt() {
 
   const alreadySeen = user?.user_metadata?.markdown_guide_prompt_seen === true;
   const onGuidePage = location.pathname === '/guide';
-
-  if (!user || alreadySeen || dismissed || onGuidePage) {
-    return null;
-  }
+  const isOpen = Boolean(user) && !alreadySeen && !dismissed && !onGuidePage;
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   async function handleChoice(wantsGuide: boolean) {
     setDismissed(true);
@@ -39,6 +38,15 @@ export function MarkdownGuidePrompt() {
     }
   }
 
+  useDialogFocus(dialogRef, {
+    open: isOpen,
+    onClose: () => void handleChoice(false),
+  });
+
+  if (!isOpen) {
+    return null;
+  }
+
   return (
     <div
       className="lk-no-print lk-overlay-anim fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
@@ -46,7 +54,11 @@ export function MarkdownGuidePrompt() {
       aria-modal="true"
       aria-labelledby="markdown-guide-prompt-title"
     >
-      <div className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none"
+      >
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-ink">
           <BookOpenText className="h-6 w-6" aria-hidden="true" />
         </div>

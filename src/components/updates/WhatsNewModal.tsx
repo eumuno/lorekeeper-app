@@ -1,11 +1,13 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
 import { getLatestModalAnnouncement } from '../../data/announcements';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useExitTransition } from '../../hooks/useExitTransition';
 import { getActiveLanguage } from '../../i18n';
 import { dismissAnnouncementForUser } from '../../services/authService';
@@ -53,14 +55,32 @@ function getMetadataDismissedIds(metadata: Record<string, unknown> | undefined):
 export function WhatsNewModal() {
   const { t } = useTranslation('updates');
   const { user } = useAuth();
+  const { showToast } = useToast();
   const location = useLocation();
   const activeLanguage = getActiveLanguage();
 
   const userId = user?.id ?? null;
-  const announcement = useMemo(() => getLatestModalAnnouncement(), []);
+  const [announcement, setAnnouncement] = useState(() =>
+    getLatestModalAnnouncement()
+  );
+
+  // Re-evaluate modal eligibility whenever the user returns to the tab
+  // so expired announcements are never shown during long-lived sessions.
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        setAnnouncement(getLatestModalAnnouncement());
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [closedLocally, setClosedLocally] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const headerTravelRef = useRef(0);
@@ -130,18 +150,34 @@ export function WhatsNewModal() {
     return () => observer.disconnect();
   }, [render]);
 
-  // Allow Escape to close for the current session
-  useEffect(() => {
-    if (!shouldShow) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        handleConfirm(false);
+  const handleConfirm = useCallback(
+    async (persistPermanent: boolean) => {
+      if (!announcement) return;
+      setClosedLocally(true);
+
+      if (sessionKey) {
+        appendStoredId(window.sessionStorage, sessionKey, announcement.id);
       }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldShow, announcement?.id, sessionKey]);
+
+      if (persistPermanent) {
+        if (localKey) {
+          appendStoredId(window.localStorage, localKey, announcement.id);
+        }
+        try {
+          await dismissAnnouncementForUser(announcement.id, metadataDismissedIds);
+        } catch (error) {
+          logDevError('WhatsNewModal:dismissAnnouncement', error);
+          showToast(t('modal.dismissSyncWarning'), 'error');
+        }
+      }
+    },
+    [announcement, sessionKey, localKey, metadataDismissedIds, showToast, t]
+  );
+
+  useDialogFocus(dialogRef, {
+    open: shouldShow,
+    onClose: () => void handleConfirm(false),
+  });
 
   if (!render || !announcement) {
     return null;
@@ -149,26 +185,6 @@ export function WhatsNewModal() {
 
   const localized = announcement.content[activeLanguage] ?? announcement.content.en;
   const formattedDate = formatDate(announcement.publishedAt, activeLanguage);
-
-  async function handleConfirm(persistPermanent: boolean) {
-    if (!announcement) return;
-    setClosedLocally(true);
-
-    if (sessionKey) {
-      appendStoredId(window.sessionStorage, sessionKey, announcement.id);
-    }
-
-    if (persistPermanent) {
-      if (localKey) {
-        appendStoredId(window.localStorage, localKey, announcement.id);
-      }
-      try {
-        await dismissAnnouncementForUser(announcement.id, metadataDismissedIds);
-      } catch (error) {
-        logDevError('WhatsNewModal:dismissAnnouncement', error);
-      }
-    }
-  }
 
   return (
     <div
@@ -180,9 +196,11 @@ export function WhatsNewModal() {
       onClick={() => void handleConfirm(false)}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         data-closing={closing || undefined}
         onClick={(event) => event.stopPropagation()}
-        className="lk-modal-anim flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl sm:max-h-[min(88dvh,52rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl"
+        className="lk-modal-anim flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl sm:max-h-[min(88dvh,52rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl focus:outline-none"
       >
         <div
           ref={scrollRef}

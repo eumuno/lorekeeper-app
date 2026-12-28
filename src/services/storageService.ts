@@ -21,6 +21,7 @@ const MIME_TO_EXTENSION: Record<string, string> = {
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60; // 1 hour
 const SIGNED_URL_CACHE_BUFFER_MS = 5 * 60 * 1000; // refresh 5 min before expiry
+const MAX_SIGNED_URL_CACHE_ENTRIES = 150;
 
 interface CachedSignedUrl {
   url: string;
@@ -28,7 +29,31 @@ interface CachedSignedUrl {
 }
 
 const signedUrlCache = new Map<string, CachedSignedUrl>();
+const inFlightSignedUrls = new Map<string, Promise<string | null>>();
 let activeCacheUserId: string | null = null;
+let cacheGeneration = 0;
+
+function pruneExpiredSignedUrls(now: number): void {
+  const minValidUntil = now + SIGNED_URL_CACHE_BUFFER_MS;
+  for (const [key, entry] of signedUrlCache.entries()) {
+    if (entry.expiresAt <= minValidUntil) {
+      signedUrlCache.delete(key);
+    }
+  }
+}
+
+function setCachedSignedUrl(cacheKey: string, entry: CachedSignedUrl): void {
+  if (signedUrlCache.has(cacheKey)) {
+    signedUrlCache.delete(cacheKey);
+  }
+  signedUrlCache.set(cacheKey, entry);
+
+  while (signedUrlCache.size > MAX_SIGNED_URL_CACHE_ENTRIES) {
+    const oldestKey = signedUrlCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    signedUrlCache.delete(oldestKey);
+  }
+}
 
 function getSignedUrlCacheKey(
   storagePath: string,
@@ -44,7 +69,9 @@ function getSignedUrlCacheKey(
  */
 export function setSignedUrlCacheUser(userId: string | null): void {
   if (activeCacheUserId !== userId) {
+    cacheGeneration += 1;
     signedUrlCache.clear();
+    inFlightSignedUrls.clear();
     activeCacheUserId = userId;
   }
 }
@@ -120,6 +147,11 @@ export async function deleteCharacterAvatar(
       signedUrlCache.delete(key);
     }
   }
+  for (const key of Array.from(inFlightSignedUrls.keys())) {
+    if (key === storagePath || key.endsWith(suffix)) {
+      inFlightSignedUrls.delete(key);
+    }
+  }
 
   const client = requireSupabase();
   const { error } = await client.storage
@@ -138,6 +170,7 @@ export async function deleteCharacterAvatar(
 /**
  * Creates (or returns a cached) authenticated Signed URL for a private image
  * in `lorekeeper-media`. Never exposes or constructs public bucket URLs.
+ * Concurrent requests for the same path share a single in-flight Promise.
  */
 export async function getSignedCharacterAvatarUrl(
   storagePath: string,
@@ -149,25 +182,51 @@ export async function getSignedCharacterAvatarUrl(
   const now = Date.now();
   const cached = signedUrlCache.get(cacheKey);
   if (cached && cached.expiresAt > now + SIGNED_URL_CACHE_BUFFER_MS) {
+    // Refresh recency for LRU eviction
+    signedUrlCache.delete(cacheKey);
+    signedUrlCache.set(cacheKey, cached);
     return cached.url;
   }
 
-  const client = requireSupabase();
-  const { data, error } = await client.storage
-    .from(MEDIA_BUCKET)
-    .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
-
-  if (error || !data?.signedUrl) {
-    logDevError('storage:createSignedUrl', error);
-    return null;
+  if (cached) {
+    signedUrlCache.delete(cacheKey);
   }
 
-  signedUrlCache.set(cacheKey, {
-    url: data.signedUrl,
-    expiresAt: now + SIGNED_URL_TTL_SECONDS * 1000,
+  const existingInFlight = inFlightSignedUrls.get(cacheKey);
+  if (existingInFlight) {
+    return existingInFlight;
+  }
+
+  const generationAtStart = cacheGeneration;
+  const request: Promise<string | null> = (async () => {
+    const client = requireSupabase();
+    const { data, error } = await client.storage
+      .from(MEDIA_BUCKET)
+      .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
+
+    if (error || !data?.signedUrl) {
+      logDevError('storage:createSignedUrl', error);
+      return null;
+    }
+
+    if (generationAtStart === cacheGeneration) {
+      const completedAt = Date.now();
+      pruneExpiredSignedUrls(completedAt);
+      setCachedSignedUrl(cacheKey, {
+        url: data.signedUrl,
+        expiresAt: completedAt + SIGNED_URL_TTL_SECONDS * 1000,
+      });
+    }
+
+    return data.signedUrl;
+  })().finally(() => {
+    if (inFlightSignedUrls.get(cacheKey) === request) {
+      inFlightSignedUrls.delete(cacheKey);
+    }
   });
 
-  return data.signedUrl;
+  inFlightSignedUrls.set(cacheKey, request);
+  return request;
 }
 
 /**
@@ -203,5 +262,7 @@ export async function uploadUserAvatar(
  * Clears cached signed URLs (useful on sign-out or identity switch).
  */
 export function clearSignedUrlCache(): void {
+  cacheGeneration += 1;
   signedUrlCache.clear();
+  inFlightSignedUrls.clear();
 }

@@ -1,6 +1,5 @@
 // Author: EuMuno (@eumuno)
 
-import JSZip from 'jszip';
 import i18n, { getActiveLanguage } from '../i18n';
 import type { SupportedLanguage } from '../i18n/languages';
 import { supabase } from '../lib/supabase';
@@ -407,6 +406,7 @@ export async function exportFullLibraryBackup(
     charTagMap.set(row.character_id, list);
   }
 
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const usedPaths = new Set<string>();
 

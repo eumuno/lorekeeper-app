@@ -163,7 +163,13 @@
     "discardButton": "Discard draft",
     "restoredToast": "Draft restored. Save to add it to your library.",
     "discardedToast": "Local draft discarded.",
-    "localHint": "This browser keeps a draft of your new sheet until you save it."
+    "localHint": "This browser keeps a draft of your new sheet until you save it.",
+    "quotaWarning": "Could not save a local backup draft in this browser (storage full or restricted).",
+    "offlineModeTitle": "Offline mode · viewing local draft",
+    "offlineModeDescription": "Could not reach the server, so Lorekeeper opened your local draft from {{time}}. Keep editing safely and reconnect to save.",
+    "reconnectButton": "Reconnect & save",
+    "reconnectingButton": "Reconnecting…",
+    "reconnectedToast": "Connection restored and sheet synced."
   },
   "pdf": {
     "defaultFilename": "character-sheet"

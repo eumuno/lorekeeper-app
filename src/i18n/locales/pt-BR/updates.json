@@ -7,7 +7,8 @@
   "modal": {
     "dontShowAgain": "Não mostrar novamente",
     "ok": "OK",
-    "seeAllUpdates": "Mais avisos da dev"
+    "seeAllUpdates": "Mais avisos da dev",
+    "dismissSyncWarning": "Ocultado neste navegador, mas não foi possível sincronizar com sua conta agora."
   },
   "page": {
     "title": "Novidades",

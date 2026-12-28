@@ -82,6 +82,77 @@ export function exportDocumentAsMarkdown(
   }
 }
 
+function waitForFrames(count: number): Promise<void> {
+  return new Promise((resolve) => {
+    const step = (remaining: number) => {
+      if (remaining <= 0) {
+        resolve();
+        return;
+      }
+      window.requestAnimationFrame(() => step(remaining - 1));
+    };
+    step(count);
+  });
+}
+
+/**
+ * Ensures every `<details>` inside the print sheet is expanded and waits for
+ * all `<img>` elements (Markdown images and/or character avatar) to finish
+ * loading, bounded by a short timeout so unreachable remote images never hang
+ * the print dialog.
+ */
+export async function preparePrintSheetForPdf(options: {
+  selector?: string;
+  expectSelector?: string;
+  timeoutMs?: number;
+} = {}): Promise<void> {
+  const {
+    selector = '.lk-print-sheet',
+    expectSelector,
+    timeoutMs = 2800,
+  } = options;
+
+  const deadline = Date.now() + timeoutMs;
+  await waitForFrames(2);
+
+  if (expectSelector) {
+    while (Date.now() < deadline && !document.querySelector(expectSelector)) {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 60));
+    }
+  }
+
+  const sheet = document.querySelector<HTMLElement>(selector);
+  if (!sheet) return;
+
+  // Guarantee collapsed <details> blocks are expanded in the print sheet
+  for (const detailsEl of Array.from(sheet.querySelectorAll('details'))) {
+    detailsEl.setAttribute('open', '');
+  }
+
+  const images = Array.from(sheet.querySelectorAll<HTMLImageElement>('img'));
+  const pending = images.filter((img) => !img.complete);
+  if (pending.length === 0) return;
+
+  const remainingMs = Math.max(200, deadline - Date.now());
+  await Promise.race([
+    Promise.all(
+      pending.map(
+        (img) =>
+          new Promise<void>((resolve) => {
+            if (img.complete) {
+              resolve();
+              return;
+            }
+            const done = () => resolve();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          })
+      )
+    ),
+    new Promise<void>((resolve) => window.setTimeout(resolve, remainingMs)),
+  ]);
+}
+
 /**
  * Triggers the browser print / Save as PDF dialog while temporarily setting
  * `document.title` to the sanitized document title so the suggested PDF

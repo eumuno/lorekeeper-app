@@ -24,6 +24,9 @@
     "inlineCode": "Inline code",
     "codeBlock": "Code block",
     "horizontalRule": "Horizontal rule",
+    "scrollSyncShort": "Sync scroll",
+    "scrollSyncOn": "Scroll sync on (click to disable)",
+    "scrollSyncOff": "Scroll sync off (click to enable)",
     "placeholders": {
       "bold": "bold text",
       "italic": "italic text",
@@ -67,7 +70,13 @@
     "restoreButton": "Restore draft",
     "discardButton": "Discard draft",
     "restoredToast": "Draft restored. Save to add it to your library.",
-    "discardedToast": "Local draft discarded."
+    "discardedToast": "Local draft discarded.",
+    "quotaWarning": "Could not save a local backup draft in this browser (storage full or restricted).",
+    "offlineModeTitle": "Offline mode · viewing local draft",
+    "offlineModeDescription": "Could not reach the server, so Lorekeeper opened your local draft from {{time}}. Keep editing safely and reconnect to save.",
+    "reconnectButton": "Reconnect & save",
+    "reconnectingButton": "Reconnecting…",
+    "reconnectedToast": "Connection restored and draft synced."
   },
   "leaveDialog": {
     "title": "Unsaved changes",

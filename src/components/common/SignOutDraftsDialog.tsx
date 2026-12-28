@@ -1,8 +1,9 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { FileWarning, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface SignOutDraftsDialogProps {
@@ -24,17 +25,13 @@ export function SignOutDraftsDialog({
 }: SignOutDraftsDialogProps) {
   const { t } = useTranslation('common');
   const { render, closing } = useExitTransition(open);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !busy) {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, busy, onClose]);
+  useDialogFocus(dialogRef, {
+    open,
+    onClose,
+    closeOnEscape: !busy,
+  });
 
   if (!render) return null;
 
@@ -50,8 +47,10 @@ export function SignOutDraftsDialog({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         data-closing={closing || undefined}
-        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

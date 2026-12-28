@@ -16,11 +16,13 @@ import {
   History,
   Loader2,
   Printer,
+  RefreshCw,
   RotateCcw,
   Save,
   Star,
   Tag as TagIcon,
   Trash2,
+  WifiOff,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -41,6 +43,7 @@ import { AppPage } from '../components/layout/AppPage';
 import { DocumentTagsModal } from '../components/library/DocumentActionModals';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
+import { useNavigationGuard } from '../contexts/NavigationGuardContext';
 import { useToast } from '../contexts/ToastContext';
 import { getActiveLanguage } from '../i18n';
 import {
@@ -64,6 +67,7 @@ import {
 } from '../types/library';
 import {
   exportDocumentAsMarkdown,
+  preparePrintSheetForPdf,
   printDocumentAsPdf,
 } from '../utils/documentExport';
 import { mapToErrorCode } from '../utils/errorMapper';
@@ -114,24 +118,114 @@ const LOCAL_DRAFT_DEBOUNCE_MS = 450;
 const STATS_DEBOUNCE_MS = 250;
 const AUTO_SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
 const PRINT_CLEANUP_FALLBACK_MS = 30_000;
+const SPLIT_SCROLL_SYNC_STORAGE_KEY = 'lorekeeper_split_scroll_sync';
+const SCROLL_SYNC_LOCK_MS = 90;
 
-function getPreviewDebounceMs(docLength: number): number {
-  if (docLength >= 60_000) return 380;
-  if (docLength >= 15_000) return 220;
-  return 110;
+interface PreviewLineAnchor {
+  line: number;
+  top: number;
 }
 
-function waitForFrames(count: number): Promise<void> {
-  return new Promise((resolve) => {
-    const step = (remaining: number) => {
-      if (remaining <= 0) {
-        resolve();
-        return;
-      }
-      window.requestAnimationFrame(() => step(remaining - 1));
-    };
-    step(count);
-  });
+function getPreviewDebounceMs(docLength: number): number {
+  if (docLength >= 60_000) return 200;
+  if (docLength >= 20_000) return 130;
+  return 65;
+}
+
+function readSplitScrollSyncPreference(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(SPLIT_SCROLL_SYNC_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+function collectPreviewAnchors(
+  scrollEl: HTMLElement,
+  totalLines: number
+): PreviewLineAnchor[] {
+  const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+  const lastLine = Math.max(1, totalLines - 1);
+  const containerTop = scrollEl.getBoundingClientRect().top;
+  const nodes = scrollEl.querySelectorAll<HTMLElement>('[data-source-line]');
+
+  const raw: PreviewLineAnchor[] = [];
+  for (const node of nodes) {
+    const attr = node.getAttribute('data-source-line');
+    if (attr === null) continue;
+    const line = Number.parseInt(attr, 10);
+    if (Number.isNaN(line)) continue;
+    const top = Math.max(
+      0,
+      Math.min(maxScroll, node.getBoundingClientRect().top - containerTop + scrollEl.scrollTop)
+    );
+    raw.push({ line, top });
+  }
+
+  raw.sort((a, b) => a.line - b.line || a.top - b.top);
+
+  const anchors: PreviewLineAnchor[] = [{ line: 0, top: 0 }];
+  for (const item of raw) {
+    const prev = anchors[anchors.length - 1];
+    if (item.line > prev.line && item.top >= prev.top) {
+      anchors.push(item);
+    }
+  }
+
+  const last = anchors[anchors.length - 1];
+  if (last.line < lastLine || last.top < maxScroll) {
+    anchors.push({ line: lastLine, top: maxScroll });
+  }
+
+  return anchors;
+}
+
+function mapLineToPreviewTop(
+  line: number,
+  anchors: PreviewLineAnchor[],
+  maxScroll: number
+): number {
+  if (anchors.length < 2 || maxScroll <= 0) return 0;
+  if (line <= anchors[0].line) return 0;
+  const last = anchors[anchors.length - 1];
+  if (line >= last.line) return maxScroll;
+
+  for (let i = 0; i < anchors.length - 1; i += 1) {
+    const a = anchors[i];
+    const b = anchors[i + 1];
+    if (line >= a.line && line <= b.line) {
+      const span = b.line - a.line;
+      const ratio = span > 0 ? (line - a.line) / span : 0;
+      return a.top + ratio * (b.top - a.top);
+    }
+  }
+  return maxScroll;
+}
+
+function mapPreviewTopToLine(
+  scrollTop: number,
+  anchors: PreviewLineAnchor[],
+  maxScroll: number,
+  totalLines: number
+): number {
+  const lastLine = Math.max(0, totalLines - 1);
+  if (scrollTop <= 1 || maxScroll <= 0) return 0;
+  if (scrollTop >= maxScroll - 2) return lastLine;
+  if (anchors.length < 2) {
+    return (scrollTop / maxScroll) * lastLine;
+  }
+
+  for (let i = 0; i < anchors.length - 1; i += 1) {
+    const a = anchors[i];
+    const b = anchors[i + 1];
+    if (scrollTop >= a.top && scrollTop <= b.top) {
+      const span = b.top - a.top;
+      const ratio = span > 0 ? (scrollTop - a.top) / span : 0;
+      return a.line + ratio * (b.line - a.line);
+    }
+  }
+  return lastLine;
 }
 
 export function DocumentEditorPage() {
@@ -139,7 +233,9 @@ export function DocumentEditorPage() {
   const location = useLocation();
   const { t } = useTranslation(['editor', 'export', 'documents', 'common', 'errors']);
   const { user } = useAuth();
+  const userId = user?.id ?? null;
   const { folders, tags, bumpDataVersion } = useLibrary();
+  const { registerGuard } = useNavigationGuard();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const activeLanguage = getActiveLanguage();
@@ -171,23 +267,45 @@ export function DocumentEditorPage() {
   const [preferredMode, setPreferredMode] = useState<EditorViewMode>(() =>
     shouldStartInEditMode ? 'SPLIT' : 'PREVIEW'
   );
+  const [scrollSyncEnabled, setScrollSyncEnabled] = useState<boolean>(
+    readSplitScrollSyncPreference
+  );
 
   // Recovery draft & modals
   const [recoverableDraft, setRecoverableDraft] =
     useState<LocalDocumentDraft | null>(null);
+  const [offlineDraftSavedAt, setOfflineDraftSavedAt] = useState<string | null>(
+    null
+  );
+  const [reconnectingOffline, setReconnectingOffline] = useState(false);
   const [tagsModalOpen, setTagsModalOpen] = useState(false);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
-  const [leaveTargetUrl, setLeaveTargetUrl] = useState<string | null>(null);
+  const [pendingLeaveAction, setPendingLeaveAction] = useState<
+    null | (() => void)
+  >(null);
   const [operationLocked, setOperationLocked] = useState(false);
   const [printSnapshot, setPrintSnapshot] =
     useState<DocumentPrintSnapshot | null>(null);
 
   const editorRef = useRef<MarkdownCodeEditorHandle | null>(null);
+  const previewScrollRef = useRef<HTMLDivElement | null>(null);
+  const scrollSyncEnabledRef = useRef(scrollSyncEnabled);
+  scrollSyncEnabledRef.current = scrollSyncEnabled;
+  const scrollSourceRef = useRef<'editor' | 'preview' | null>(null);
+  const scrollUnlockTimerRef = useRef<number | null>(null);
+  const scrollSyncRafRef = useRef<number | null>(null);
+  const pendingFollowTypingRef = useRef<{
+    activeLine: number;
+    totalLines: number;
+  } | null>(null);
   const contentRef = useRef('');
   const isDirtyRef = useRef(false);
+  const offlineDraftSavedAtRef = useRef<string | null>(null);
+  offlineDraftSavedAtRef.current = offlineDraftSavedAt;
+  const draftQuotaWarnedRef = useRef(false);
   const saveSeqRef = useRef(0);
   const inFlightSaveRef = useRef<Promise<DocumentSaveResult> | null>(null);
   const queuedSaveRef = useRef<DocumentSaveOptions | null>(null);
@@ -253,6 +371,145 @@ export function DocumentEditorPage() {
     }
   }, []);
 
+  const clearScrollSyncTimers = useCallback(() => {
+    if (scrollUnlockTimerRef.current !== null) {
+      window.clearTimeout(scrollUnlockTimerRef.current);
+      scrollUnlockTimerRef.current = null;
+    }
+    if (scrollSyncRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollSyncRafRef.current);
+      scrollSyncRafRef.current = null;
+    }
+    scrollSourceRef.current = null;
+  }, []);
+
+  const lockScrollSource = useCallback((source: 'editor' | 'preview') => {
+    scrollSourceRef.current = source;
+    if (scrollUnlockTimerRef.current !== null) {
+      window.clearTimeout(scrollUnlockTimerRef.current);
+    }
+    scrollUnlockTimerRef.current = window.setTimeout(() => {
+      scrollUnlockTimerRef.current = null;
+      scrollSourceRef.current = null;
+    }, SCROLL_SYNC_LOCK_MS);
+  }, []);
+
+  const syncPreviewToEditor = useCallback(() => {
+    if (!scrollSyncEnabledRef.current || effectiveModeRef.current !== 'SPLIT') {
+      return;
+    }
+    const previewEl = previewScrollRef.current;
+    const editorInfo = editorRef.current?.getScrollInfo();
+    if (!previewEl || !editorInfo) return;
+
+    const previewMaxScroll = Math.max(
+      0,
+      previewEl.scrollHeight - previewEl.clientHeight
+    );
+    if (previewMaxScroll <= 0) return;
+
+    lockScrollSource('editor');
+
+    if (editorInfo.scrollTop <= 1) {
+      previewEl.scrollTop = 0;
+      return;
+    }
+    if (
+      editorInfo.maxScroll > 0 &&
+      editorInfo.scrollTop >= editorInfo.maxScroll - 2
+    ) {
+      previewEl.scrollTop = previewMaxScroll;
+      return;
+    }
+
+    const anchors = collectPreviewAnchors(previewEl, editorInfo.totalLines);
+    const targetTop =
+      anchors.length > 2
+        ? mapLineToPreviewTop(editorInfo.topLine, anchors, previewMaxScroll)
+        : editorInfo.maxScroll > 0
+          ? (editorInfo.scrollTop / editorInfo.maxScroll) * previewMaxScroll
+          : 0;
+
+    previewEl.scrollTop = Math.max(0, Math.min(previewMaxScroll, targetTop));
+  }, [lockScrollSource]);
+
+  const handleEditorScroll = useCallback(() => {
+    if (!scrollSyncEnabledRef.current || effectiveModeRef.current !== 'SPLIT') {
+      return;
+    }
+    if (scrollSourceRef.current === 'preview') return;
+
+    if (scrollSyncRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollSyncRafRef.current);
+    }
+    scrollSyncRafRef.current = window.requestAnimationFrame(() => {
+      scrollSyncRafRef.current = null;
+      if (scrollSourceRef.current === 'preview') return;
+      syncPreviewToEditor();
+    });
+  }, [syncPreviewToEditor]);
+
+  const handlePreviewScroll = useCallback(() => {
+    if (!scrollSyncEnabledRef.current || effectiveModeRef.current !== 'SPLIT') {
+      return;
+    }
+    if (scrollSourceRef.current === 'editor') return;
+
+    if (scrollSyncRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollSyncRafRef.current);
+    }
+    scrollSyncRafRef.current = window.requestAnimationFrame(() => {
+      scrollSyncRafRef.current = null;
+      if (scrollSourceRef.current === 'editor') return;
+      const previewEl = previewScrollRef.current;
+      const editorInfo = editorRef.current?.getScrollInfo();
+      if (!previewEl || !editorInfo) return;
+
+      const previewMaxScroll = Math.max(
+        0,
+        previewEl.scrollHeight - previewEl.clientHeight
+      );
+      if (previewMaxScroll <= 0) return;
+
+      lockScrollSource('preview');
+
+      if (previewEl.scrollTop <= 1) {
+        editorRef.current?.scrollToRatio(0);
+        return;
+      }
+      if (previewEl.scrollTop >= previewMaxScroll - 2) {
+        editorRef.current?.scrollToRatio(1);
+        return;
+      }
+
+      const ratio = previewEl.scrollTop / previewMaxScroll;
+      const anchors = collectPreviewAnchors(previewEl, editorInfo.totalLines);
+      if (anchors.length > 2) {
+        const targetLine = mapPreviewTopToLine(
+          previewEl.scrollTop,
+          anchors,
+          previewMaxScroll,
+          editorInfo.totalLines
+        );
+        editorRef.current?.scrollToLine(targetLine, ratio);
+      } else {
+        editorRef.current?.scrollToRatio(ratio);
+      }
+    });
+  }, [lockScrollSource]);
+
+  const handleToggleScrollSync = useCallback(() => {
+    setScrollSyncEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SPLIT_SCROLL_SYNC_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
   const getLatestContent = useCallback((): string => {
     const value = editorRef.current
       ? editorRef.current.getValue()
@@ -287,13 +544,18 @@ export function DocumentEditorPage() {
           : latestValuesRef.current.folderId;
       const nextContent = overrideContent ?? getLatestContent();
       const dirty =
+        Boolean(offlineDraftSavedAtRef.current) ||
         nextTitle !== currentDoc.title ||
         nextContent !== currentDoc.content ||
         nextFolderId !== currentDoc.folder_id;
       syncDirtyState(dirty);
+      if (!dirty && userId && !currentDoc.deleted_at) {
+        clearLocalDraftTimer();
+        clearLocalDraft(userId, currentDoc.id);
+      }
       return dirty;
     },
-    [getLatestContent, syncDirtyState]
+    [getLatestContent, syncDirtyState, userId, clearLocalDraftTimer]
   );
 
   const applyExternalContent = useCallback(
@@ -386,7 +648,7 @@ export function DocumentEditorPage() {
     historyModalOpen ||
     importModalOpen ||
     deleteDialogOpen ||
-    Boolean(leaveTargetUrl);
+    Boolean(pendingLeaveAction);
 
   useEffect(() => {
     if (hasOpenModal) {
@@ -407,8 +669,6 @@ export function DocumentEditorPage() {
     () => new Map(tags.map((tag) => [tag.id, tag])),
     [tags]
   );
-
-  const userId = user?.id ?? null;
 
   // Load document only when document id or authenticated userId changes
   useEffect(() => {
@@ -431,6 +691,9 @@ export function DocumentEditorPage() {
     setLoading(true);
     setNotFound(false);
     setRecoverableDraft(null);
+    setOfflineDraftSavedAt(null);
+    setReconnectingOffline(false);
+    draftQuotaWarnedRef.current = false;
     syncDirtyState(false);
 
     void getDocumentById(userId, id)
@@ -471,9 +734,42 @@ export function DocumentEditorPage() {
         const code = mapToErrorCode(error, 'document_load');
         if (code === 'document_not_found') {
           setNotFound(true);
-        } else {
-          showToastRef.current(tRef.current(`errors:${code}`), 'error');
+          return;
         }
+
+        // Offline recovery: if a local draft exists for this document, open it
+        // cleanly in offline mode so the user can keep reading/editing and sync later.
+        const localDraft = readLocalDraft(userId, id);
+        if (localDraft) {
+          const offlineDoc: DocumentWithTags = {
+            id,
+            user_id: userId,
+            folder_id: localDraft.folderId,
+            title: localDraft.title,
+            content: localDraft.content,
+            is_favorite: false,
+            last_opened_at: null,
+            deleted_at: null,
+            created_at: localDraft.savedAt,
+            updated_at: localDraft.savedAt,
+            tag_ids: [],
+          };
+          setDoc(offlineDoc);
+          setTitle(localDraft.title);
+          setFolderId(localDraft.folderId);
+          latestValuesRef.current = {
+            title: localDraft.title,
+            content: localDraft.content,
+            folderId: localDraft.folderId,
+          };
+          applyExternalContent(localDraft.content);
+          setOfflineDraftSavedAt(localDraft.savedAt);
+          syncDirtyState(true);
+          setSaveState('unsaved');
+          return;
+        }
+
+        showToastRef.current(tRef.current(`errors:${code}`), 'error');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -502,17 +798,27 @@ export function DocumentEditorPage() {
     const latestContent = getLatestContent();
     const latest = latestValuesRef.current;
     const dirty =
+      Boolean(offlineDraftSavedAtRef.current) ||
       latest.title !== currentDoc.title ||
       latestContent !== currentDoc.content ||
       latest.folderId !== currentDoc.folder_id;
-    if (!dirty) return;
+    if (!dirty) {
+      clearLocalDraft(userId, currentDoc.id);
+      return;
+    }
 
-    saveLocalDraft(userId, {
+    const saved = saveLocalDraft(userId, {
       documentId: currentDoc.id,
       title: latest.title,
       content: latestContent,
       folderId: latest.folderId,
     });
+    if (saved) {
+      draftQuotaWarnedRef.current = false;
+    } else if (!draftQuotaWarnedRef.current) {
+      draftQuotaWarnedRef.current = true;
+      showToastRef.current(tRef.current('editor:draft.quotaWarning'), 'error');
+    }
   }, [userId, getLatestContent]);
 
   const flushLocalDraftRef = useRef(flushLocalDraft);
@@ -554,6 +860,7 @@ export function DocumentEditorPage() {
       clearLocalDraftTimer();
       clearPreviewTimer();
       clearStatsTimer();
+      clearScrollSyncTimers();
       flushLocalDraftRef.current();
     };
   }, [
@@ -561,6 +868,7 @@ export function DocumentEditorPage() {
     clearLocalDraftTimer,
     clearPreviewTimer,
     clearStatsTimer,
+    clearScrollSyncTimers,
   ]);
 
   // Serialized save queue: only one write in flight at a time, always using latest refs
@@ -600,6 +908,7 @@ export function DocumentEditorPage() {
       };
 
       const hasChanges =
+        Boolean(offlineDraftSavedAtRef.current) ||
         payload.title !== currentDoc.title ||
         payload.content !== currentDoc.content ||
         payload.folder_id !== currentDoc.folder_id;
@@ -635,10 +944,12 @@ export function DocumentEditorPage() {
             latest.folderId === payload.folder_id;
 
           if (stillMatches) {
+            setOfflineDraftSavedAt(null);
             syncDirtyState(false);
             setSaveState('saved');
             clearLocalDraft(userId, currentDoc.id);
           } else {
+            setOfflineDraftSavedAt(null);
             syncDirtyState(true);
             setSaveState('unsaved');
             if (!queuedSaveRef.current && isOnlineRef.current) {
@@ -751,9 +1062,75 @@ export function DocumentEditorPage() {
     scheduleAutosave();
   }, [isOnline, scheduleAutosave]);
 
+  // Follow active typing/new lines in Split View preview after rendered HTML updates
+  useEffect(() => {
+    const pending = pendingFollowTypingRef.current;
+    if (!pending) return;
+    pendingFollowTypingRef.current = null;
+
+    if (!scrollSyncEnabledRef.current || effectiveModeRef.current !== 'SPLIT') {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      const previewEl = previewScrollRef.current;
+      const editorInfo = editorRef.current?.getScrollInfo();
+      if (!previewEl || !editorInfo) return;
+
+      const previewMaxScroll = Math.max(
+        0,
+        previewEl.scrollHeight - previewEl.clientHeight
+      );
+      if (previewMaxScroll <= 0) return;
+
+      const nearBottom =
+        pending.totalLines <= 1 ||
+        pending.activeLine >= pending.totalLines - 3 ||
+        (editorInfo.maxScroll > 0 &&
+          editorInfo.scrollTop >= editorInfo.maxScroll - 24);
+
+      if (nearBottom) {
+        lockScrollSource('editor');
+        previewEl.scrollTop = previewMaxScroll;
+        return;
+      }
+
+      const anchors = collectPreviewAnchors(previewEl, pending.totalLines);
+      const targetTop = mapLineToPreviewTop(
+        pending.activeLine,
+        anchors,
+        previewMaxScroll
+      );
+
+      // Keep the actively edited block comfortably within the preview viewport
+      const viewportTop = previewEl.scrollTop;
+      const viewportBottom = viewportTop + previewEl.clientHeight;
+      const margin = Math.min(96, previewEl.clientHeight * 0.25);
+
+      if (targetTop < viewportTop + margin || targetTop > viewportBottom - margin) {
+        lockScrollSource('editor');
+        const centeredTop = Math.max(
+          0,
+          Math.min(previewMaxScroll, targetTop - previewEl.clientHeight * 0.35)
+        );
+        previewEl.scrollTop = centeredTop;
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [previewContent, lockScrollSource]);
+
   // Hot path for CodeMirror keystrokes: zero synchronous React state updates after first edit
   const handleEditorDocChange = useCallback(
-    ({ length }: { length: number }) => {
+    ({
+      length,
+      activeLine,
+      totalLines,
+    }: {
+      length: number;
+      activeLine: number;
+      totalLines: number;
+    }) => {
       const currentDoc = docRef.current;
       if (
         !currentDoc ||
@@ -780,6 +1157,9 @@ export function DocumentEditorPage() {
       }, STATS_DEBOUNCE_MS);
 
       if (effectiveModeRef.current === 'SPLIT') {
+        if (scrollSyncEnabledRef.current) {
+          pendingFollowTypingRef.current = { activeLine, totalLines };
+        }
         clearPreviewTimer();
         previewTimerRef.current = window.setTimeout(() => {
           previewTimerRef.current = null;
@@ -800,6 +1180,16 @@ export function DocumentEditorPage() {
       recomputeDirty,
     ]
   );
+
+  // Register internal navigation guard so Sidebar/Topbar links warn on unsaved edits
+  useEffect(() => {
+    return registerGuard({
+      isDirty: () => isDirtyRef.current,
+      onAttemptLeave: (proceed) => {
+        setPendingLeaveAction(() => proceed);
+      },
+    });
+  }, [registerGuard]);
 
   // Warn browser before closing tab with unsaved changes (and flush local draft)
   useEffect(() => {
@@ -909,6 +1299,39 @@ export function DocumentEditorPage() {
     clearLocalDraft(userId, doc.id);
     setRecoverableDraft(null);
     showToast(t('editor:draft.discardedToast'));
+  }
+
+  async function handleReconnectOfflineDraft() {
+    if (!userId || !doc || reconnectingOffline) return;
+    setReconnectingOffline(true);
+    try {
+      const result = await performSave({
+        manual: true,
+        silentErrorToast: false,
+      });
+      if (result.ok) {
+        try {
+          const refreshed = await getDocumentById(userId, doc.id);
+          setDoc((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  tag_ids: refreshed.tag_ids,
+                  is_favorite: refreshed.is_favorite,
+                  created_at: refreshed.created_at,
+                  updated_at: refreshed.updated_at,
+                }
+              : refreshed
+          );
+        } catch {
+          // Primary save already succeeded
+        }
+        setOfflineDraftSavedAt(null);
+        showToast(t('editor:draft.reconnectedToast'));
+      }
+    } finally {
+      setReconnectingOffline(false);
+    }
   }
 
   async function handleRestoreVersion(
@@ -1065,7 +1488,7 @@ export function DocumentEditorPage() {
 
     setPrintSnapshot({
       title: latest.title.trim() || t('documents:untitled'),
-      html: renderSafeMarkdown(latestContent),
+      html: renderSafeMarkdown(latestContent, { expandDetails: true }),
       tagNames: currentTagNames,
       exportedAt: new Date().toISOString(),
     });
@@ -1083,7 +1506,7 @@ export function DocumentEditorPage() {
     }
 
     void (async () => {
-      await waitForFrames(2);
+      await preparePrintSheetForPdf({ selector: '.lk-print-sheet' });
       if (cancelled) return;
       window.addEventListener('afterprint', cleanup);
       fallbackTimer = window.setTimeout(cleanup, PRINT_CLEANUP_FALLBACK_MS);
@@ -1214,7 +1637,7 @@ export function DocumentEditorPage() {
   function handleBackClick(event: React.MouseEvent<HTMLAnchorElement>) {
     if (isDirty) {
       event.preventDefault();
-      setLeaveTargetUrl(backUrl);
+      setPendingLeaveAction(() => () => navigate(backUrl));
     }
   }
 
@@ -1486,6 +1909,47 @@ export function DocumentEditorPage() {
           </div>
         )}
 
+        {/* Offline Local Draft Mode Banner */}
+        {!isTrashed && offlineDraftSavedAt && (
+          <div
+            role="status"
+            className="mx-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning-soft px-3 py-2 text-xs text-ink sm:mx-0 sm:px-4 sm:py-2.5 sm:text-sm"
+          >
+            <div className="flex min-w-0 items-start gap-2.5">
+              <WifiOff
+                className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="font-semibold text-ink">
+                  {t('editor:draft.offlineModeTitle')}
+                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  {t('editor:draft.offlineModeDescription', {
+                    time: formatDateTime(offlineDraftSavedAt, activeLanguage),
+                  })}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={reconnectingOffline}
+              onClick={() => void handleReconnectOfflineDraft()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${reconnectingOffline ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>
+                {reconnectingOffline
+                  ? t('editor:draft.reconnectingButton')
+                  : t('editor:draft.reconnectButton')}
+              </span>
+            </button>
+          </div>
+        )}
+
         {/* Local Draft Recovery Banner */}
         {!isTrashed && recoverableDraft && (
           <div
@@ -1667,7 +2131,13 @@ export function DocumentEditorPage() {
           {/* Formatting Toolbar (shown when editing in RAW or SPLIT) */}
           {!isTrashed && effectiveMode !== 'PREVIEW' && (
             <div className="mt-1.5 shrink-0 sm:mt-2">
-              <EditorToolbar onAction={handleToolbarAction} disabled={isTrashed} />
+              <EditorToolbar
+                onAction={handleToolbarAction}
+                disabled={isTrashed}
+                showScrollSync={effectiveMode === 'SPLIT'}
+                scrollSyncEnabled={scrollSyncEnabled}
+                onToggleScrollSync={handleToggleScrollSync}
+              />
             </div>
           )}
 
@@ -1691,6 +2161,7 @@ export function DocumentEditorPage() {
                 ref={editorRef}
                 initialValue={contentRef.current}
                 onDocChange={handleEditorDocChange}
+                onScroll={handleEditorScroll}
                 onManualSave={handleManualSave}
                 readOnly={isTrashed || operationLocked}
                 className="h-full min-h-0"
@@ -1698,9 +2169,16 @@ export function DocumentEditorPage() {
             </div>
 
             {effectiveMode !== 'RAW' && (
-              <div className="h-full min-h-0 min-w-0 overflow-y-auto rounded-lg border border-border/80 bg-paper/45 p-3.5 sm:rounded-xl sm:p-6">
+              <div
+                ref={previewScrollRef}
+                onScroll={handlePreviewScroll}
+                className="h-full min-h-0 min-w-0 overflow-y-auto rounded-lg border border-border/80 bg-paper/45 p-3.5 sm:rounded-xl sm:p-6"
+              >
                 <MarkdownPreview
                   content={previewContent}
+                  includeSourceLines={
+                    effectiveMode === 'SPLIT' && scrollSyncEnabled
+                  }
                   onToggleTask={isTrashed ? undefined : handleToggleTask}
                 />
               </div>
@@ -1800,20 +2278,18 @@ export function DocumentEditorPage() {
       />
 
       <ConfirmDialog
-        open={Boolean(leaveTargetUrl)}
+        open={Boolean(pendingLeaveAction)}
         title={t('editor:leaveDialog.title')}
         description={t('editor:leaveDialog.description')}
         confirmLabel={t('editor:leaveDialog.confirm')}
         cancelLabel={t('editor:leaveDialog.cancel')}
         destructive
         onConfirm={() => {
-          const target = leaveTargetUrl;
-          setLeaveTargetUrl(null);
-          if (target) {
-            navigate(target);
-          }
+          const action = pendingLeaveAction;
+          setPendingLeaveAction(null);
+          action?.();
         }}
-        onClose={() => setLeaveTargetUrl(null)}
+        onClose={() => setPendingLeaveAction(null)}
       />
     </AppPage>
   );

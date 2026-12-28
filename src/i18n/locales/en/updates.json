@@ -7,7 +7,8 @@
   "modal": {
     "dontShowAgain": "Don't show again",
     "ok": "OK",
-    "seeAllUpdates": "Read more from the dev"
+    "seeAllUpdates": "Read more from the dev",
+    "dismissSyncWarning": "Hidden on this browser, but couldn't sync to your account right now."
   },
   "page": {
     "title": "What's New",

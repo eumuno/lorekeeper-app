@@ -262,7 +262,7 @@ export function saveLocalCharacterDraft(
   userId: string,
   characterId: string | null,
   draft: CharacterDraft
-): void {
+): boolean {
   try {
     const payload: LocalCharacterDraft = {
       draft,
@@ -272,8 +272,9 @@ export function saveLocalCharacterDraft(
       getLocalDraftKey(userId, characterId),
       JSON.stringify(payload)
     );
+    return true;
   } catch {
-    // Ignore quota or private-browsing storage errors
+    return false;
   }
 }
 

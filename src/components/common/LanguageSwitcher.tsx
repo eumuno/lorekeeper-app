@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,13 +14,17 @@ export function LanguageSwitcher() {
   const { t, i18n } = useTranslation('common');
   const { changeLanguage } = useAuth();
   const [open, setOpen] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeCode = getActiveLanguage();
-  const activeOption =
-    SUPPORTED_LANGUAGES.find((item) => item.code === activeCode) ??
-    SUPPORTED_LANGUAGES[0];
+  const activeIndex = Math.max(
+    0,
+    SUPPORTED_LANGUAGES.findIndex((item) => item.code === activeCode)
+  );
+  const activeOption = SUPPORTED_LANGUAGES[activeIndex] ?? SUPPORTED_LANGUAGES[0];
 
   // Keep reactive to language changes
   void i18n.language;
@@ -37,20 +41,31 @@ export function LanguageSwitcher() {
       }
     }
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    }
-
     document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => {
+      itemRefs.current[focusedIndex]?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, focusedIndex]);
+
+  function openMenu(initialIndex: number) {
+    setFocusedIndex(initialIndex);
+    setOpen(true);
+  }
+
+  function closeMenu(restoreFocus: boolean) {
+    setOpen(false);
+    if (restoreFocus) {
+      buttonRef.current?.focus();
+    }
+  }
 
   async function handleSelect(code: SupportedLanguage) {
     setOpen(false);
@@ -58,12 +73,60 @@ export function LanguageSwitcher() {
     buttonRef.current?.focus();
   }
 
+  function handleTriggerKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      openMenu(activeIndex);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      openMenu(SUPPORTED_LANGUAGES.length - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      openMenu(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      openMenu(SUPPORTED_LANGUAGES.length - 1);
+    } else if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      closeMenu(true);
+    }
+  }
+
+  function handleMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const count = SUPPORTED_LANGUAGES.length;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setFocusedIndex((prev) => (prev + 1) % count);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setFocusedIndex((prev) => (prev - 1 + count) % count);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setFocusedIndex(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setFocusedIndex(count - 1);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMenu(true);
+    } else if (event.key === 'Tab') {
+      closeMenu(false);
+    }
+  }
+
   return (
     <div ref={containerRef} className="relative">
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          if (open) {
+            closeMenu(false);
+          } else {
+            openMenu(activeIndex);
+          }
+        }}
+        onKeyDown={handleTriggerKeyDown}
         aria-label={t('language.switcherAriaLabel')}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -84,16 +147,22 @@ export function LanguageSwitcher() {
         <div
           role="menu"
           aria-label={t('language.switcherAriaLabel')}
+          onKeyDown={handleMenuKeyDown}
           className="lk-menu-anim absolute right-0 z-50 mt-1.5 min-w-[11.5rem] rounded-xl border border-border bg-surface p-1 shadow-lg"
         >
-          {SUPPORTED_LANGUAGES.map((option) => {
+          {SUPPORTED_LANGUAGES.map((option, index) => {
             const selected = option.code === activeCode;
             return (
               <button
                 key={option.code}
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
                 type="button"
                 role="menuitemradio"
                 aria-checked={selected}
+                tabIndex={index === focusedIndex ? 0 : -1}
+                onMouseEnter={() => setFocusedIndex(index)}
                 onClick={() => void handleSelect(option.code)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                   selected

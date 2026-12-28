@@ -56,6 +56,14 @@ export type MarkdownFormatAction =
   | 'codeBlock'
   | 'horizontalRule';
 
+export interface EditorScrollInfo {
+  topLine: number;
+  scrollTop: number;
+  maxScroll: number;
+  totalLines: number;
+  activeLine: number;
+}
+
 export interface MarkdownCodeEditorHandle {
   applyFormat: (action: MarkdownFormatAction) => void;
   focus: () => void;
@@ -64,13 +72,17 @@ export interface MarkdownCodeEditorHandle {
   getValue: () => string;
   setValue: (nextValue: string) => void;
   replaceLine: (lineIndex: number, nextLineText: string) => void;
+  getScrollInfo: () => EditorScrollInfo | null;
+  scrollToLine: (lineIndex: number, ratioFallback?: number) => void;
+  scrollToRatio: (ratio: number) => void;
 }
 
 interface MarkdownCodeEditorProps {
   value?: string;
   initialValue?: string;
   onChange?: (nextValue: string) => void;
-  onDocChange?: (meta: { length: number }) => void;
+  onDocChange?: (meta: { length: number; activeLine: number; totalLines: number }) => void;
+  onScroll?: () => void;
   onManualSave?: () => void;
   readOnly?: boolean;
   className?: string;
@@ -495,6 +507,7 @@ export const MarkdownCodeEditor = memo(
         initialValue = '',
         onChange,
         onDocChange,
+        onScroll,
         onManualSave,
         readOnly = false,
         className = '',
@@ -509,6 +522,7 @@ export const MarkdownCodeEditor = memo(
 
       const onChangeRef = useRef(onChange);
       const onDocChangeRef = useRef(onDocChange);
+      const onScrollRef = useRef(onScroll);
       const onManualSaveRef = useRef(onManualSave);
       const tRef = useRef(t);
       const suppressChangeRef = useRef(false);
@@ -527,6 +541,10 @@ export const MarkdownCodeEditor = memo(
       useEffect(() => {
         onDocChangeRef.current = onDocChange;
       }, [onDocChange]);
+
+      useEffect(() => {
+        onScrollRef.current = onScroll;
+      }, [onScroll]);
 
       useEffect(() => {
         onManualSaveRef.current = onManualSave;
@@ -692,6 +710,80 @@ export const MarkdownCodeEditor = memo(
           suppressChangeRef.current = false;
         }
       },
+      getScrollInfo: (): EditorScrollInfo | null => {
+        const view = viewRef.current;
+        if (!view) return null;
+        const scroller = view.scrollDOM;
+        const scrollTop = scroller.scrollTop;
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        const totalLines = view.state.doc.lines;
+        const activeLine = view.state.doc.lineAt(view.state.selection.main.head).number - 1;
+
+        let topLine = 0;
+        if (scrollTop <= 1) {
+          topLine = 0;
+        } else if (maxScroll > 0 && scrollTop >= maxScroll - 2) {
+          topLine = Math.max(0, totalLines - 1);
+        } else {
+          const block = view.lineBlockAtHeight(scrollTop);
+          const line = view.state.doc.lineAt(block.from);
+          const frac =
+            block.height > 0
+              ? Math.max(0, Math.min(1, (scrollTop - block.top) / block.height))
+              : 0;
+          topLine = line.number - 1 + frac;
+        }
+
+        return {
+          topLine,
+          scrollTop,
+          maxScroll,
+          totalLines,
+          activeLine,
+        };
+      },
+      scrollToLine: (lineIndex: number, ratioFallback?: number) => {
+        const view = viewRef.current;
+        if (!view) return;
+        const scroller = view.scrollDOM;
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        if (maxScroll <= 0) return;
+
+        const totalLines = view.state.doc.lines;
+        if (lineIndex <= 0) {
+          scroller.scrollTop = 0;
+          return;
+        }
+        if (lineIndex >= totalLines - 1) {
+          scroller.scrollTop = maxScroll;
+          return;
+        }
+
+        const floorLine = Math.floor(lineIndex);
+        const frac = lineIndex - floorLine;
+        const clampedLineNum = Math.min(totalLines, Math.max(1, floorLine + 1));
+        try {
+          const lineObj = view.state.doc.line(clampedLineNum);
+          const block = view.lineBlockAt(lineObj.from);
+          const targetTop = block.top + frac * block.height;
+          scroller.scrollTop = Math.max(0, Math.min(maxScroll, targetTop));
+        } catch {
+          if (typeof ratioFallback === 'number') {
+            scroller.scrollTop = Math.max(
+              0,
+              Math.min(maxScroll, ratioFallback * maxScroll)
+            );
+          }
+        }
+      },
+      scrollToRatio: (ratio: number) => {
+        const view = viewRef.current;
+        if (!view) return;
+        const scroller = view.scrollDOM;
+        const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        const clamped = Math.max(0, Math.min(1, ratio));
+        scroller.scrollTop = clamped * maxScroll;
+      },
     }),
     []
   );
@@ -755,7 +847,13 @@ export const MarkdownCodeEditor = memo(
             onChangeRef.current(nextText);
           }
           if (onDocChangeRef.current) {
-            onDocChangeRef.current({ length: update.state.doc.length });
+            const activeLine =
+              update.state.doc.lineAt(update.state.selection.main.head).number - 1;
+            onDocChangeRef.current({
+              length: update.state.doc.length,
+              activeLine,
+              totalLines: update.state.doc.lines,
+            });
           }
         }),
         themeCompartmentRef.current.of(buildLorekeeperTheme(theme)),
@@ -781,7 +879,13 @@ export const MarkdownCodeEditor = memo(
     });
     viewRef.current = view;
 
+    const handleDomScroll = () => {
+      onScrollRef.current?.();
+    };
+    view.scrollDOM.addEventListener('scroll', handleDomScroll, { passive: true });
+
     return () => {
+      view.scrollDOM.removeEventListener('scroll', handleDomScroll);
       view.destroy();
       viewRef.current = null;
     };

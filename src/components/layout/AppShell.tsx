@@ -22,6 +22,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
+import { useNavigationGuard } from '../../contexts/NavigationGuardContext';
 import { useToast } from '../../contexts/ToastContext';
 import { getActiveLanguage } from '../../i18n';
 import { createDocument } from '../../services/documentService';
@@ -59,6 +60,7 @@ export function AppShell() {
     dismissLanguageSyncWarning,
   } = useAuth();
   const { removeFolder, bumpDataVersion } = useLibrary();
+  const { requestNavigation } = useNavigationGuard();
   const { showToast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
@@ -207,8 +209,9 @@ export function AppShell() {
       params.set('q', trimmed);
     }
     const qs = params.toString();
+    const target = qs ? `/documents?${qs}` : '/documents';
     setMobileSearchOpen(false);
-    navigate(qs ? `/documents?${qs}` : '/documents');
+    requestNavigation(() => navigate(target));
   }
 
   function handleClearGlobalSearch() {
@@ -221,7 +224,7 @@ export function AppShell() {
     }
   }
 
-  async function handleQuickNewDocument() {
+  async function createAndNavigateToNewDocument() {
     if (!user || creatingDoc) return;
     setCreatingDoc(true);
     try {
@@ -241,6 +244,13 @@ export function AppShell() {
     } finally {
       setCreatingDoc(false);
     }
+  }
+
+  function handleQuickNewDocument() {
+    if (!user || creatingDoc) return;
+    requestNavigation(() => {
+      void createAndNavigateToNewDocument();
+    });
   }
 
   async function handleConfirmDeleteFolder() {
@@ -432,7 +442,9 @@ export function AppShell() {
 
               <button
                 type="button"
-                onClick={() => navigate('/characters/new')}
+                onClick={() =>
+                  requestNavigation(() => navigate('/characters/new'))
+                }
                 title={t('common:topBar.newCharacter')}
                 aria-label={t('common:topBar.newCharacter')}
                 className="hidden h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted sm:inline-flex sm:px-3"

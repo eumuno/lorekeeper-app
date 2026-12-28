@@ -14,11 +14,13 @@ import {
   List,
   ListChecks,
   ListOrdered,
+  Lock,
   Minus,
   Quote,
   Strikethrough,
   Table,
   Underline,
+  Unlock,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +29,9 @@ import type { MarkdownFormatAction } from './MarkdownCodeEditor';
 interface EditorToolbarProps {
   onAction: (action: MarkdownFormatAction) => void;
   disabled?: boolean;
+  showScrollSync?: boolean;
+  scrollSyncEnabled?: boolean;
+  onToggleScrollSync?: () => void;
 }
 
 interface ToolbarItem {
@@ -85,8 +90,15 @@ const TOOLBAR_GROUPS: ToolbarItem[][] = [
 export const EditorToolbar = memo(function EditorToolbar({
   onAction,
   disabled = false,
+  showScrollSync = false,
+  scrollSyncEnabled = true,
+  onToggleScrollSync,
 }: EditorToolbarProps) {
   const { t } = useTranslation('editor');
+
+  const scrollSyncLabel = scrollSyncEnabled
+    ? t('toolbar.scrollSyncOn')
+    : t('toolbar.scrollSyncOff');
 
   return (
     <div
@@ -125,6 +137,38 @@ export const EditorToolbar = memo(function EditorToolbar({
           })}
         </div>
       ))}
+
+      {showScrollSync && onToggleScrollSync && (
+        <div className="ml-auto flex shrink-0 items-center pl-1">
+          <span
+            aria-hidden="true"
+            className="mr-1.5 h-4 w-px shrink-0 bg-border"
+          />
+          <button
+            type="button"
+            aria-pressed={scrollSyncEnabled}
+            onMouseDown={(event) => {
+              // Keep editor selection active when toggling scroll sync
+              event.preventDefault();
+            }}
+            onClick={onToggleScrollSync}
+            title={scrollSyncLabel}
+            aria-label={scrollSyncLabel}
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:h-8 ${
+              scrollSyncEnabled
+                ? 'border-accent/40 bg-accent-soft text-ink shadow-2xs hover:bg-accent-soft/80'
+                : 'border-transparent text-ink-muted hover:bg-surface hover:text-ink'
+            }`}
+          >
+            {scrollSyncEnabled ? (
+              <Lock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            ) : (
+              <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span className="hidden xl:inline">{t('toolbar.scrollSyncShort')}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 });

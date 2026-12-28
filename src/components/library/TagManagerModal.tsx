@@ -1,7 +1,7 @@
 // Author: EuMuno (@eumuno)
 
 import { TAG_NAME_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Pencil, Plus, Tag as TagIcon, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLibrary } from '../../contexts/LibraryContext';
@@ -11,6 +11,7 @@ import { TAG_COLOR_SWATCHES, type Tag } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
 import { compareLocalized } from '../../utils/formatters';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface TagManagerModalProps {
@@ -21,6 +22,7 @@ interface TagManagerModalProps {
 export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
   const { t } = useTranslation(['documents', 'common', 'errors']);
   const { render, closing } = useExitTransition(open);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { tags, addTag, editTag, removeTag } = useLibrary();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
@@ -42,14 +44,13 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
     if (!open) return;
     setErrorMessage(null);
     setEditingId(null);
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !deletingTag) {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, deletingTag, onClose]);
+  }, [open]);
+
+  useDialogFocus(dialogRef, {
+    open,
+    onClose,
+    closeOnEscape: !deletingTag,
+  });
 
   if (!render) return null;
 
@@ -133,8 +134,10 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
         onClick={onClose}
       >
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           data-closing={closing || undefined}
-        className="lk-modal-anim flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-border bg-surface p-6 shadow-xl"
+          className="lk-modal-anim flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none"
           onClick={(event) => event.stopPropagation()}
         >
           <div className="flex items-start justify-between gap-3">
