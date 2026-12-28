@@ -407,7 +407,7 @@ export function AppShell() {
                     type="button"
                     onClick={handleClearGlobalSearch}
                     aria-label={t('common:search.clearAriaLabel')}
-                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink"
+                    className="absolute top-1/2 right-2 inline-flex -translate-y-1/2 items-center justify-center rounded p-0.5 text-ink-muted hover:text-ink"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -504,7 +504,7 @@ export function AppShell() {
                     type="button"
                     onClick={handleClearGlobalSearch}
                     aria-label={t('common:search.clearAriaLabel')}
-                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink"
+                    className="absolute top-1/2 right-2 inline-flex -translate-y-1/2 items-center justify-center rounded p-0.5 text-ink-muted hover:text-ink"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -531,7 +531,7 @@ export function AppShell() {
                 type="button"
                 onClick={dismissLanguageSyncWarning}
                 aria-label={t('common:actions.close')}
-                className="rounded p-1 text-ink-muted hover:bg-border/40 hover:text-ink"
+                className="inline-flex shrink-0 items-center justify-center rounded p-1 text-ink-muted hover:bg-border/40 hover:text-ink"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

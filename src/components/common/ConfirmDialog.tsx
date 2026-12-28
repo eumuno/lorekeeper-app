@@ -83,7 +83,7 @@ export function ConfirmDialog({
             disabled={busy}
             onClick={onClose}
             aria-label={t('actions.close')}
-            className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-50"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

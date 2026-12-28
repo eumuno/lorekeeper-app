@@ -13,14 +13,14 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label={t('theme.toggleGroupAriaLabel')}
-      className="relative inline-flex h-9 items-center rounded-full border border-border bg-surface p-0.5"
+      className="relative inline-grid h-9 grid-cols-2 items-center rounded-full border border-border bg-surface p-0.5"
     >
       {/* Sliding active pill */}
       <span
         aria-hidden="true"
-        className={`lk-theme-thumb pointer-events-none absolute top-0.5 left-0.5 h-7 w-7 rounded-full shadow-xs ${
+        className={`lk-theme-thumb pointer-events-none absolute top-1/2 left-0.5 h-7 w-7 -translate-y-1/2 rounded-full shadow-xs ${
           isDark
-            ? 'translate-x-7 bg-accent'
+            ? 'translate-x-full bg-accent'
             : 'translate-x-0 bg-ink'
         }`}
       />
@@ -36,7 +36,7 @@ export function ThemeToggle() {
         }`}
       >
         <Sun
-          className={`lk-theme-icon h-3.5 w-3.5 ${
+          className={`lk-theme-icon h-3.5 w-3.5 shrink-0 ${
             !isDark ? 'scale-100 rotate-0' : 'scale-90 -rotate-45'
           }`}
           aria-hidden="true"
@@ -54,7 +54,7 @@ export function ThemeToggle() {
         }`}
       >
         <Moon
-          className={`lk-theme-icon h-3.5 w-3.5 ${
+          className={`lk-theme-icon h-3.5 w-3.5 shrink-0 ${
             isDark ? 'scale-100 rotate-0' : 'scale-90 rotate-25'
           }`}
           aria-hidden="true"

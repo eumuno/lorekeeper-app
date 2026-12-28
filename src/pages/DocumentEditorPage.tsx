@@ -2080,19 +2080,19 @@ export function DocumentEditorPage() {
             <div
               role="group"
               aria-label={t('editor:modes.groupAriaLabel')}
-              className="inline-flex rounded-xl border border-border bg-paper p-0.5"
+              className="inline-flex items-center rounded-xl border border-border bg-paper p-0.5"
             >
               <button
                 type="button"
                 aria-pressed={effectiveMode === 'RAW'}
                 onClick={() => handleSelectMode('RAW')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   effectiveMode === 'RAW'
                     ? 'bg-accent text-white shadow-xs'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t('editor:modes.raw')}</span>
               </button>
 
@@ -2101,13 +2101,13 @@ export function DocumentEditorPage() {
                   type="button"
                   aria-pressed={effectiveMode === 'SPLIT'}
                   onClick={() => handleSelectMode('SPLIT')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     effectiveMode === 'SPLIT'
                       ? 'bg-accent text-white shadow-xs'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{t('editor:modes.split')}</span>
                 </button>
               )}
@@ -2116,13 +2116,13 @@ export function DocumentEditorPage() {
                 type="button"
                 aria-pressed={effectiveMode === 'PREVIEW'}
                 onClick={() => handleSelectMode('PREVIEW')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   effectiveMode === 'PREVIEW'
                     ? 'bg-accent text-white shadow-xs'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t('editor:modes.preview')}</span>
               </button>
             </div>

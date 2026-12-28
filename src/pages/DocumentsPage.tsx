@@ -706,7 +706,7 @@ export function DocumentsPage() {
                 aria-label={t('documents:view.grid')}
                 title={t('documents:view.grid')}
                 aria-pressed={viewMode === 'grid'}
-                className={`rounded-md p-1.5 transition-colors ${
+                className={`inline-flex items-center justify-center rounded-md p-1.5 transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-surface text-accent shadow-xs'
                     : 'text-ink-muted hover:text-ink'
@@ -720,7 +720,7 @@ export function DocumentsPage() {
                 aria-label={t('documents:view.list')}
                 title={t('documents:view.list')}
                 aria-pressed={viewMode === 'list'}
-                className={`rounded-md p-1.5 transition-colors ${
+                className={`inline-flex items-center justify-center rounded-md p-1.5 transition-colors ${
                   viewMode === 'list'
                     ? 'bg-surface text-accent shadow-xs'
                     : 'text-ink-muted hover:text-ink'
@@ -753,7 +753,7 @@ export function DocumentsPage() {
                   type="button"
                   onClick={() => updateSearchParam('q', null)}
                   aria-label={t('documents:filters.clearSearch')}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink"
+                  className="absolute top-1/2 right-2 inline-flex -translate-y-1/2 items-center justify-center rounded p-0.5 text-ink-muted hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -956,7 +956,7 @@ export function DocumentsPage() {
                               ? t('documents:actions.unfavorite')
                               : t('documents:actions.favorite')
                           }
-                          className="shrink-0 rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-warning"
+                          className="inline-flex shrink-0 items-center justify-center rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-warning"
                         >
                           <Star
                             className={`h-4 w-4 ${
@@ -1055,7 +1055,7 @@ export function DocumentsPage() {
                             onClick={() => void handleRestore(doc)}
                             aria-label={t('documents:actions.restore')}
                             title={t('documents:actions.restore')}
-                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-success-soft hover:text-success"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-success-soft hover:text-success"
                           >
                             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -1064,7 +1064,7 @@ export function DocumentsPage() {
                             onClick={() => setPermanentDeleteDoc(doc)}
                             aria-label={t('documents:actions.deletePermanently')}
                             title={t('documents:actions.deletePermanently')}
-                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -1076,7 +1076,7 @@ export function DocumentsPage() {
                             onClick={() => setRenamingDoc(doc)}
                             aria-label={t('documents:actions.rename')}
                             title={t('documents:actions.rename')}
-                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -1085,7 +1085,7 @@ export function DocumentsPage() {
                             onClick={() => void handleDuplicate(doc)}
                             aria-label={t('documents:actions.duplicate')}
                             title={t('documents:actions.duplicate')}
-                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                           >
                             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -1094,7 +1094,7 @@ export function DocumentsPage() {
                             onClick={() => setMovingDoc(doc)}
                             aria-label={t('documents:actions.moveToFolder')}
                             title={t('documents:actions.moveToFolder')}
-                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                           >
                             <FolderInput
                               className="h-3.5 w-3.5"
@@ -1106,7 +1106,7 @@ export function DocumentsPage() {
                             onClick={() => setTaggingDoc(doc)}
                             aria-label={t('documents:actions.editTags')}
                             title={t('documents:actions.editTags')}
-                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                           >
                             <TagIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -1115,7 +1115,7 @@ export function DocumentsPage() {
                             onClick={() => void handleSoftDelete(doc)}
                             aria-label={t('documents:actions.moveToTrash')}
                             title={t('documents:actions.moveToTrash')}
-                            className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -1159,7 +1159,7 @@ export function DocumentsPage() {
                               ? t('documents:actions.unfavorite')
                               : t('documents:actions.favorite')
                           }
-                          className="mt-0.5 rounded p-1 text-ink-muted hover:text-warning"
+                          className="mt-0.5 inline-flex items-center justify-center rounded p-1 text-ink-muted hover:text-warning"
                         >
                           <Star
                             className={`h-4 w-4 ${
@@ -1254,7 +1254,7 @@ export function DocumentsPage() {
                             onClick={() => setPermanentDeleteDoc(doc)}
                             aria-label={t('documents:actions.deletePermanently')}
                             title={t('documents:actions.deletePermanently')}
-                            className="rounded-lg p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -1266,7 +1266,7 @@ export function DocumentsPage() {
                             onClick={() => setRenamingDoc(doc)}
                             aria-label={t('documents:actions.rename')}
                             title={t('documents:actions.rename')}
-                            className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
                           >
                             <Pencil className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -1275,7 +1275,7 @@ export function DocumentsPage() {
                             onClick={() => void handleDuplicate(doc)}
                             aria-label={t('documents:actions.duplicate')}
                             title={t('documents:actions.duplicate')}
-                            className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
                           >
                             <Copy className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -1284,7 +1284,7 @@ export function DocumentsPage() {
                             onClick={() => setMovingDoc(doc)}
                             aria-label={t('documents:actions.moveToFolder')}
                             title={t('documents:actions.moveToFolder')}
-                            className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
                           >
                             <FolderInput className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -1293,7 +1293,7 @@ export function DocumentsPage() {
                             onClick={() => setTaggingDoc(doc)}
                             aria-label={t('documents:actions.editTags')}
                             title={t('documents:actions.editTags')}
-                            className="rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-surface-muted hover:text-ink"
                           >
                             <TagIcon className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -1302,7 +1302,7 @@ export function DocumentsPage() {
                             onClick={() => void handleSoftDelete(doc)}
                             aria-label={t('documents:actions.moveToTrash')}
                             title={t('documents:actions.moveToTrash')}
-                            className="rounded-lg p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger"
+                            className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-danger-soft hover:text-danger"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>

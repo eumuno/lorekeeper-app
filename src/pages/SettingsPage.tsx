@@ -375,10 +375,11 @@ export function SettingsPage() {
                   : t('settings:accessibility.highContrastOff')}
               </span>
               <span
-                className={`inline-block h-5 w-5 rounded-full transition-transform ${
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full transition-[left,background-color] duration-200 ease-[var(--lk-ease-out)] ${
                   highContrast
-                    ? 'translate-x-6 bg-accent-fg'
-                    : 'translate-x-0.5 bg-ink-muted'
+                    ? 'left-[calc(100%-1.375rem)] bg-accent-fg'
+                    : 'left-0.5 bg-ink-muted'
                 }`}
               />
             </button>

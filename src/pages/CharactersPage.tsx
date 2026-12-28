@@ -330,7 +330,7 @@ export function CharactersPage() {
                 {t('characters:title')}
               </h1>
               <span
-                className={`rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink-muted ${initialLoading ? 'invisible' : ''}`}
+                className={`inline-flex items-center rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink-muted ${initialLoading ? 'invisible' : ''}`}
               >
                 {t('characters:count', { count: filteredCharacters.length })}
               </span>
@@ -369,7 +369,7 @@ export function CharactersPage() {
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label={t('characters:filters.clearSearch')}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-ink-muted hover:text-ink"
+                  className="absolute top-1/2 right-2 inline-flex -translate-y-1/2 items-center justify-center rounded p-0.5 text-ink-muted hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -635,7 +635,7 @@ export function CharactersPage() {
                                 ? t('characters:actions.unfavorite')
                                 : t('characters:actions.favorite')
                             }
-                            className="shrink-0 rounded-md p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-warning"
+                            className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-warning"
                           >
                             <Star
                               className={`h-4 w-4 ${
@@ -735,7 +735,7 @@ export function CharactersPage() {
                         }
                         aria-label={`${t('characters:actions.edit')}: ${displayName}`}
                         title={t('characters:actions.edit')}
-                        className="rounded-md p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                        className="inline-flex items-center justify-center rounded-md p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                       >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -744,7 +744,7 @@ export function CharactersPage() {
                         onClick={() => void handleDuplicate(char)}
                         aria-label={`${t('characters:actions.duplicate')}: ${displayName}`}
                         title={t('characters:actions.duplicate')}
-                        className="rounded-md p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                        className="inline-flex items-center justify-center rounded-md p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                       >
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -753,7 +753,7 @@ export function CharactersPage() {
                         onClick={() => setDeletingTarget(char)}
                         aria-label={`${t('characters:actions.delete')}: ${displayName}`}
                         title={t('characters:actions.delete')}
-                        className="rounded-md p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                        className="inline-flex items-center justify-center rounded-md p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>

@@ -154,16 +154,16 @@ export const EditorToolbar = memo(function EditorToolbar({
             onClick={onToggleScrollSync}
             title={scrollSyncLabel}
             aria-label={scrollSyncLabel}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:h-8 ${
+            className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:h-8 ${
               scrollSyncEnabled
                 ? 'border-accent/40 bg-accent-soft text-ink shadow-2xs hover:bg-accent-soft/80'
                 : 'border-transparent text-ink-muted hover:bg-surface hover:text-ink'
             }`}
           >
             {scrollSyncEnabled ? (
-              <Lock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <Lock className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
             ) : (
-              <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+              <Unlock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
             <span className="hidden xl:inline">{t('toolbar.scrollSyncShort')}</span>
           </button>
