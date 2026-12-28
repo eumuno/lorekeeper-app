@@ -37,6 +37,7 @@ const VALID_ERROR_CODES = new Set<AppErrorCode>([
   'recovery_failed',
   'recovery_setup_failed',
   'rate_limited',
+  'service_unavailable',
   'network_error',
   'session_expired',
   'supabase_not_configured',
@@ -121,6 +122,13 @@ export function mapToErrorCode(
     }
 
     if (
+      errObj.status === 503 ||
+      code === 'service_unavailable'
+    ) {
+      return 'service_unavailable';
+    }
+
+    if (
       msg.includes('failed to fetch') ||
       msg.includes('networkerror') ||
       msg.includes('network request failed') ||
@@ -152,7 +160,7 @@ export function mapToErrorCode(
       ) {
         return 'username_taken';
       }
-      if (msg.includes('invalid_username')) {
+      if (msg.includes('invalid_username') || msg.includes('identity_mismatch')) {
         return 'invalid_username';
       }
       if (
@@ -240,9 +248,12 @@ export function mapToErrorCode(
 
     if (context === 'folder_save') {
       if (code === '23514' || msg.includes('folders_name_not_empty')) {
+        if (msg.includes('folder_cycle_detected') || msg.includes('folders_no_self_parent')) {
+          return 'folder_cycle_detected';
+        }
         return 'folder_name_required';
       }
-      if (msg.includes('folders_no_self_parent')) {
+      if (msg.includes('folder_cycle_detected') || msg.includes('folders_no_self_parent')) {
         return 'folder_cycle_detected';
       }
     }

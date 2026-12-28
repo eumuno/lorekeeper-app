@@ -1,5 +1,6 @@
 // Author: EuMuno (@eumuno)
 
+import { memo } from 'react';
 import {
   Bold,
   Code,
@@ -81,7 +82,10 @@ const TOOLBAR_GROUPS: ToolbarItem[][] = [
   ],
 ];
 
-export function EditorToolbar({ onAction, disabled = false }: EditorToolbarProps) {
+export const EditorToolbar = memo(function EditorToolbar({
+  onAction,
+  disabled = false,
+}: EditorToolbarProps) {
   const { t } = useTranslation('editor');
 
   return (
@@ -123,4 +127,4 @@ export function EditorToolbar({ onAction, disabled = false }: EditorToolbarProps
       ))}
     </div>
   );
-}
+});

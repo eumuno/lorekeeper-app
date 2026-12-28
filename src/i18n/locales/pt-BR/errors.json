@@ -12,6 +12,7 @@
   "recovery_failed": "Não consegui confirmar os dados de recuperação. Confira seu nome de usuário e o código e tente de novo.",
   "recovery_setup_failed": "Sua conta foi criada, mas não foi possível salvar o código de recuperação. Tente novamente.",
   "rate_limited": "Foram muitas tentativas seguidas. Espere um pouco e tente de novo.",
+  "service_unavailable": "Este serviço está temporariamente indisponível. Tente novamente em instantes.",
   "network_error": "Não consegui conectar. Confira sua internet e tente de novo.",
   "session_expired": "Sua sessão expirou. Entre de novo pra continuar.",
   "supabase_not_configured": "As variáveis de ambiente do Supabase não estão configuradas.",

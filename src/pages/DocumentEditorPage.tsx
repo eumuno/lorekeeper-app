@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -111,8 +111,15 @@ interface DocumentPrintSnapshot {
 
 const AUTOSAVE_DEBOUNCE_MS = 1000;
 const LOCAL_DRAFT_DEBOUNCE_MS = 450;
+const STATS_DEBOUNCE_MS = 250;
 const AUTO_SNAPSHOT_INTERVAL_MS = 5 * 60 * 1000;
 const PRINT_CLEANUP_FALLBACK_MS = 30_000;
+
+function getPreviewDebounceMs(docLength: number): number {
+  if (docLength >= 60_000) return 380;
+  if (docLength >= 15_000) return 220;
+  return 110;
+}
 
 function waitForFrames(count: number): Promise<void> {
   return new Promise((resolve) => {
@@ -146,7 +153,9 @@ export function DocumentEditorPage() {
   const [notFound, setNotFound] = useState(false);
 
   const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [previewContent, setPreviewContent] = useState('');
+  const [editorStats, setEditorStats] = useState({ words: 0, chars: 0 });
+  const [isDirty, setIsDirty] = useState(false);
   const [folderId, setFolderId] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -177,6 +186,8 @@ export function DocumentEditorPage() {
     useState<DocumentPrintSnapshot | null>(null);
 
   const editorRef = useRef<MarkdownCodeEditorHandle | null>(null);
+  const contentRef = useRef('');
+  const isDirtyRef = useRef(false);
   const saveSeqRef = useRef(0);
   const inFlightSaveRef = useRef<Promise<DocumentSaveResult> | null>(null);
   const queuedSaveRef = useRef<DocumentSaveOptions | null>(null);
@@ -185,13 +196,25 @@ export function DocumentEditorPage() {
   );
   const autosaveTimerRef = useRef<number | null>(null);
   const localDraftTimerRef = useRef<number | null>(null);
+  const previewTimerRef = useRef<number | null>(null);
+  const statsTimerRef = useRef<number | null>(null);
   const lastSnapshotAtRef = useRef<number>(0);
 
-  const latestValuesRef = useRef({ title, content, folderId });
-  latestValuesRef.current = { title, content, folderId };
+  const latestValuesRef = useRef({ title, content: contentRef.current, folderId });
+  latestValuesRef.current.title = title;
+  latestValuesRef.current.folderId = folderId;
 
   const docRef = useRef(doc);
   docRef.current = doc;
+
+  const saveStateRef = useRef(saveState);
+  saveStateRef.current = saveState;
+
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+
+  const operationLockedRef = useRef(operationLocked);
+  operationLockedRef.current = operationLocked;
 
   const isOnlineRef = useRef(isOnline);
   isOnlineRef.current = isOnline;
@@ -215,6 +238,79 @@ export function DocumentEditorPage() {
       localDraftTimerRef.current = null;
     }
   }, []);
+
+  const clearPreviewTimer = useCallback(() => {
+    if (previewTimerRef.current !== null) {
+      window.clearTimeout(previewTimerRef.current);
+      previewTimerRef.current = null;
+    }
+  }, []);
+
+  const clearStatsTimer = useCallback(() => {
+    if (statsTimerRef.current !== null) {
+      window.clearTimeout(statsTimerRef.current);
+      statsTimerRef.current = null;
+    }
+  }, []);
+
+  const getLatestContent = useCallback((): string => {
+    const value = editorRef.current
+      ? editorRef.current.getValue()
+      : contentRef.current;
+    contentRef.current = value;
+    latestValuesRef.current.content = value;
+    return value;
+  }, []);
+
+  const syncDirtyState = useCallback((nextDirty: boolean) => {
+    if (isDirtyRef.current !== nextDirty) {
+      isDirtyRef.current = nextDirty;
+      setIsDirty(nextDirty);
+    }
+  }, []);
+
+  const recomputeDirty = useCallback(
+    (
+      overrideTitle?: string,
+      overrideFolderId?: string | null,
+      overrideContent?: string
+    ): boolean => {
+      const currentDoc = docRef.current;
+      if (!currentDoc) {
+        syncDirtyState(false);
+        return false;
+      }
+      const nextTitle = overrideTitle ?? latestValuesRef.current.title;
+      const nextFolderId =
+        overrideFolderId !== undefined
+          ? overrideFolderId
+          : latestValuesRef.current.folderId;
+      const nextContent = overrideContent ?? getLatestContent();
+      const dirty =
+        nextTitle !== currentDoc.title ||
+        nextContent !== currentDoc.content ||
+        nextFolderId !== currentDoc.folder_id;
+      syncDirtyState(dirty);
+      return dirty;
+    },
+    [getLatestContent, syncDirtyState]
+  );
+
+  const applyExternalContent = useCallback(
+    (nextContent: string) => {
+      clearPreviewTimer();
+      clearStatsTimer();
+      contentRef.current = nextContent;
+      latestValuesRef.current.content = nextContent;
+      editorRef.current?.setValue(nextContent);
+      setPreviewContent(nextContent);
+      setEditorStats({
+        words: countWords(nextContent),
+        chars: nextContent.length,
+      });
+    },
+    [clearPreviewTimer, clearStatsTimer]
+  );
 
   // Watch desktop breakpoint cleanly
   useEffect(() => {
@@ -263,9 +359,17 @@ export function DocumentEditorPage() {
   const effectiveMode: EditorViewMode =
     !isDesktop && preferredMode === 'SPLIT' ? 'RAW' : preferredMode;
 
+  const effectiveModeRef = useRef(effectiveMode);
+  effectiveModeRef.current = effectiveMode;
+
   // Ensure CodeMirror remeasures scroll geometry after becoming visible from PREVIEW,
-  // and close the search panel whenever switching to PREVIEW
+  // sync preview immediately when entering PREVIEW/SPLIT, and close search panel in PREVIEW
   useEffect(() => {
+    if (effectiveMode !== 'RAW') {
+      clearPreviewTimer();
+      const latest = getLatestContent();
+      setPreviewContent(latest);
+    }
     if (effectiveMode === 'PREVIEW') {
       editorRef.current?.closeSearch();
       return;
@@ -274,7 +378,7 @@ export function DocumentEditorPage() {
       editorRef.current?.requestMeasure();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [effectiveMode]);
+  }, [effectiveMode, clearPreviewTimer, getLatestContent]);
 
   // Automatically close CodeMirror search panel whenever any modal/dialog opens
   const hasOpenModal =
@@ -313,6 +417,8 @@ export function DocumentEditorPage() {
     editorRef.current?.closeSearch();
     clearAutosaveTimer();
     clearLocalDraftTimer();
+    clearPreviewTimer();
+    clearStatsTimer();
     saveSeqRef.current += 1;
     queuedSaveRef.current = null;
     const staleResolvers = queuedResolversRef.current;
@@ -325,14 +431,21 @@ export function DocumentEditorPage() {
     setLoading(true);
     setNotFound(false);
     setRecoverableDraft(null);
+    syncDirtyState(false);
 
     void getDocumentById(userId, id)
       .then((loaded) => {
         if (!active) return;
         setDoc(loaded);
         setTitle(loaded.title);
-        setContent(loaded.content);
         setFolderId(loaded.folder_id);
+        latestValuesRef.current = {
+          title: loaded.title,
+          content: loaded.content,
+          folderId: loaded.folder_id,
+        };
+        applyExternalContent(loaded.content);
+        syncDirtyState(false);
         setSaveState('saved');
         lastSnapshotAtRef.current = Date.now();
 
@@ -369,16 +482,16 @@ export function DocumentEditorPage() {
     return () => {
       active = false;
     };
-  }, [userId, id, clearAutosaveTimer, clearLocalDraftTimer]);
-
-  const isDirty = useMemo(() => {
-    if (!doc) return false;
-    return (
-      title !== doc.title ||
-      content !== doc.content ||
-      folderId !== doc.folder_id
-    );
-  }, [doc, title, content, folderId]);
+  }, [
+    userId,
+    id,
+    clearAutosaveTimer,
+    clearLocalDraftTimer,
+    clearPreviewTimer,
+    clearStatsTimer,
+    applyExternalContent,
+    syncDirtyState,
+  ]);
 
   const isTrashed = Boolean(doc?.deleted_at);
 
@@ -386,44 +499,36 @@ export function DocumentEditorPage() {
   const flushLocalDraft = useCallback(() => {
     const currentDoc = docRef.current;
     if (!userId || !currentDoc || currentDoc.deleted_at) return;
+    const latestContent = getLatestContent();
     const latest = latestValuesRef.current;
     const dirty =
       latest.title !== currentDoc.title ||
-      latest.content !== currentDoc.content ||
+      latestContent !== currentDoc.content ||
       latest.folderId !== currentDoc.folder_id;
     if (!dirty) return;
 
     saveLocalDraft(userId, {
       documentId: currentDoc.id,
       title: latest.title,
-      content: latest.content,
+      content: latestContent,
       folderId: latest.folderId,
     });
-  }, [userId]);
+  }, [userId, getLatestContent]);
 
   const flushLocalDraftRef = useRef(flushLocalDraft);
   flushLocalDraftRef.current = flushLocalDraft;
 
-  useEffect(() => {
-    if (!userId || !doc || isTrashed || loading || !isDirty) return;
+  const scheduleLocalDraft = useCallback(() => {
+    const currentDoc = docRef.current;
+    if (!userId || !currentDoc || currentDoc.deleted_at || loadingRef.current) {
+      return;
+    }
     clearLocalDraftTimer();
     localDraftTimerRef.current = window.setTimeout(() => {
       localDraftTimerRef.current = null;
-      flushLocalDraft();
+      flushLocalDraftRef.current();
     }, LOCAL_DRAFT_DEBOUNCE_MS);
-    return clearLocalDraftTimer;
-  }, [
-    userId,
-    doc,
-    isTrashed,
-    loading,
-    isDirty,
-    title,
-    content,
-    folderId,
-    clearLocalDraftTimer,
-    flushLocalDraft,
-  ]);
+  }, [userId, clearLocalDraftTimer]);
 
   useEffect(() => {
     function handleVisibilityChange() {
@@ -445,10 +550,18 @@ export function DocumentEditorPage() {
 
   useEffect(() => {
     return () => {
+      clearAutosaveTimer();
       clearLocalDraftTimer();
+      clearPreviewTimer();
+      clearStatsTimer();
       flushLocalDraftRef.current();
     };
-  }, [clearLocalDraftTimer]);
+  }, [
+    clearAutosaveTimer,
+    clearLocalDraftTimer,
+    clearPreviewTimer,
+    clearStatsTimer,
+  ]);
 
   // Serialized save queue: only one write in flight at a time, always using latest refs
   const performSaveRef = useRef<
@@ -482,7 +595,7 @@ export function DocumentEditorPage() {
 
       const payload = {
         title: latestValuesRef.current.title,
-        content: latestValuesRef.current.content,
+        content: getLatestContent(),
         folder_id: latestValuesRef.current.folderId,
       };
 
@@ -492,6 +605,7 @@ export function DocumentEditorPage() {
         payload.folder_id !== currentDoc.folder_id;
 
       if (!hasChanges && !options.forceSnapshot) {
+        syncDirtyState(false);
         setSaveState('saved');
         return { ok: true };
       }
@@ -513,16 +627,19 @@ export function DocumentEditorPage() {
           setDoc((prev) => (prev ? { ...prev, ...updated } : null));
 
           // Only mark fully saved if user has not typed newer edits while in flight
+          const latestContentNow = getLatestContent();
           const latest = latestValuesRef.current;
           const stillMatches =
             latest.title === payload.title &&
-            latest.content === payload.content &&
+            latestContentNow === payload.content &&
             latest.folderId === payload.folder_id;
 
           if (stillMatches) {
+            syncDirtyState(false);
             setSaveState('saved');
             clearLocalDraft(userId, currentDoc.id);
           } else {
+            syncDirtyState(true);
             setSaveState('unsaved');
             if (!queuedSaveRef.current && isOnlineRef.current) {
               queuedSaveRef.current = { manual: false };
@@ -590,10 +707,36 @@ export function DocumentEditorPage() {
       inFlightSaveRef.current = run;
       return run;
     },
-    [userId, bumpDataVersion, clearAutosaveTimer]
+    [userId, bumpDataVersion, clearAutosaveTimer, getLatestContent, syncDirtyState]
   );
 
   performSaveRef.current = performSave;
+
+  const scheduleAutosave = useCallback(() => {
+    const currentDoc = docRef.current;
+    if (
+      !currentDoc ||
+      currentDoc.deleted_at ||
+      loadingRef.current ||
+      operationLockedRef.current
+    ) {
+      return;
+    }
+
+    if (saveStateRef.current !== 'saving' && saveStateRef.current !== 'unsaved') {
+      setSaveState('unsaved');
+    }
+
+    if (!isOnlineRef.current) {
+      return;
+    }
+
+    clearAutosaveTimer();
+    autosaveTimerRef.current = window.setTimeout(() => {
+      autosaveTimerRef.current = null;
+      void performSaveRef.current({ manual: false });
+    }, AUTOSAVE_DEBOUNCE_MS);
+  }, [clearAutosaveTimer]);
 
   const waitForPendingSaves = useCallback(async () => {
     clearAutosaveTimer();
@@ -602,46 +745,61 @@ export function DocumentEditorPage() {
     }
   }, [clearAutosaveTimer]);
 
-  // Debounced autosave (~1s after typing stops)
+  // Resume autosave automatically when connection comes back online with unsaved edits
   useEffect(() => {
-    if (!doc || isTrashed || loading || operationLocked) return;
+    if (!isOnline || !isDirtyRef.current) return;
+    scheduleAutosave();
+  }, [isOnline, scheduleAutosave]);
 
-    if (!isDirty) {
-      if (saveState === 'unsaved') {
-        setSaveState('saved');
+  // Hot path for CodeMirror keystrokes: zero synchronous React state updates after first edit
+  const handleEditorDocChange = useCallback(
+    ({ length }: { length: number }) => {
+      const currentDoc = docRef.current;
+      if (
+        !currentDoc ||
+        currentDoc.deleted_at ||
+        loadingRef.current ||
+        operationLockedRef.current
+      ) {
+        return;
       }
-      return;
-    }
 
-    if (saveState !== 'saving') {
-      setSaveState('unsaved');
-    }
+      syncDirtyState(true);
+      scheduleLocalDraft();
+      scheduleAutosave();
 
-    if (!isOnline) {
-      return;
-    }
+      clearStatsTimer();
+      statsTimerRef.current = window.setTimeout(() => {
+        statsTimerRef.current = null;
+        const text = getLatestContent();
+        setEditorStats({ words: countWords(text), chars: text.length });
+        const stillDirty = recomputeDirty(undefined, undefined, text);
+        if (!stillDirty && saveStateRef.current === 'unsaved') {
+          setSaveState('saved');
+        }
+      }, STATS_DEBOUNCE_MS);
 
-    clearAutosaveTimer();
-
-    autosaveTimerRef.current = window.setTimeout(() => {
-      autosaveTimerRef.current = null;
-      void performSaveRef.current({ manual: false });
-    }, AUTOSAVE_DEBOUNCE_MS);
-
-    return clearAutosaveTimer;
-    // Intentionally excludes saveState so saving transitions don't re-trigger debounce
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    title,
-    content,
-    folderId,
-    isDirty,
-    isTrashed,
-    loading,
-    operationLocked,
-    isOnline,
-    clearAutosaveTimer,
-  ]);
+      if (effectiveModeRef.current === 'SPLIT') {
+        clearPreviewTimer();
+        previewTimerRef.current = window.setTimeout(() => {
+          previewTimerRef.current = null;
+          const text = getLatestContent();
+          startTransition(() => {
+            setPreviewContent(text);
+          });
+        }, getPreviewDebounceMs(length));
+      }
+    },
+    [
+      syncDirtyState,
+      scheduleLocalDraft,
+      scheduleAutosave,
+      clearStatsTimer,
+      clearPreviewTimer,
+      getLatestContent,
+      recomputeDirty,
+    ]
+  );
 
   // Warn browser before closing tab with unsaved changes (and flush local draft)
   useEffect(() => {
@@ -681,18 +839,68 @@ export function DocumentEditorPage() {
   const handleToggleTask = useCallback(
     (lineIndex: number, nextChecked: boolean) => {
       if (isTrashed) return;
-      setContent((prev) => toggleMarkdownTaskAtLine(prev, lineIndex, nextChecked));
+      const currentText = getLatestContent();
+      const nextText = toggleMarkdownTaskAtLine(
+        currentText,
+        lineIndex,
+        nextChecked
+      );
+      if (nextText === currentText) return;
+
+      const nextLines = nextText.split(/\r?\n/);
+      if (lineIndex >= 0 && lineIndex < nextLines.length) {
+        editorRef.current?.replaceLine(lineIndex, nextLines[lineIndex]);
+      } else {
+        editorRef.current?.setValue(nextText);
+      }
+
+      contentRef.current = nextText;
+      latestValuesRef.current.content = nextText;
+      clearPreviewTimer();
+      clearStatsTimer();
+      setPreviewContent(nextText);
+      setEditorStats({ words: countWords(nextText), chars: nextText.length });
+
+      const stillDirty = recomputeDirty(undefined, undefined, nextText);
+      if (stillDirty) {
+        scheduleLocalDraft();
+        scheduleAutosave();
+      } else if (saveStateRef.current === 'unsaved') {
+        setSaveState('saved');
+      }
     },
-    [isTrashed]
+    [
+      isTrashed,
+      getLatestContent,
+      clearPreviewTimer,
+      clearStatsTimer,
+      recomputeDirty,
+      scheduleLocalDraft,
+      scheduleAutosave,
+    ]
   );
 
   function handleRestoreLocalDraft() {
     if (!recoverableDraft) return;
     setTitle(recoverableDraft.title);
-    setContent(recoverableDraft.content);
     setFolderId(recoverableDraft.folderId);
+    latestValuesRef.current = {
+      title: recoverableDraft.title,
+      content: recoverableDraft.content,
+      folderId: recoverableDraft.folderId,
+    };
+    applyExternalContent(recoverableDraft.content);
     setRecoverableDraft(null);
-    setSaveState('unsaved');
+    const dirty = recomputeDirty(
+      recoverableDraft.title,
+      recoverableDraft.folderId,
+      recoverableDraft.content
+    );
+    if (dirty) {
+      setSaveState('unsaved');
+      scheduleLocalDraft();
+      scheduleAutosave();
+    }
     showToast(t('editor:draft.restoredToast'));
   }
 
@@ -714,13 +922,14 @@ export function DocumentEditorPage() {
       const activeDoc = docRef.current;
       if (!activeDoc || activeDoc.deleted_at) return false;
 
+      const beforeContent = getLatestContent();
       const before = latestValuesRef.current;
       try {
         await saveDocumentVersionSnapshot(
           userId,
           activeDoc.id,
           before.title,
-          before.content
+          beforeContent
         );
       } catch {
         showToast(t('editor:versions.restoreSnapshotError'), 'error');
@@ -733,7 +942,7 @@ export function DocumentEditorPage() {
         folderId: before.folderId,
       };
       setTitle(version.title);
-      setContent(version.content);
+      applyExternalContent(version.content);
 
       const saveResult = await performSave({
         manual: false,
@@ -790,13 +999,14 @@ export function DocumentEditorPage() {
       const activeDoc = docRef.current;
       if (!activeDoc || activeDoc.deleted_at) return false;
 
+      const beforeContent = getLatestContent();
       const before = latestValuesRef.current;
       try {
         await saveDocumentVersionSnapshot(
           userId,
           activeDoc.id,
           before.title,
-          before.content
+          beforeContent
         );
       } catch {
         showToast(t('export:import.replaceSnapshotError'), 'error');
@@ -809,7 +1019,7 @@ export function DocumentEditorPage() {
         folderId: before.folderId,
       };
       setTitle(payload.title);
-      setContent(payload.content);
+      applyExternalContent(payload.content);
 
       const saveResult = await performSave({
         manual: false,
@@ -835,7 +1045,7 @@ export function DocumentEditorPage() {
     try {
       exportDocumentAsMarkdown(
         title,
-        content,
+        getLatestContent(),
         t('export:markdown.defaultFilename')
       );
       showToast(t('export:markdown.exportedToast'));
@@ -847,6 +1057,7 @@ export function DocumentEditorPage() {
   function handleExportPdf() {
     const activeDoc = docRef.current;
     if (!activeDoc) return;
+    const latestContent = getLatestContent();
     const latest = latestValuesRef.current;
     const currentTagNames = activeDoc.tag_ids
       .map((tagId) => tagMap.get(tagId)?.name)
@@ -854,7 +1065,7 @@ export function DocumentEditorPage() {
 
     setPrintSnapshot({
       title: latest.title.trim() || t('documents:untitled'),
-      html: renderSafeMarkdown(latest.content),
+      html: renderSafeMarkdown(latestContent),
       tagNames: currentTagNames,
       exportedAt: new Date().toISOString(),
     });
@@ -918,7 +1129,7 @@ export function DocumentEditorPage() {
       const baseTitle = title.trim() || t('documents:untitled');
       const created = await duplicateDocument(
         user.id,
-        { ...doc, title, content, folder_id: folderId },
+        { ...doc, title, content: getLatestContent(), folder_id: folderId },
         baseTitle,
         {
           firstCopy: (base) => t('documents:copyTitle', { title: base }),
@@ -1052,9 +1263,41 @@ export function DocumentEditorPage() {
   const docTags = doc.tag_ids
     .map((tagId) => tagMap.get(tagId))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
-  const words = countWords(content);
-  const chars = content.length;
+  const { words, chars } = editorStats;
   const displayTitle = title.trim() || t('documents:untitled');
+
+  function handleTitleChange(nextTitle: string) {
+    setTitle(nextTitle);
+    latestValuesRef.current.title = nextTitle;
+    const dirty = recomputeDirty(nextTitle, undefined, undefined);
+    if (dirty) {
+      scheduleLocalDraft();
+      scheduleAutosave();
+    } else if (saveStateRef.current === 'unsaved') {
+      setSaveState('saved');
+    }
+  }
+
+  function handleFolderChange(nextFolderId: string | null) {
+    if (nextFolderId === folderId) return;
+    setFolderId(nextFolderId);
+    latestValuesRef.current.folderId = nextFolderId;
+    const dirty = recomputeDirty(undefined, nextFolderId, undefined);
+    if (dirty) {
+      scheduleLocalDraft();
+      scheduleAutosave();
+    } else if (saveStateRef.current === 'unsaved') {
+      setSaveState('saved');
+    }
+    const destinationName = nextFolderId
+      ? folders.find((item) => item.id === nextFolderId)?.name
+      : null;
+    showToast(
+      destinationName
+        ? t('documents:toasts.movedToFolder', { destination: destinationName })
+        : t('documents:toasts.movedToRoot')
+    );
+  }
 
   return (
     <AppPage fullBleed>
@@ -1286,7 +1529,11 @@ export function DocumentEditorPage() {
             disabled={isTrashed || operationLocked}
             maxLength={DOCUMENT_TITLE_MAX_LENGTH}
             value={title}
-            onChange={(event) => setTitle(limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH))}
+            onChange={(event) =>
+              handleTitleChange(
+                limitLabelInput(event.target.value, title, DOCUMENT_TITLE_MAX_LENGTH)
+              )
+            }
             placeholder={t('documents:editor.titlePlaceholder')}
             aria-label={t('documents:editor.titleAriaLabel')}
             className="w-full shrink-0 rounded-lg border-none bg-transparent px-1.5 -mx-1.5 font-serif text-lg font-semibold tracking-tight text-ink placeholder:text-ink-muted/50 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-70 sm:text-2xl"
@@ -1308,7 +1555,7 @@ export function DocumentEditorPage() {
                   id="doc-folder-select"
                   disabled={isTrashed}
                   value={folderId ?? ''}
-                  onChange={(event) => setFolderId(event.target.value || null)}
+                  onChange={(event) => handleFolderChange(event.target.value || null)}
                   className="rounded-lg border border-border bg-paper px-2.5 py-1 text-xs font-medium text-ink focus:border-accent focus:outline-none disabled:opacity-60"
                 >
                   <option value="">{t('documents:filters.rootFolder')}</option>
@@ -1442,8 +1689,8 @@ export function DocumentEditorPage() {
             >
               <MarkdownCodeEditor
                 ref={editorRef}
-                value={content}
-                onChange={setContent}
+                initialValue={contentRef.current}
+                onDocChange={handleEditorDocChange}
                 onManualSave={handleManualSave}
                 readOnly={isTrashed || operationLocked}
                 className="h-full min-h-0"
@@ -1453,7 +1700,7 @@ export function DocumentEditorPage() {
             {effectiveMode !== 'RAW' && (
               <div className="h-full min-h-0 min-w-0 overflow-y-auto rounded-lg border border-border/80 bg-paper/45 p-3.5 sm:rounded-xl sm:p-6">
                 <MarkdownPreview
-                  content={content}
+                  content={previewContent}
                   onToggleTask={isTrashed ? undefined : handleToggleTask}
                 />
               </div>
@@ -1525,7 +1772,7 @@ export function DocumentEditorPage() {
         open={historyModalOpen}
         documentId={doc.id}
         currentTitle={title}
-        currentContent={content}
+        currentContent={historyModalOpen ? getLatestContent() : ''}
         readOnly={isTrashed}
         onClose={() => setHistoryModalOpen(false)}
         onRestoreVersion={handleRestoreVersion}

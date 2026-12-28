@@ -5,6 +5,7 @@ import { AuthServiceError } from '../types/auth';
 import type { DocumentRecord, DocumentWithTags } from '../types/library';
 import { mapToErrorCode } from '../utils/errorMapper';
 import { DOCUMENT_TITLE_MAX_LENGTH, shortenGeneratedLabel } from '../utils/textLimits';
+import { setDocumentTags } from './tagService';
 
 function requireSupabase() {
   if (!supabase) {
@@ -93,17 +94,7 @@ export async function createDocument(
   const tagIds = Array.from(new Set(input.tagIds ?? []));
 
   if (tagIds.length > 0) {
-    const { error: tagError } = await client.from('document_tags').insert(
-      tagIds.map((tagId) => ({
-        user_id: userId,
-        document_id: created.id,
-        tag_id: tagId,
-      }))
-    );
-
-    if (tagError) {
-      throw new AuthServiceError(mapToErrorCode(tagError, 'tag_save'));
-    }
+    await setDocumentTags(userId, created.id, tagIds);
   }
 
   return {

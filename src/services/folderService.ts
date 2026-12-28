@@ -118,46 +118,80 @@ export async function moveFolder(
   return data as Folder;
 }
 
+export interface FolderDeleteImpact {
+  subfolders: number;
+  documents: number;
+  characters: number;
+}
+
 /**
- * Deletes a folder safely:
+ * Counts direct subfolders, active documents, and active character sheets
+ * currently inside a folder so the confirmation dialog can show exact impact.
+ */
+export async function getFolderDeleteImpact(
+  userId: string,
+  folderId: string
+): Promise<FolderDeleteImpact> {
+  const client = requireSupabase();
+
+  const [subfoldersRes, documentsRes, charactersRes] = await Promise.all([
+    client
+      .from('folders')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('parent_id', folderId)
+      .is('deleted_at', null),
+    client
+      .from('documents')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('folder_id', folderId)
+      .is('deleted_at', null),
+    client
+      .from('characters')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('folder_id', folderId)
+      .is('deleted_at', null),
+  ]);
+
+  if (subfoldersRes.error) {
+    throw new AuthServiceError(mapToErrorCode(subfoldersRes.error, 'general'));
+  }
+  if (documentsRes.error) {
+    throw new AuthServiceError(mapToErrorCode(documentsRes.error, 'general'));
+  }
+  if (charactersRes.error) {
+    throw new AuthServiceError(mapToErrorCode(charactersRes.error, 'general'));
+  }
+
+  return {
+    subfolders: subfoldersRes.count ?? 0,
+    documents: documentsRes.count ?? 0,
+    characters: charactersRes.count ?? 0,
+  };
+}
+
+/**
+ * Deletes a folder atomically inside a single database transaction:
  * 1. Promotes direct child folders to the deleted folder's parent.
- * 2. Moves documents inside this folder to root (folder_id = null).
+ * 2. Unlinks documents and character sheets in this folder (sets folder_id = null).
  * 3. Permanently removes the folder row.
  */
 export async function deleteFolder(
-  userId: string,
+  _userId: string,
   folder: Folder
 ): Promise<void> {
   const client = requireSupabase();
 
-  const { error: reparentError } = await client
-    .from('folders')
-    .update({ parent_id: folder.parent_id })
-    .eq('user_id', userId)
-    .eq('parent_id', folder.id);
+  const { data, error } = await client.rpc('delete_folder_atomic', {
+    p_folder_id: folder.id,
+  });
 
-  if (reparentError) {
-    throw new AuthServiceError(mapToErrorCode(reparentError, 'folder_delete'));
-  }
-
-  const { error: unlinkDocsError } = await client
-    .from('documents')
-    .update({ folder_id: null })
-    .eq('user_id', userId)
-    .eq('folder_id', folder.id);
-
-  if (unlinkDocsError) {
-    throw new AuthServiceError(mapToErrorCode(unlinkDocsError, 'folder_delete'));
-  }
-
-  const { error: deleteError } = await client
-    .from('folders')
-    .delete()
-    .eq('id', folder.id)
-    .eq('user_id', userId);
-
-  if (deleteError) {
-    throw new AuthServiceError(mapToErrorCode(deleteError, 'folder_delete'));
+  if (error || data !== true) {
+    throw new AuthServiceError(
+      mapToErrorCode(error ?? { code: 'folder_delete_failed' }, 'folder_delete')
+    );
   }
 }
 

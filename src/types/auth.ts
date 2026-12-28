@@ -24,6 +24,7 @@ export type AppErrorCode =
   | 'recovery_failed'
   | 'recovery_setup_failed'
   | 'rate_limited'
+  | 'service_unavailable'
   | 'network_error'
   | 'session_expired'
   | 'supabase_not_configured'

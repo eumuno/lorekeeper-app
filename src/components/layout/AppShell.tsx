@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Outlet,
   useLocation,
@@ -23,9 +23,15 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
 import { useToast } from '../../contexts/ToastContext';
+import { getActiveLanguage } from '../../i18n';
 import { createDocument } from '../../services/documentService';
+import {
+  getFolderDeleteImpact,
+  type FolderDeleteImpact,
+} from '../../services/folderService';
 import type { Folder } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
+import { formatNumber } from '../../utils/formatters';
 import {
   clearAllUserLocalDrafts,
   countUserLocalDrafts,
@@ -99,9 +105,84 @@ export function AppShell() {
     target: Folder | null;
   }>({ open: false, mode: 'create', parentId: null, target: null });
   const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
+  const [deletingFolderImpact, setDeletingFolderImpact] =
+    useState<FolderDeleteImpact | null>(null);
   const [deletingFolderBusy, setDeletingFolderBusy] = useState(false);
   const [tagManagerOpen, setTagManagerOpen] = useState(false);
   const [characterModalOpen, setCharacterModalOpen] = useState(false);
+
+  const activeLanguage = getActiveLanguage();
+
+  useEffect(() => {
+    if (!deletingFolder || !user?.id) {
+      setDeletingFolderImpact(null);
+      return;
+    }
+
+    let active = true;
+    setDeletingFolderImpact(null);
+
+    void getFolderDeleteImpact(user.id, deletingFolder.id)
+      .then((impact) => {
+        if (active) setDeletingFolderImpact(impact);
+      })
+      .catch(() => {
+        if (active) setDeletingFolderImpact(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [deletingFolder, user?.id]);
+
+  const deleteFolderDescription = useMemo(() => {
+    if (!deletingFolderImpact) {
+      return t('documents:folders.deleteDescription');
+    }
+
+    const { subfolders, documents, characters } = deletingFolderImpact;
+    if (subfolders === 0 && documents === 0 && characters === 0) {
+      return t('documents:folders.deleteEmptyDescription');
+    }
+
+    const parts: string[] = [];
+    if (subfolders > 0) {
+      parts.push(
+        t('documents:folders.impactSubfolder', {
+          count: subfolders,
+          formattedCount: formatNumber(subfolders, activeLanguage),
+        })
+      );
+    }
+    if (documents > 0) {
+      parts.push(
+        t('documents:folders.impactDocument', {
+          count: documents,
+          formattedCount: formatNumber(documents, activeLanguage),
+        })
+      );
+    }
+    if (characters > 0) {
+      parts.push(
+        t('documents:folders.impactCharacter', {
+          count: characters,
+          formattedCount: formatNumber(characters, activeLanguage),
+        })
+      );
+    }
+
+    const formattedItems =
+      typeof Intl !== 'undefined' && typeof Intl.ListFormat === 'function'
+        ? new Intl.ListFormat(activeLanguage, {
+            style: 'long',
+            type: 'conjunction',
+          }).format(parts)
+        : parts.join(', ');
+
+    return t('documents:folders.deleteImpactDescription', {
+      items: formattedItems,
+    });
+  }, [deletingFolderImpact, activeLanguage, t]);
 
   function toggleSidebarCollapse() {
     if (isDocumentEditor) {
@@ -476,7 +557,7 @@ export function AppShell() {
         title={t('documents:folders.deleteTitle', {
           name: deletingFolder?.name ?? '',
         })}
-        description={t('documents:folders.deleteDescription')}
+        description={deleteFolderDescription}
         confirmLabel={t('documents:folders.deleteConfirm')}
         destructive
         busy={deletingFolderBusy}

@@ -1491,9 +1491,23 @@ export function CharacterDetailPage() {
                   <select
                     id="char-folder-select"
                     value={draft.folder_id ?? ''}
-                    onChange={(event) =>
-                      updateField('folder_id', event.target.value || null)
-                    }
+                    onChange={(event) => {
+                      const nextFolderId = event.target.value || null;
+                      if (nextFolderId === draft.folder_id) return;
+                      updateField('folder_id', nextFolderId);
+                      if (!isNewMode) {
+                        const destinationName = nextFolderId
+                          ? folderMap.get(nextFolderId)?.name
+                          : null;
+                        showToast(
+                          destinationName
+                            ? t('characters:toasts.movedToFolder', {
+                                destination: destinationName,
+                              })
+                            : t('characters:toasts.movedToRoot')
+                        );
+                      }
+                    }}
                     className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                   >
                     <option value="">{t('characters:fields.noFolder')}</option>

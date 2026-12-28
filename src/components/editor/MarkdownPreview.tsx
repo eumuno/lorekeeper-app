@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLanguage } from '../../i18n';
 import { renderSafeMarkdown } from '../../utils/markdownRenderer';
@@ -16,7 +16,7 @@ interface MarkdownPreviewProps {
   onToggleTask?: (lineIndex: number, checked: boolean) => void;
 }
 
-export function MarkdownPreview({
+export const MarkdownPreview = memo(function MarkdownPreview({
   content,
   className = '',
   emptyText,
@@ -26,16 +26,17 @@ export function MarkdownPreview({
   const activeLanguage = getActiveLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onToggleTaskRef = useRef(onToggleTask);
+  const deferredContent = useDeferredValue(content);
 
   useEffect(() => {
     onToggleTaskRef.current = onToggleTask;
   }, [onToggleTask]);
 
-  const hasContent = Boolean(content.trim());
+  const hasContent = Boolean(deferredContent.trim());
   const isInteractive = Boolean(onToggleTask);
   const sanitizedHtml = useMemo(
-    () => renderSafeMarkdown(content, { interactiveTasks: isInteractive }),
-    [content, isInteractive]
+    () => renderSafeMarkdown(deferredContent, { interactiveTasks: isInteractive }),
+    [deferredContent, isInteractive]
   );
 
   // Use a native DOM `change` listener because React's synthetic `onChange` on a
@@ -97,4 +98,4 @@ export function MarkdownPreview({
       dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
     />
   );
-}
+});

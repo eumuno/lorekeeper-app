@@ -398,7 +398,12 @@ export function DocumentsPage() {
       )
     );
     bumpFromSelf();
-    showToast(t('documents:toasts.moved'));
+    const destinationName = folderId ? folderMap.get(folderId)?.name : null;
+    showToast(
+      destinationName
+        ? t('documents:toasts.movedToFolder', { destination: destinationName })
+        : t('documents:toasts.movedToRoot')
+    );
   }
 
   async function handleSaveTags(documentId: string, nextTagIds: string[]) {
