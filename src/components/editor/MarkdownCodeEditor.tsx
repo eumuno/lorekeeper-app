@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  memo,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -60,11 +61,16 @@ export interface MarkdownCodeEditorHandle {
   focus: () => void;
   requestMeasure: () => void;
   closeSearch: () => void;
+  getValue: () => string;
+  setValue: (nextValue: string) => void;
+  replaceLine: (lineIndex: number, nextLineText: string) => void;
 }
 
 interface MarkdownCodeEditorProps {
-  value: string;
-  onChange: (nextValue: string) => void;
+  value?: string;
+  initialValue?: string;
+  onChange?: (nextValue: string) => void;
+  onDocChange?: (meta: { length: number }) => void;
   onManualSave?: () => void;
   readOnly?: boolean;
   className?: string;
@@ -481,40 +487,54 @@ function toggleLineFormat(
   view.focus();
 }
 
-export const MarkdownCodeEditor = forwardRef<
-  MarkdownCodeEditorHandle,
-  MarkdownCodeEditorProps
->(function MarkdownCodeEditor(
-  { value, onChange, onManualSave, readOnly = false, className = '' },
-  ref
-) {
-  const { t, i18n } = useTranslation('editor');
-  const { theme } = useTheme();
+export const MarkdownCodeEditor = memo(
+  forwardRef<MarkdownCodeEditorHandle, MarkdownCodeEditorProps>(
+    function MarkdownCodeEditor(
+      {
+        value,
+        initialValue = '',
+        onChange,
+        onDocChange,
+        onManualSave,
+        readOnly = false,
+        className = '',
+      },
+      ref
+    ) {
+      const { t, i18n } = useTranslation('editor');
+      const { theme } = useTheme();
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const viewRef = useRef<EditorView | null>(null);
+      const containerRef = useRef<HTMLDivElement | null>(null);
+      const viewRef = useRef<EditorView | null>(null);
 
-  const onChangeRef = useRef(onChange);
-  const onManualSaveRef = useRef(onManualSave);
-  const tRef = useRef(t);
+      const onChangeRef = useRef(onChange);
+      const onDocChangeRef = useRef(onDocChange);
+      const onManualSaveRef = useRef(onManualSave);
+      const tRef = useRef(t);
+      const suppressChangeRef = useRef(false);
+      const lastSyncedValueRef = useRef<string>(value ?? initialValue);
 
-  const themeCompartmentRef = useRef(new Compartment());
-  const phrasesCompartmentRef = useRef(new Compartment());
-  const placeholderCompartmentRef = useRef(new Compartment());
-  const readOnlyCompartmentRef = useRef(new Compartment());
-  const ariaCompartmentRef = useRef(new Compartment());
+      const themeCompartmentRef = useRef(new Compartment());
+      const phrasesCompartmentRef = useRef(new Compartment());
+      const placeholderCompartmentRef = useRef(new Compartment());
+      const readOnlyCompartmentRef = useRef(new Compartment());
+      const ariaCompartmentRef = useRef(new Compartment());
 
-  useEffect(() => {
-    onChangeRef.current = onChange;
-  }, [onChange]);
+      useEffect(() => {
+        onChangeRef.current = onChange;
+      }, [onChange]);
 
-  useEffect(() => {
-    onManualSaveRef.current = onManualSave;
-  }, [onManualSave]);
+      useEffect(() => {
+        onDocChangeRef.current = onDocChange;
+      }, [onDocChange]);
 
-  useEffect(() => {
-    tRef.current = t;
-  }, [t]);
+      useEffect(() => {
+        onManualSaveRef.current = onManualSave;
+      }, [onManualSave]);
+
+      useEffect(() => {
+        tRef.current = t;
+      }, [t]);
 
   const applyFormat = (action: MarkdownFormatAction) => {
     const view = viewRef.current;
@@ -639,6 +659,39 @@ export const MarkdownCodeEditor = forwardRef<
           closeSearchPanel(viewRef.current);
         }
       },
+      getValue: () =>
+        viewRef.current?.state.doc.toString() ?? lastSyncedValueRef.current,
+      setValue: (nextValue: string) => {
+        lastSyncedValueRef.current = nextValue;
+        const view = viewRef.current;
+        if (!view) return;
+        const currentText = view.state.doc.toString();
+        if (currentText === nextValue) return;
+        suppressChangeRef.current = true;
+        try {
+          view.dispatch({
+            changes: { from: 0, to: currentText.length, insert: nextValue },
+          });
+        } finally {
+          suppressChangeRef.current = false;
+        }
+      },
+      replaceLine: (lineIndex: number, nextLineText: string) => {
+        const view = viewRef.current;
+        if (!view) return;
+        const lineNumber = lineIndex + 1;
+        if (lineNumber < 1 || lineNumber > view.state.doc.lines) return;
+        const line = view.state.doc.line(lineNumber);
+        if (line.text === nextLineText) return;
+        suppressChangeRef.current = true;
+        try {
+          view.dispatch({
+            changes: { from: line.from, to: line.to, insert: nextLineText },
+          });
+        } finally {
+          suppressChangeRef.current = false;
+        }
+      },
     }),
     []
   );
@@ -653,7 +706,7 @@ export const MarkdownCodeEditor = forwardRef<
     }) as Record<string, string>;
 
     const state = EditorState.create({
-      doc: value,
+      doc: value ?? initialValue,
       extensions: [
         lineNumbers(),
         highlightActiveLineGutter(),
@@ -695,8 +748,14 @@ export const MarkdownCodeEditor = forwardRef<
           indentWithTab,
         ]),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            onChangeRef.current(update.state.doc.toString());
+          if (!update.docChanged || suppressChangeRef.current) return;
+          if (onChangeRef.current) {
+            const nextText = update.state.doc.toString();
+            lastSyncedValueRef.current = nextText;
+            onChangeRef.current(nextText);
+          }
+          if (onDocChangeRef.current) {
+            onDocChangeRef.current({ length: update.state.doc.length });
           }
         }),
         themeCompartmentRef.current.of(buildLorekeeperTheme(theme)),
@@ -777,15 +836,23 @@ export const MarkdownCodeEditor = forwardRef<
     });
   }, [readOnly]);
 
-  // Sync external document updates (initial load, restore version, draft restore, import)
+  // Sync external document updates when controlled `value` prop is used
   useEffect(() => {
+    if (value === undefined) return;
+    if (value === lastSyncedValueRef.current) return;
+    lastSyncedValueRef.current = value;
     const view = viewRef.current;
     if (!view) return;
     const currentText = view.state.doc.toString();
     if (value !== currentText) {
-      view.dispatch({
-        changes: { from: 0, to: currentText.length, insert: value },
-      });
+      suppressChangeRef.current = true;
+      try {
+        view.dispatch({
+          changes: { from: 0, to: currentText.length, insert: value },
+        });
+      } finally {
+        suppressChangeRef.current = false;
+      }
     }
   }, [value]);
 
@@ -795,4 +862,6 @@ export const MarkdownCodeEditor = forwardRef<
       className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-paper focus-within:border-accent ${className}`}
     />
   );
-});
+    }
+  )
+);

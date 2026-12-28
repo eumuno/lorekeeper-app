@@ -7,7 +7,11 @@ import { useTranslation } from 'react-i18next';
 import { useLibrary } from '../../contexts/LibraryContext';
 import { useToast } from '../../contexts/ToastContext';
 import { getActiveLanguage } from '../../i18n';
-import { buildFolderTree, flattenFolderTree } from '../../services/folderService';
+import {
+  buildFolderTree,
+  flattenFolderTree,
+  getDescendantFolderIds,
+} from '../../services/folderService';
 import type { Folder } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
 import { useExitTransition } from '../../hooks/useExitTransition';
@@ -31,7 +35,7 @@ export function FolderModal({
 }: FolderModalProps) {
   const { t } = useTranslation(['documents', 'common', 'errors']);
   const { render, closing } = useExitTransition(open);
-  const { folders, addFolder, renameFolder } = useLibrary();
+  const { folders, addFolder, renameFolder, moveFolder } = useLibrary();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
 
@@ -61,6 +65,16 @@ export function FolderModal({
   if (!render) return null;
 
   const flatFolders = flattenFolderTree(buildFolderTree(folders, activeLanguage));
+  const forbiddenParentIds =
+    mode === 'rename' && targetFolder
+      ? new Set([
+          targetFolder.id,
+          ...getDescendantFolderIds(folders, targetFolder.id),
+        ])
+      : null;
+  const availableParentFolders = forbiddenParentIds
+    ? flatFolders.filter((item) => !forbiddenParentIds.has(item.id))
+    : flatFolders;
   const parentFolder = parentId ? folders.find((f) => f.id === parentId) : null;
 
   const heading =
@@ -82,8 +96,32 @@ export function FolderModal({
     setErrorMessage(null);
     try {
       if (mode === 'rename' && targetFolder) {
-        const updated = await renameFolder(targetFolder.id, trimmed);
-        showToast(t('documents:folders.renamedToast', { name: updated.name }));
+        const nameChanged = trimmed !== targetFolder.name;
+        const parentChanged = parentId !== targetFolder.parent_id;
+        let updated = targetFolder;
+
+        if (nameChanged) {
+          updated = await renameFolder(targetFolder.id, trimmed);
+        }
+        if (parentChanged) {
+          updated = await moveFolder(targetFolder.id, parentId);
+        }
+
+        if (parentChanged) {
+          const destinationName = parentId
+            ? folders.find((item) => item.id === parentId)?.name
+            : null;
+          showToast(
+            destinationName
+              ? t('documents:folders.movedToFolderToast', {
+                  name: updated.name,
+                  destination: destinationName,
+                })
+              : t('documents:folders.movedToRootToast', { name: updated.name })
+          );
+        } else if (nameChanged) {
+          showToast(t('documents:folders.renamedToast', { name: updated.name }));
+        }
         onSuccess?.(updated);
       } else {
         const created = await addFolder(trimmed, parentId);
@@ -158,30 +196,28 @@ export function FolderModal({
             />
           </div>
 
-          {mode === 'create' && (
-            <div className="space-y-1.5">
-              <label
-                htmlFor="folder-parent-select"
-                className="block text-sm font-medium text-ink"
-              >
-                {t('documents:folders.parentLabel')}
-              </label>
-              <select
-                id="folder-parent-select"
-                value={parentId ?? ''}
-                onChange={(event) => setParentId(event.target.value || null)}
-                className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-              >
-                <option value="">{t('documents:filters.rootFolder')}</option>
-                {flatFolders.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {'· '.repeat(item.depth)}
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="folder-parent-select"
+              className="block text-sm font-medium text-ink"
+            >
+              {t('documents:folders.parentLabel')}
+            </label>
+            <select
+              id="folder-parent-select"
+              value={parentId ?? ''}
+              onChange={(event) => setParentId(event.target.value || null)}
+              className="w-full rounded-lg border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+            >
+              <option value="">{t('documents:filters.rootFolder')}</option>
+              {availableParentFolders.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {'· '.repeat(item.depth)}
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {errorMessage && (
             <p role="alert" className="text-xs font-medium text-danger">

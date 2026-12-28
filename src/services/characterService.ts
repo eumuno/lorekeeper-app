@@ -146,35 +146,20 @@ export async function getCharacterById(
 }
 
 export async function setCharacterTags(
-  userId: string,
+  _userId: string,
   characterId: string,
   tagIds: string[]
 ): Promise<void> {
   const client = requireSupabase();
   const uniqueTagIds = Array.from(new Set(tagIds));
 
-  const { error: deleteError } = await client
-    .from('character_tags')
-    .delete()
-    .eq('user_id', userId)
-    .eq('character_id', characterId);
+  const { error } = await client.rpc('set_character_tags_atomic', {
+    p_character_id: characterId,
+    p_tag_ids: uniqueTagIds,
+  });
 
-  if (deleteError) {
-    throw new AuthServiceError(mapToErrorCode(deleteError, 'character_save'));
-  }
-
-  if (uniqueTagIds.length === 0) return;
-
-  const { error: insertError } = await client.from('character_tags').insert(
-    uniqueTagIds.map((tagId) => ({
-      user_id: userId,
-      character_id: characterId,
-      tag_id: tagId,
-    }))
-  );
-
-  if (insertError) {
-    throw new AuthServiceError(mapToErrorCode(insertError, 'character_save'));
+  if (error) {
+    throw new AuthServiceError(mapToErrorCode(error, 'character_save'));
   }
 }
 

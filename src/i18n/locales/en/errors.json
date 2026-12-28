@@ -12,6 +12,7 @@
   "recovery_failed": "Couldn't confirm your recovery details. Check your username and recovery code and try again.",
   "recovery_setup_failed": "Your account was created, but we could not save your recovery code. Please try again or contact support.",
   "rate_limited": "Too many attempts in a row. Give it a moment before trying again.",
+  "service_unavailable": "This service is temporarily unavailable. Please try again in a moment.",
   "network_error": "Couldn't connect. Check your internet connection and try again.",
   "session_expired": "Your session expired. Sign in again to continue.",
   "supabase_not_configured": "Supabase environment variables are not configured.",

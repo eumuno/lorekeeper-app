@@ -178,11 +178,40 @@ export async function updateProfileAvatarPath(
   }
 }
 
+export async function setupInitialRecoveryCode(): Promise<string> {
+  const client = requireSupabase();
+  const recoveryCode = generateRecoveryCode();
+  const { hash, salt } = await hashRecoveryCode(recoveryCode);
+
+  const { data: persisted, error: recoveryError } = await client.rpc(
+    'set_initial_recovery_code',
+    {
+      p_code_hash: hash,
+      p_code_salt: salt,
+    }
+  );
+
+  if (recoveryError || persisted !== true) {
+    if (recoveryError) {
+      logDevError('set_initial_recovery_code', recoveryError);
+    } else {
+      logDevError('set_initial_recovery_code', 'RPC returned false');
+    }
+    throw new AuthServiceError('recovery_setup_failed');
+  }
+
+  return recoveryCode;
+}
+
 export async function signUpWithUsername(params: {
   username: string;
   password: string;
   language: SupportedLanguage;
-}): Promise<{ profile: Profile; recoveryCode: string }> {
+}): Promise<{
+  profile: Profile;
+  recoveryCode: string | null;
+  recoverySetupFailed: boolean;
+}> {
   const client = requireSupabase();
   const normalized = normalizeUsername(params.username);
 
@@ -216,21 +245,7 @@ export async function signUpWithUsername(params: {
     throw new AuthServiceError(mapToErrorCode(error, 'signup'));
   }
 
-  // Generate high-entropy recovery code and store ONLY its PBKDF2 hash
-  const recoveryCode = generateRecoveryCode();
-  const { hash, salt } = await hashRecoveryCode(recoveryCode);
-
-  const { error: recoveryError } = await client.rpc('set_initial_recovery_code', {
-    p_code_hash: hash,
-    p_code_salt: salt,
-  });
-
-  if (recoveryError) {
-    logDevError('set_initial_recovery_code', recoveryError);
-    throw new AuthServiceError('recovery_setup_failed');
-  }
-
-  // Try to read the newly created profile, but never block showing the recovery code if read fails
+  // Try to read the newly created profile, falling back to safe metadata if not yet visible
   let fetchedProfile: Profile | null = null;
   try {
     fetchedProfile = await fetchProfile(data.user.id);
@@ -246,7 +261,14 @@ export async function signUpWithUsername(params: {
     updated_at: data.user.created_at ?? new Date().toISOString(),
   };
 
-  return { profile, recoveryCode };
+  // Generate high-entropy recovery code and persist ONLY its PBKDF2 hash.
+  // Never return a recovery code unless the RPC confirms persistence (returns true).
+  try {
+    const recoveryCode = await setupInitialRecoveryCode();
+    return { profile, recoveryCode, recoverySetupFailed: false };
+  } catch {
+    return { profile, recoveryCode: null, recoverySetupFailed: true };
+  }
 }
 
 export async function signInWithUsername(params: {

@@ -102,55 +102,21 @@ export async function deleteTag(userId: string, tagId: string): Promise<void> {
 }
 
 export async function setDocumentTags(
-  userId: string,
+  _userId: string,
   documentId: string,
   nextTagIds: string[]
 ): Promise<string[]> {
   const client = requireSupabase();
   const uniqueNext = Array.from(new Set(nextTagIds));
 
-  const { data: existingRows, error: fetchError } = await client
-    .from('document_tags')
-    .select('tag_id')
-    .eq('user_id', userId)
-    .eq('document_id', documentId);
+  const { data, error } = await client.rpc('set_document_tags_atomic', {
+    p_document_id: documentId,
+    p_tag_ids: uniqueNext,
+  });
 
-  if (fetchError) {
-    throw new AuthServiceError(mapToErrorCode(fetchError, 'tag_save'));
+  if (error) {
+    throw new AuthServiceError(mapToErrorCode(error, 'tag_save'));
   }
 
-  const currentIds = new Set((existingRows ?? []).map((row) => row.tag_id as string));
-  const nextSet = new Set(uniqueNext);
-
-  const toAdd = uniqueNext.filter((id) => !currentIds.has(id));
-  const toRemove = Array.from(currentIds).filter((id) => !nextSet.has(id));
-
-  if (toRemove.length > 0) {
-    const { error: removeError } = await client
-      .from('document_tags')
-      .delete()
-      .eq('user_id', userId)
-      .eq('document_id', documentId)
-      .in('tag_id', toRemove);
-
-    if (removeError) {
-      throw new AuthServiceError(mapToErrorCode(removeError, 'tag_save'));
-    }
-  }
-
-  if (toAdd.length > 0) {
-    const { error: addError } = await client.from('document_tags').insert(
-      toAdd.map((tagId) => ({
-        user_id: userId,
-        document_id: documentId,
-        tag_id: tagId,
-      }))
-    );
-
-    if (addError) {
-      throw new AuthServiceError(mapToErrorCode(addError, 'tag_save'));
-    }
-  }
-
-  return uniqueNext;
+  return Array.isArray(data) ? (data as string[]) : uniqueNext;
 }
