@@ -97,7 +97,7 @@ export function RenameDocumentModal({
             disabled={saving}
             onClick={onClose}
             aria-label={t('common:actions.close')}
-            className="rounded-lg p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -244,7 +244,7 @@ export function MoveDocumentModal({
             disabled={saving}
             onClick={onClose}
             aria-label={t('common:actions.close')}
-            className="rounded-lg p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -421,7 +421,7 @@ export function DocumentTagsModal({
             disabled={saving}
             onClick={onClose}
             aria-label={t('common:actions.close')}
-            className="rounded-lg p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

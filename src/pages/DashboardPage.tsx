@@ -60,7 +60,7 @@ function EditorialSectionHeading({
   return (
     <div className="flex items-center gap-2 sm:gap-3">
       <div className="flex min-w-0 items-center gap-2">
-        <span aria-hidden="true" className="text-sm text-ink-muted">
+        <span aria-hidden="true" className="text-sm leading-none text-ink-muted">
           ✦
         </span>
         <h2 className="truncate font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl">
@@ -189,7 +189,7 @@ export function DashboardPage() {
         <section className="lk-dark-panel relative flex flex-col gap-5 overflow-hidden rounded-3xl border border-[#2E2E2E] bg-[#151515] p-5 text-ink sm:p-8 md:min-h-[17rem] md:justify-center">
           <div className="relative z-10 min-w-0 space-y-2 md:max-w-[52%]">
             <p className="flex items-center gap-2 text-xs font-medium capitalize tracking-wide text-ink-muted">
-              <span aria-hidden="true" className="text-[11px]">
+              <span aria-hidden="true" className="text-[11px] leading-none">
                 ✦
               </span>
               <span>{todayFormatted}</span>
@@ -198,7 +198,7 @@ export function DashboardPage() {
               {t(`dashboard:${greetingKey}`, { username: displayUsername })}{' '}
               <span
                 aria-hidden="true"
-                className="inline-block align-middle text-xl text-ink-muted sm:text-2xl"
+                className="inline-block align-middle text-xl leading-none text-ink-muted sm:text-2xl"
               >
                 ✦
               </span>
@@ -288,7 +288,7 @@ export function DashboardPage() {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="hidden shrink-0 text-xs text-ink-muted/70 transition-transform group-hover:scale-110 group-hover:text-ink sm:inline"
+                  className="hidden shrink-0 text-xs leading-none text-ink-muted/70 transition-transform group-hover:scale-110 group-hover:text-ink sm:inline"
                 >
                   ✦
                 </span>

@@ -133,7 +133,7 @@ function FolderTreeBranch({
             onClick={() => onCreateSubfolder(node.id)}
             aria-label={`${t('documents:actions.newSubfolder')}: ${node.name}`}
             title={t('documents:actions.newSubfolder')}
-            className="rounded p-1 text-[#9A9A9A] hover:bg-[#333333] hover:text-white"
+            className="inline-flex items-center justify-center rounded p-1 text-[#9A9A9A] hover:bg-[#333333] hover:text-white"
           >
             <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -142,7 +142,7 @@ function FolderTreeBranch({
             onClick={() => onRenameFolder(node)}
             aria-label={`${t('documents:actions.rename')}: ${node.name}`}
             title={t('documents:actions.rename')}
-            className="rounded p-1 text-[#9A9A9A] hover:bg-[#333333] hover:text-white"
+            className="inline-flex items-center justify-center rounded p-1 text-[#9A9A9A] hover:bg-[#333333] hover:text-white"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -151,7 +151,7 @@ function FolderTreeBranch({
             onClick={() => onDeleteFolder(node)}
             aria-label={`${t('common:actions.delete')}: ${node.name}`}
             title={t('common:actions.delete')}
-            className="rounded p-1 text-[#9A9A9A] hover:bg-[#3B2020] hover:text-[#F87171]"
+            className="inline-flex items-center justify-center rounded p-1 text-[#9A9A9A] hover:bg-[#3B2020] hover:text-[#F87171]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -333,7 +333,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label={t('common:nav.closeMenu')}
-            className="absolute top-3 right-3 rounded-lg p-1.5 text-[#BDBDBD] hover:bg-[#292929] hover:text-white lg:hidden"
+            className="absolute top-3 right-3 inline-flex items-center justify-center rounded-lg p-1.5 text-[#BDBDBD] hover:bg-[#292929] hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -427,7 +427,7 @@ export function Sidebar({
                 onClick={() => onCreateFolder(null)}
                 aria-label={t('documents:actions.newFolder')}
                 title={t('documents:actions.newFolder')}
-                className="rounded-md p-1 text-[#8C8C8C] transition-colors hover:bg-[#292929] hover:text-white"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#8C8C8C] transition-colors hover:bg-[#292929] hover:text-white"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -469,7 +469,7 @@ export function Sidebar({
                 onClick={onOpenTagManager}
                 aria-label={t('documents:actions.manageTags')}
                 title={t('documents:actions.manageTags')}
-                className="rounded-md p-1 text-[#8C8C8C] transition-colors hover:bg-[#292929] hover:text-white"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#8C8C8C] transition-colors hover:bg-[#292929] hover:text-white"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

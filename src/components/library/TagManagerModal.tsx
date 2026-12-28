@@ -161,7 +161,7 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
               type="button"
               onClick={onClose}
               aria-label={t('common:actions.close')}
-              className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -249,7 +249,7 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
                               disabled={savingEdit}
                               onClick={() => void handleSaveEdit(tag.id)}
                               aria-label={t('common:actions.save')}
-                              className="rounded-md bg-accent p-1.5 text-white hover:bg-accent-hover disabled:opacity-60"
+                              className="inline-flex items-center justify-center rounded-md bg-accent p-1.5 text-white hover:bg-accent-hover disabled:opacity-60"
                             >
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -258,7 +258,7 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
                               disabled={savingEdit}
                               onClick={() => setEditingId(null)}
                               aria-label={t('common:actions.cancel')}
-                              className="rounded-md border border-border bg-surface p-1.5 text-ink-muted hover:text-ink"
+                              className="inline-flex items-center justify-center rounded-md border border-border bg-surface p-1.5 text-ink-muted hover:text-ink"
                             >
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -301,7 +301,7 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
                               onClick={() => startEdit(tag)}
                               aria-label={`${t('documents:actions.rename')} ${tag.name}`}
                               title={t('documents:actions.rename')}
-                              className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+                              className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -310,7 +310,7 @@ export function TagManagerModal({ open, onClose }: TagManagerModalProps) {
                               onClick={() => setDeletingTag(tag)}
                               aria-label={`${t('common:actions.delete')} ${tag.name}`}
                               title={t('common:actions.delete')}
-                              className="rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                              className="inline-flex items-center justify-center rounded-lg p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>

@@ -1591,12 +1591,15 @@ html[data-contrast="high"] input.lk-checkbox {
 /* Animated theme switch pill */
 .lk-theme-thumb {
   transition:
+    translate 320ms var(--lk-ease-out),
     transform 320ms var(--lk-ease-out),
     background-color 280ms ease;
 }
 
 .lk-theme-icon {
   transition:
+    scale 380ms var(--lk-ease-spring),
+    rotate 380ms var(--lk-ease-spring),
     transform 380ms var(--lk-ease-spring),
     color 240ms ease;
 }
@@ -1621,12 +1624,15 @@ html.lk-theme-switching *::after {
 
 html.lk-theme-switching .lk-theme-thumb {
   transition:
+    translate 320ms var(--lk-ease-out),
     transform 320ms var(--lk-ease-out),
     background-color 300ms ease !important;
 }
 
 html.lk-theme-switching .lk-theme-icon {
   transition:
+    scale 380ms var(--lk-ease-spring),
+    rotate 380ms var(--lk-ease-spring),
     transform 380ms var(--lk-ease-spring),
     color 300ms ease !important;
 }
