@@ -60,7 +60,7 @@ export function clearAllUserLocalDrafts(userId: string): void {
 export function saveLocalDraft(
   userId: string,
   draft: Omit<LocalDocumentDraft, 'savedAt'>
-): void {
+): boolean {
   try {
     const payload: LocalDocumentDraft = {
       ...draft,
@@ -70,8 +70,9 @@ export function saveLocalDraft(
       getDraftKey(userId, draft.documentId),
       JSON.stringify(payload)
     );
+    return true;
   } catch {
-    // Ignore quota or private-browsing storage errors
+    return false;
   }
 }
 

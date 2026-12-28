@@ -24,6 +24,9 @@
     "inlineCode": "Código em linha",
     "codeBlock": "Bloco de código",
     "horizontalRule": "Separador horizontal",
+    "scrollSyncShort": "Sincronizar",
+    "scrollSyncOn": "Rolagem sincronizada ativada (clique para desativar)",
+    "scrollSyncOff": "Rolagem sincronizada desativada (clique para ativar)",
     "placeholders": {
       "bold": "texto em negrito",
       "italic": "texto em itálico",
@@ -67,7 +70,13 @@
     "restoreButton": "Restaurar rascunho",
     "discardButton": "Descartar rascunho",
     "restoredToast": "Rascunho restaurado. Salve pra guardar na biblioteca.",
-    "discardedToast": "Rascunho local descartado."
+    "discardedToast": "Rascunho local descartado.",
+    "quotaWarning": "Não foi possível salvar o rascunho local neste navegador (armazenamento cheio ou restrito).",
+    "offlineModeTitle": "Modo offline · abrindo rascunho local",
+    "offlineModeDescription": "Sem acesso ao servidor agora, então o Lorekeeper abriu seu rascunho local de {{time}}. Você pode continuar editando e reconectar pra salvar.",
+    "reconnectButton": "Reconectar e salvar",
+    "reconnectingButton": "Reconectando…",
+    "reconnectedToast": "Conexão restabelecida e rascunho sincronizado."
   },
   "leaveDialog": {
     "title": "Alterações não salvas",

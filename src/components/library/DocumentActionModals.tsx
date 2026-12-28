@@ -1,11 +1,12 @@
 // Author: EuMuno (@eumuno)
 
 import { DOCUMENT_TITLE_MAX_LENGTH, TAG_NAME_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, FolderInput, Pencil, Plus, Tag as TagIcon, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLibrary } from '../../contexts/LibraryContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { getActiveLanguage } from '../../i18n';
 import { buildFolderTree, flattenFolderTree } from '../../services/folderService';
 import {
@@ -34,17 +35,19 @@ export function RenameDocumentModal({
   const [title, setTitle] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!document) return;
     setTitle(document.title);
     setError(null);
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !saving) onClose();
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [document, saving, onClose]);
+  }, [document]);
+
+  useDialogFocus(dialogRef, {
+    open: Boolean(document),
+    onClose,
+    closeOnEscape: !saving,
+  });
 
   if (!document) return null;
 
@@ -72,7 +75,9 @@ export function RenameDocumentModal({
       onClick={() => !saving && onClose()}
     >
       <div
-        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">
@@ -169,17 +174,19 @@ export function MoveDocumentModal({
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!document) return;
     setSelectedFolderId(document.folder_id);
     setError(null);
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !saving) onClose();
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [document, saving, onClose]);
+  }, [document]);
+
+  useDialogFocus(dialogRef, {
+    open: Boolean(document),
+    onClose,
+    closeOnEscape: !saving,
+  });
 
   if (!document) return null;
 
@@ -210,7 +217,9 @@ export function MoveDocumentModal({
       onClick={() => !saving && onClose()}
     >
       <div
-        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -313,18 +322,20 @@ export function DocumentTagsModal({
   const [creatingTag, setCreatingTag] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!document) return;
     setSelectedIds(document.tag_ids);
     setQuickTagName('');
     setError(null);
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !saving) onClose();
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [document, saving, onClose]);
+  }, [document]);
+
+  useDialogFocus(dialogRef, {
+    open: Boolean(document),
+    onClose,
+    closeOnEscape: !saving,
+  });
 
   if (!document) return null;
 
@@ -383,7 +394,9 @@ export function DocumentTagsModal({
       onClick={() => !saving && onClose()}
     >
       <div
-        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

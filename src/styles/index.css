@@ -1109,8 +1109,10 @@ html[data-contrast="high"] .lk-markdown-preview input.lk-task-checkbox {
     border-collapse: collapse !important;
     font-size: 9.5pt;
     overflow: visible !important;
-    page-break-inside: avoid;
-    break-inside: avoid;
+  }
+
+  .lk-print-sheet .lk-markdown-preview thead {
+    display: table-header-group;
   }
 
   .lk-print-sheet .lk-markdown-preview tr {
@@ -1143,12 +1145,12 @@ html[data-contrast="high"] .lk-markdown-preview input.lk-task-checkbox {
     background-color: #ffffff !important;
     border: 1px solid #e5e7eb !important;
     color: #111827 !important;
-    page-break-inside: avoid;
-    break-inside: avoid;
   }
 
   .lk-print-sheet .lk-markdown-preview summary {
     color: #111827 !important;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .lk-print-sheet .lk-markdown-preview img {

@@ -1,7 +1,7 @@
 // Author: EuMuno (@eumuno)
 
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ChevronDown,
   ChevronRight,
@@ -22,6 +22,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLibrary } from '../../contexts/LibraryContext';
+import { useNavigationGuard } from '../../contexts/NavigationGuardContext';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useExitTransition } from '../../hooks/useExitTransition';
 import { getActiveLanguage } from '../../i18n';
 import { buildFolderTree, getFolderBreadcrumb } from '../../services/folderService';
@@ -49,7 +51,7 @@ interface FolderTreeBranchProps {
   activeFolderId: string | null;
   expandedIds: Set<string>;
   onToggleExpand: (folderId: string) => void;
-  onSelectFolder: () => void;
+  onSelectFolder: (event: ReactMouseEvent<HTMLAnchorElement>, to: string) => void;
   onCreateSubfolder: (parentId: string) => void;
   onRenameFolder: (folder: Folder) => void;
   onDeleteFolder: (folder: Folder) => void;
@@ -104,7 +106,9 @@ function FolderTreeBranch({
 
         <Link
           to={`/documents?folder=${encodeURIComponent(node.id)}`}
-          onClick={onSelectFolder}
+          onClick={(event) =>
+            onSelectFolder(event, `/documents?folder=${encodeURIComponent(node.id)}`)
+          }
           aria-current={isActive ? 'location' : undefined}
           title={node.name}
           className="flex min-w-0 flex-1 items-center gap-2 py-0.5"
@@ -194,9 +198,33 @@ export function Sidebar({
   const { t } = useTranslation(['common', 'documents']);
   const { displayUsername, profileAvatarPath } = useAuth();
   const { folders, tags } = useLibrary();
+  const { isNavigationBlocked, requestNavigation } = useNavigationGuard();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const activeLanguage = getActiveLanguage();
+
+  function handleGuardedLinkClick(
+    event: ReactMouseEvent<HTMLAnchorElement>,
+    to: string
+  ) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    if (isNavigationBlocked()) {
+      event.preventDefault();
+      onCloseMobile();
+      requestNavigation(() => navigate(to));
+      return;
+    }
+    onCloseMobile();
+  }
 
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
 
@@ -289,6 +317,12 @@ export function Sidebar({
 
   const { render: renderMobileDrawer, closing: mobileDrawerClosing } =
     useExitTransition(mobileOpen, 190);
+  const mobileDrawerRef = useRef<HTMLElement>(null);
+
+  useDialogFocus(mobileDrawerRef, {
+    open: mobileOpen,
+    onClose: onCloseMobile,
+  });
 
   const renderSidebarContent = (showLabels: boolean, isMobile = false) => (
     <div data-scrollbar-surface="dark" className="flex h-full flex-col bg-[#171717] text-[#F2F2F2]">
@@ -307,7 +341,7 @@ export function Sidebar({
 
         <Link
           to="/"
-          onClick={onCloseMobile}
+          onClick={(event) => handleGuardedLinkClick(event, '/')}
           className="flex flex-col items-center justify-center focus-visible:rounded-xl"
           title={t('common:appName')}
         >
@@ -354,7 +388,7 @@ export function Sidebar({
               <li key={item.to}>
                 <Link
                   to={item.to}
-                  onClick={onCloseMobile}
+                  onClick={(event) => handleGuardedLinkClick(event, item.to)}
                   aria-current={item.active ? 'page' : undefined}
                   title={showLabels ? undefined : item.label}
                   aria-label={showLabels ? undefined : item.label}
@@ -412,7 +446,7 @@ export function Sidebar({
                     activeFolderId={activeFolderId}
                     expandedIds={expandedIds}
                     onToggleExpand={toggleExpand}
-                    onSelectFolder={onCloseMobile}
+                    onSelectFolder={handleGuardedLinkClick}
                     onCreateSubfolder={handleCreateSubfolder}
                     onRenameFolder={onRenameFolder}
                     onDeleteFolder={onDeleteFolder}
@@ -454,7 +488,12 @@ export function Sidebar({
                     <Link
                       key={tag.id}
                       to={`/documents?tag=${encodeURIComponent(tag.id)}`}
-                      onClick={onCloseMobile}
+                      onClick={(event) =>
+                        handleGuardedLinkClick(
+                          event,
+                          `/documents?tag=${encodeURIComponent(tag.id)}`
+                        )
+                      }
                       className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                         isActive
                           ? 'border-[#777777] bg-[#292929] text-white'
@@ -532,7 +571,7 @@ export function Sidebar({
       <div className="shrink-0 space-y-1.5 border-t border-[#292929] p-3">
         <Link
           to="/settings"
-          onClick={onCloseMobile}
+          onClick={(event) => handleGuardedLinkClick(event, '/settings')}
           title={showLabels ? undefined : t('common:nav.settings')}
           aria-label={showLabels ? undefined : t('common:nav.settings')}
           className={`flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
@@ -557,7 +596,7 @@ export function Sidebar({
         {displayUsername && (
           <Link
             to="/settings"
-            onClick={onCloseMobile}
+            onClick={(event) => handleGuardedLinkClick(event, '/settings')}
             title={`@${displayUsername}`}
             className={`flex items-center gap-2.5 rounded-full px-2 py-1.5 transition-colors hover:bg-[#222222] ${
               showLabels ? '' : 'justify-center px-0'
@@ -603,8 +642,13 @@ export function Sidebar({
             aria-hidden="true"
           />
           <aside
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('common:nav.sidebarAriaLabel')}
+            tabIndex={-1}
             data-closing={mobileDrawerClosing || undefined}
-            className="lk-drawer-anim relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl"
+            className="lk-drawer-anim relative z-10 h-full w-72 max-w-[85vw] overflow-hidden border-r border-[#292929] bg-[#171717] shadow-2xl focus:outline-none"
           >
             {renderSidebarContent(true, true)}
           </aside>

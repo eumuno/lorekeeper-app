@@ -10,6 +10,11 @@ interface MarkdownPreviewProps {
   className?: string;
   emptyText?: string;
   /**
+   * When true, includes safe `data-source-line` markers on rendered blocks so
+   * split-view scroll sync can align raw source lines with preview blocks.
+   */
+  includeSourceLines?: boolean;
+  /**
    * Optional handler invoked when a task-list checkbox is toggled in preview.
    * When omitted, checkboxes remain visible but disabled (read-only mode).
    */
@@ -20,6 +25,7 @@ export const MarkdownPreview = memo(function MarkdownPreview({
   content,
   className = '',
   emptyText,
+  includeSourceLines = false,
   onToggleTask,
 }: MarkdownPreviewProps) {
   const { t } = useTranslation('editor');
@@ -35,8 +41,12 @@ export const MarkdownPreview = memo(function MarkdownPreview({
   const hasContent = Boolean(deferredContent.trim());
   const isInteractive = Boolean(onToggleTask);
   const sanitizedHtml = useMemo(
-    () => renderSafeMarkdown(deferredContent, { interactiveTasks: isInteractive }),
-    [deferredContent, isInteractive]
+    () =>
+      renderSafeMarkdown(deferredContent, {
+        interactiveTasks: isInteractive,
+        includeSourceLines,
+      }),
+    [deferredContent, isInteractive, includeSourceLines]
   );
 
   // Use a native DOM `change` listener because React's synthetic `onChange` on a

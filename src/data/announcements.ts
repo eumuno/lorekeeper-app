@@ -97,8 +97,8 @@ export function getVisibleUpdates(now: Date = new Date()): DevAnnouncement[] {
     const publishedMs = new Date(item.publishedAt).getTime();
     if (Number.isNaN(publishedMs)) return false;
     const ageMs = nowMs - publishedMs;
-    // Allow up to 24h of timezone skew on the publish day, expire after 60 days
-    return ageMs >= -DAY_MS && ageMs <= maxAgeMs;
+    // Eligible strictly from publishedAt onwards; expires after 60 days
+    return ageMs >= 0 && ageMs <= maxAgeMs;
   });
 }
 
@@ -116,7 +116,7 @@ export function getLatestModalAnnouncement(
     const publishedMs = new Date(item.publishedAt).getTime();
     if (Number.isNaN(publishedMs)) continue;
     const ageMs = nowMs - publishedMs;
-    if (ageMs >= -DAY_MS && ageMs <= maxAgeMs) {
+    if (ageMs >= 0 && ageMs <= maxAgeMs) {
       return item;
     }
   }

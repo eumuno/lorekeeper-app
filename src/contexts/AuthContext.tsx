@@ -172,26 +172,78 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void loadAndSyncProfile(stableUser);
   }, [stableUser, loadAndSyncProfile]);
 
+  const languageSyncSeqRef = useRef(0);
+  const languageSyncInFlightRef = useRef(false);
+  const queuedLanguageSyncRef = useRef<{
+    userId: string;
+    language: SupportedLanguage;
+    seq: number;
+  } | null>(null);
+
+  const flushLanguageSync = useCallback(async () => {
+    if (languageSyncInFlightRef.current) return;
+
+    languageSyncInFlightRef.current = true;
+    try {
+      while (queuedLanguageSyncRef.current) {
+        const next = queuedLanguageSyncRef.current;
+        queuedLanguageSyncRef.current = null;
+
+        // Skip if user changed or signed out before this queued write started
+        if (stableUserRef.current?.id !== next.userId) {
+          continue;
+        }
+
+        try {
+          const updated = await updateProfileLanguage(next.userId, next.language);
+          if (
+            next.seq === languageSyncSeqRef.current &&
+            stableUserRef.current?.id === next.userId
+          ) {
+            setProfile(updated);
+            setLanguageSyncWarning(false);
+            setLanguageSyncError(null);
+          }
+        } catch (error) {
+          logDevError('AuthContext:changeLanguage', error);
+          if (
+            next.seq === languageSyncSeqRef.current &&
+            stableUserRef.current?.id === next.userId
+          ) {
+            // Local switch still succeeds; show non-blocking warning with mapped reason
+            setLanguageSyncWarning(true);
+            setLanguageSyncError(mapToErrorCode(error, 'profile_update'));
+          }
+        }
+      }
+    } finally {
+      languageSyncInFlightRef.current = false;
+    }
+  }, []);
+
   const changeLanguage = useCallback(
     async (language: SupportedLanguage) => {
+      const seq = ++languageSyncSeqRef.current;
       // Apply locally immediately without reloading or blocking UI
       await setActiveLanguage(language);
+
+      if (seq !== languageSyncSeqRef.current) {
+        return;
+      }
+
       setLanguageSyncWarning(false);
       setLanguageSyncError(null);
 
       if (stableUser) {
-        try {
-          const updated = await updateProfileLanguage(stableUser.id, language);
-          setProfile(updated);
-        } catch (error) {
-          logDevError('AuthContext:changeLanguage', error);
-          // Local switch still succeeds; show non-blocking warning with mapped reason
-          setLanguageSyncWarning(true);
-          setLanguageSyncError(mapToErrorCode(error, 'profile_update'));
-        }
+        queuedLanguageSyncRef.current = {
+          userId: stableUser.id,
+          language,
+          seq,
+        };
+        await flushLanguageSync();
       }
     },
-    [stableUser]
+    [stableUser, flushLanguageSync]
   );
 
   const updateAvatarPath = useCallback(async (nextPath: string | null) => {

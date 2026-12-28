@@ -83,7 +83,7 @@ export function CharacterPrintSheet({
   const notesHtml = useMemo(
     () =>
       draft.markdown_notes.trim()
-        ? renderSafeMarkdown(draft.markdown_notes)
+        ? renderSafeMarkdown(draft.markdown_notes, { expandDetails: true })
         : '',
     [draft.markdown_notes]
   );

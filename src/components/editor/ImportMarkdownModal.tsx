@@ -18,6 +18,7 @@ import {
   type ParsedMarkdownFile,
 } from '../../utils/documentExport';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useExitTransition } from '../../hooks/useExitTransition';
 
 export type ImportDestination = 'new' | 'replace';
@@ -43,6 +44,7 @@ export function ImportMarkdownModal({
 }: ImportMarkdownModalProps) {
   const { t } = useTranslation(['export', 'documents', 'common']);
   const { render, closing } = useExitTransition(open);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const readRequestSeqRef = useRef(0);
 
@@ -66,16 +68,11 @@ export function ImportMarkdownModal({
     setConfirmOverwriteOpen(false);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !submitting && !confirmOverwriteOpen) {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, submitting, confirmOverwriteOpen, onClose]);
+  useDialogFocus(dialogRef, {
+    open,
+    onClose,
+    closeOnEscape: !submitting && !confirmOverwriteOpen,
+  });
 
   if (!render) return null;
 
@@ -160,8 +157,12 @@ export function ImportMarkdownModal({
           }
         }}
       >
-        <div data-closing={closing || undefined}
-        className="lk-modal-anim flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          data-closing={closing || undefined}
+          className="lk-modal-anim flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl focus:outline-none"
+        >
           {/* Header */}
           <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
             <div>

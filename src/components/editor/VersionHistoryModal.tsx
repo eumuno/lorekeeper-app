@@ -1,6 +1,6 @@
 // Author: EuMuno (@eumuno)
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Clock,
   History,
@@ -26,6 +26,7 @@ import {
 } from '../../utils/formatters';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { MarkdownPreview } from './MarkdownPreview';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface VersionHistoryModalProps {
@@ -49,6 +50,7 @@ export function VersionHistoryModal({
 }: VersionHistoryModalProps) {
   const { t } = useTranslation(['editor', 'documents', 'common']);
   const { render, closing } = useExitTransition(open);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
@@ -81,16 +83,11 @@ export function VersionHistoryModal({
     void loadVersions();
   }, [open, loadVersions]);
 
-  useEffect(() => {
-    if (!open) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !confirmVersion && !restoring) {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, confirmVersion, restoring, onClose]);
+  useDialogFocus(dialogRef, {
+    open,
+    onClose,
+    closeOnEscape: !confirmVersion && !restoring,
+  });
 
   if (!render) return null;
 
@@ -144,8 +141,12 @@ export function VersionHistoryModal({
           }
         }}
       >
-        <div data-closing={closing || undefined}
-        className="lk-modal-anim flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          data-closing={closing || undefined}
+          className="lk-modal-anim flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl focus:outline-none"
+        >
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div className="min-w-0">

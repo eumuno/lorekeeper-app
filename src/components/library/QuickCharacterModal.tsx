@@ -1,7 +1,7 @@
 // Author: EuMuno (@eumuno)
 
 import { NAME_MAX_LENGTH, limitLabelInput } from '../../utils/textLimits';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
@@ -10,6 +10,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { createQuickCharacter } from '../../services/dashboardService';
 import type { CharacterSummary } from '../../types/library';
 import { mapToErrorCode } from '../../utils/errorMapper';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useExitTransition } from '../../hooks/useExitTransition';
 
 interface QuickCharacterModalProps {
@@ -25,6 +26,7 @@ export function QuickCharacterModal({
 }: QuickCharacterModalProps) {
   const { t } = useTranslation(['dashboard', 'common', 'errors']);
   const { render, closing } = useExitTransition(open);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
   const { bumpDataVersion } = useLibrary();
   const { showToast } = useToast();
@@ -39,14 +41,13 @@ export function QuickCharacterModal({
     setFullName('');
     setUniverse('');
     setErrorMessage(null);
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !submitting) {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, submitting, onClose]);
+  }, [open]);
+
+  useDialogFocus(dialogRef, {
+    open,
+    onClose,
+    closeOnEscape: !submitting,
+  });
 
   if (!render) return null;
 
@@ -90,8 +91,10 @@ export function QuickCharacterModal({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         data-closing={closing || undefined}
-        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        className="lk-modal-anim w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl focus:outline-none"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

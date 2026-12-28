@@ -19,10 +19,12 @@ import {
   Loader2,
   Pencil,
   Plus,
+  RefreshCw,
   Save,
   Sparkles,
   Star,
   Trash2,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +36,7 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { MarkdownPreview } from '../components/editor/MarkdownPreview';
 import { useAuth } from '../contexts/AuthContext';
 import { useLibrary } from '../contexts/LibraryContext';
+import { useNavigationGuard } from '../contexts/NavigationGuardContext';
 import { useToast } from '../contexts/ToastContext';
 import { getActiveLanguage } from '../i18n';
 import {
@@ -68,7 +71,10 @@ import {
   type LocalCharacterDraft,
   type ShortFieldKey,
 } from '../utils/characterDraft';
-import { printDocumentAsPdf } from '../utils/documentExport';
+import {
+  preparePrintSheetForPdf,
+  printDocumentAsPdf,
+} from '../utils/documentExport';
 import { NAME_MAX_LENGTH, limitLabelInput } from '../utils/textLimits';
 import { mapToErrorCode } from '../utils/errorMapper';
 import {
@@ -95,41 +101,6 @@ const AUTOSAVE_DEBOUNCE_MS = 1000;
 const LOCAL_DRAFT_DEBOUNCE_MS = 400;
 const PRINT_CLEANUP_FALLBACK_MS = 30_000;
 
-function waitForFrames(count: number): Promise<void> {
-  return new Promise((resolve) => {
-    const step = (remaining: number) => {
-      if (remaining <= 0) {
-        resolve();
-        return;
-      }
-      window.requestAnimationFrame(() => step(remaining - 1));
-    };
-    step(count);
-  });
-}
-
-/** Waits (with a timeout) until the reference image inside the print sheet is ready. */
-async function waitForPrintImage(expectImage: boolean): Promise<void> {
-  await waitForFrames(2);
-  if (!expectImage) return;
-
-  const deadline = Date.now() + 4000;
-  while (Date.now() < deadline) {
-    const img = document.querySelector<HTMLImageElement>('.lk-char-print-image');
-    if (img) {
-      if (img.complete) return;
-      await new Promise<void>((resolve) => {
-        const done = () => resolve();
-        img.addEventListener('load', done, { once: true });
-        img.addEventListener('error', done, { once: true });
-        window.setTimeout(done, 3000);
-      });
-      return;
-    }
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 80));
-  }
-}
-
 export function CharacterDetailPage() {
   const { id } = useParams<{ id: string }>();
   const isNewMode = !id || id === 'new';
@@ -146,6 +117,7 @@ export function CharacterDetailPage() {
   // Depend on the primitive id, never on the whole `user` object
   const userId = user?.id ?? null;
   const { folders, tags, bumpDataVersion } = useLibrary();
+  const { registerGuard } = useNavigationGuard();
   const { showToast } = useToast();
   const activeLanguage = getActiveLanguage();
 
@@ -171,6 +143,10 @@ export function CharacterDetailPage() {
   );
   const [recoverableDraft, setRecoverableDraft] =
     useState<LocalCharacterDraft | null>(null);
+  const [offlineDraftSavedAt, setOfflineDraftSavedAt] = useState<string | null>(
+    null
+  );
+  const [reconnectingOffline, setReconnectingOffline] = useState(false);
 
   // Pending image for unsaved new character
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -194,6 +170,9 @@ export function CharacterDetailPage() {
   pendingFileRef.current = pendingFile;
   const isNewModeRef = useRef(isNewMode);
   isNewModeRef.current = isNewMode;
+  const offlineDraftSavedAtRef = useRef<string | null>(null);
+  offlineDraftSavedAtRef.current = offlineDraftSavedAt;
+  const draftQuotaWarnedRef = useRef(false);
   const baselineRef = useRef(baselineSnapshot);
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
@@ -283,6 +262,9 @@ export function CharacterDetailPage() {
     setLoading(true);
     setErrorCode(null);
     setRecoverableDraft(null);
+    setOfflineDraftSavedAt(null);
+    setReconnectingOffline(false);
+    draftQuotaWarnedRef.current = false;
 
     void getCharacterById(userId, id as string)
       .then((fetched) => {
@@ -306,7 +288,56 @@ export function CharacterDetailPage() {
       })
       .catch((error) => {
         if (!active) return;
-        setErrorCode(mapToErrorCode(error, 'character_load'));
+        const code = mapToErrorCode(error, 'character_load');
+        if (code !== 'character_not_found') {
+          const local = readLocalCharacterDraft(userId, id as string);
+          if (local) {
+            const input = draftToInput(local.draft);
+            const offlineChar: CharacterWithTags = {
+              id: id as string,
+              user_id: userId,
+              folder_id: input.folder_id ?? null,
+              full_name: input.full_name,
+              nicknames: input.nicknames ?? null,
+              age: input.age ?? null,
+              birth_date: input.birth_date ?? null,
+              pronouns: input.pronouns ?? null,
+              nationality: input.nationality ?? null,
+              species: input.species ?? null,
+              universe: input.universe ?? null,
+              appearance: input.appearance ?? null,
+              personality: input.personality ?? null,
+              backstory: input.backstory ?? null,
+              abilities: input.abilities ?? null,
+              relationships: input.relationships ?? null,
+              family: input.family ?? null,
+              likes: input.likes ?? null,
+              dislikes: input.dislikes ?? null,
+              fears: input.fears ?? null,
+              goals: input.goals ?? null,
+              trivia: input.trivia ?? null,
+              additional_notes: input.additional_notes ?? null,
+              markdown_notes: input.markdown_notes ?? '',
+              custom_fields: input.custom_fields ?? {},
+              avatar_path: null,
+              is_favorite: false,
+              deleted_at: null,
+              created_at: local.savedAt,
+              updated_at: local.savedAt,
+              tag_ids: local.draft.tag_ids,
+            };
+            loadedKeyRef.current = key;
+            setCharacter(offlineChar);
+            setDraft(local.draft);
+            applyBaseline(serializeDraft(local.draft));
+            setEditing(true);
+            setPendingFile(null);
+            setOfflineDraftSavedAt(local.savedAt);
+            setSaveState('unsaved');
+            return;
+          }
+        }
+        setErrorCode(code);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -329,7 +360,11 @@ export function CharacterDetailPage() {
     [draft, baselineSnapshot]
   );
 
-  const isDirty = editing && (draftChanged || Boolean(pendingFile));
+  const isDirty =
+    Boolean(offlineDraftSavedAt) ||
+    (editing && (draftChanged || Boolean(pendingFile)));
+  const isDirtyRef = useRef(isDirty);
+  isDirtyRef.current = isDirty;
 
   useEffect(() => {
     if (!isDirty) return;
@@ -369,7 +404,12 @@ export function CharacterDetailPage() {
       const snapshot = serializeDraft(latest);
       const key = loadedKeyRef.current;
 
-      if (!creating && currentCharacter && snapshot === baselineRef.current) {
+      if (
+        !creating &&
+        currentCharacter &&
+        !offlineDraftSavedAtRef.current &&
+        snapshot === baselineRef.current
+      ) {
         setSaveState('saved');
         if (options.exitEdit) {
           const restored = recordToDraft(currentCharacter);
@@ -464,7 +504,10 @@ export function CharacterDetailPage() {
             bumpDataVersion();
 
             if (stillMatches) {
+              setOfflineDraftSavedAt(null);
               clearLocalCharacterDraft(userId, updated.id);
+            } else {
+              setOfflineDraftSavedAt(null);
             }
 
             if (options.exitEdit && stillMatches) {
@@ -544,16 +587,40 @@ export function CharacterDetailPage() {
   // Local draft safety net (connection drops, accidental close), also for new sheets
   const flushLocalDraft = useCallback(() => {
     if (!userId || !editingRef.current) return;
-    if (serializeDraft(draftRef.current) === baselineRef.current) return;
     const characterId = isNewModeRef.current
       ? null
       : (characterRef.current?.id ?? null);
     if (!isNewModeRef.current && !characterId) return;
-    saveLocalCharacterDraft(userId, characterId, draftRef.current);
+
+    const isUnchanged =
+      !offlineDraftSavedAtRef.current &&
+      serializeDraft(draftRef.current) === baselineRef.current;
+    if (isUnchanged) {
+      clearLocalCharacterDraft(userId, characterId);
+      return;
+    }
+
+    const saved = saveLocalCharacterDraft(userId, characterId, draftRef.current);
+    if (saved) {
+      draftQuotaWarnedRef.current = false;
+    } else if (!draftQuotaWarnedRef.current) {
+      draftQuotaWarnedRef.current = true;
+      showToastRef.current(
+        tRef.current('characters:draft.quotaWarning'),
+        'error'
+      );
+    }
   }, [userId]);
 
   useEffect(() => {
-    if (!userId || !editing || loading || !draftChanged) return;
+    if (!userId || !editing || loading) return;
+    if (!draftChanged && !offlineDraftSavedAt) {
+      const characterId = isNewMode ? null : (character?.id ?? null);
+      if (isNewMode || characterId) {
+        clearLocalCharacterDraft(userId, characterId);
+      }
+      return;
+    }
     if (localDraftTimerRef.current !== null) {
       window.clearTimeout(localDraftTimerRef.current);
     }
@@ -567,7 +634,17 @@ export function CharacterDetailPage() {
         localDraftTimerRef.current = null;
       }
     };
-  }, [draft, userId, editing, loading, draftChanged, flushLocalDraft]);
+  }, [
+    draft,
+    userId,
+    editing,
+    loading,
+    draftChanged,
+    offlineDraftSavedAt,
+    isNewMode,
+    character?.id,
+    flushLocalDraft,
+  ]);
 
   // Flush pending work when the tab is hidden/closed or the page unmounts
   const flushLocalDraftRef = useRef(flushLocalDraft);
@@ -728,20 +805,58 @@ export function CharacterDetailPage() {
     );
   }
 
-  async function requestLeaveOrAction(action: () => void) {
-    if (!isDirty) {
-      action();
-      return;
-    }
-    // Existing sheets are autosaved: flush the pending changes before leaving
-    if (!isNewMode && draftChanged && isOnline) {
-      const saved = await performSave();
-      if (saved) {
+  const requestLeaveOrAction = useCallback(
+    async (action: () => void) => {
+      if (!isDirtyRef.current) {
         action();
         return;
       }
+      // Existing sheets are autosaved: flush the pending changes before leaving
+      if (
+        !isNewModeRef.current &&
+        !offlineDraftSavedAtRef.current &&
+        serializeDraft(draftRef.current) !== baselineRef.current &&
+        isOnline
+      ) {
+        const saved = await performSaveRef.current();
+        if (saved) {
+          action();
+          return;
+        }
+      }
+      setUnsavedConfirmAction(() => action);
+    },
+    [isOnline]
+  );
+
+  // Protect internal navigation (Sidebar/Topbar links) when sheet has unsaved edits
+  useEffect(() => {
+    return registerGuard({
+      isDirty: () => isDirtyRef.current,
+      onAttemptLeave: (proceed) => {
+        void requestLeaveOrAction(proceed);
+      },
+    });
+  }, [registerGuard, requestLeaveOrAction]);
+
+  async function handleReconnectOfflineDraft() {
+    if (!userId || !character || reconnectingOffline) return;
+    setReconnectingOffline(true);
+    try {
+      const ok = await performSave({ manual: true, exitEdit: false });
+      if (ok) {
+        try {
+          const refreshed = await getCharacterById(userId, character.id);
+          setCharacter(refreshed);
+        } catch {
+          // Primary save already succeeded
+        }
+        setOfflineDraftSavedAt(null);
+        showToast(t('characters:draft.reconnectedToast'));
+      }
+    } finally {
+      setReconnectingOffline(false);
     }
-    setUnsavedConfirmAction(() => action);
   }
 
   function handleSave(event?: FormEvent) {
@@ -796,9 +911,13 @@ export function CharacterDetailPage() {
     }
 
     void (async () => {
-      await waitForPrintImage(
-        Boolean(printSnapshot.avatarPath || printSnapshot.localPreviewUrl)
-      );
+      await preparePrintSheetForPdf({
+        selector: '.lk-print-sheet',
+        expectSelector:
+          printSnapshot.avatarPath || printSnapshot.localPreviewUrl
+            ? '.lk-char-print-image'
+            : undefined,
+      });
       if (cancelled) return;
       window.addEventListener('afterprint', cleanup);
       fallbackTimer = window.setTimeout(cleanup, PRINT_CLEANUP_FALLBACK_MS);
@@ -1114,6 +1233,47 @@ export function CharacterDetailPage() {
             )}
           </div>
         </div>
+
+        {/* Offline Local Draft Mode Banner */}
+        {offlineDraftSavedAt && (
+          <div
+            role="status"
+            className="flex flex-col gap-3 rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex min-w-0 items-start gap-2.5">
+              <WifiOff
+                className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-sm font-medium text-ink">
+                  {t('characters:draft.offlineModeTitle')}
+                </p>
+                <p className="text-xs text-ink-muted">
+                  {t('characters:draft.offlineModeDescription', {
+                    time: formatDateTime(offlineDraftSavedAt, activeLanguage),
+                  })}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={reconnectingOffline}
+              onClick={() => void handleReconnectOfflineDraft()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${reconnectingOffline ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>
+                {reconnectingOffline
+                  ? t('characters:draft.reconnectingButton')
+                  : t('characters:draft.reconnectButton')}
+              </span>
+            </button>
+          </div>
+        )}
 
         {/* Recoverable local draft banner */}
         {recoverableDraft && (
